@@ -176,15 +176,22 @@ def _complete(text):
     return bool(SKILL_END.search(text) or STAT_END.search(text))
 
 
-def section(texts):
-    """Indexes of the rows holding skill lines, grouped by line: [[row, ...], ...]. Also whether it ended."""
+def section(texts, gray=()):
+    """Indexes of the rows holding skill lines, grouped by line: [[row, ...], ...]. Also whether it ended.
+
+    GRAY flags rows drawn only in gray (see gray_row); one ends the section even
+    when its text could not be read, unless it reads as a skill line: a line
+    drawn dimmer than expected is then still read (or reported unclear), never
+    dropped.
+    """
     start = next((i + 1 for i, t in enumerate(texts) if BASE_END.match(t.strip())), None)
     if start is None:
         start = next((i for i, t in enumerate(texts) if SKILL_START.search(t)), len(texts))
     lines, current = [], []
     for i in range(start, len(texts)):
         text = texts[i].strip()
-        if END_MARKERS.match(text):
+        dim_end = i < len(gray) and gray[i] and not (SKILL_START.search(text) or _complete(text))
+        if END_MARKERS.match(text) or dim_end:
             if current:
                 lines.append(current)
             return lines, True
@@ -201,6 +208,18 @@ def section(texts):
 
 NAME_WHITE, NAME_PIXELS = 0.8, 120
 BATCH = 6
+# Skill lines are drawn brighter than this (peaks 207+ in every fixture); the
+# gray rows after them (Scroll Enhancement, its Remaining count, the Jewel Stats
+# hint) never reach it. Gray text sits barely above the 155 OCR cutoff even at
+# Ideal Ratio and falls below it once a Default Ratio stretch is undone, so the
+# section's end is found by colour rather than by reading that text.
+GRAY_PEAK = 185
+
+
+def gray_row(frame, x, row):
+    """Whether a tooltip row has text in gray only."""
+    a, b = row
+    return not (frame[a:b, x + TEXT_LEFT : x + TEXT_RIGHT].max(axis=2) > GRAY_PEAK).any()
 
 
 def tooltip_top(frame, x, search_top, level_y):
@@ -288,14 +307,15 @@ def read_piece(frame, reader, anchor=None):
 
     # Then the stats, a few rows at a time, stopping at Scroll Enhancement.
     below = [i for i, (a, _) in enumerate(found) if a > level_y]
+    gray = [gray_row(frame, x, found[i]) for i in below]
     texts = []
     for n in range(0, len(below), BATCH):
         texts += [t for t, _ in rows.read(below[n : n + BATCH])]
-        groups, ended = section(texts)
+        groups, ended = section(texts, gray)
         if ended:
             break
     else:
-        groups, ended = section(texts)
+        groups, ended = section(texts, gray)
     if not ended:
         raise ReadError("Skill lines cut off")
     lines, raw = [], []

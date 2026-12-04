@@ -203,6 +203,42 @@ def test_section_joins_wrapped_rows_and_stops_at_scroll_enhancement():
     assert vision.section(texts[:7])[1] is False
 
 
+def test_section_ends_at_a_gray_row_it_could_not_read():
+    # Undoing a Default Ratio stretch dims gray text below the OCR cutoff.
+    texts = ["STR +10", "Enemy DEF Ignored +5%", "White Hole Lv. +1", "OJ Cl:UlE", "Jewel Stats"]
+    assert vision.section(texts) == ([[2], [3]], True)
+    assert vision.section(texts, [False, False, False, True, False]) == ([[2]], True)
+    # A dim row that still reads as a skill line is kept, not taken for the end.
+    dim = ["STR +10", "Enemy DEF Ignored +5%", "White Hole Lv. +1", "Registry Lv. +1", "Scroll Enhancement None"]
+    assert vision.section(dim, [False, False, False, True, False]) == ([[2], [3]], True)
+
+
+STRETCHED = FIXTURES / "resolution_1080_default"
+
+
+def stretched_replay(crops, **kwargs):
+    records = json.loads((STRETCHED / "readings.json").read_text(encoding="utf-8"))
+    return [tuple(records[crop_key(c)]) for c in crops]
+
+
+def stretched(name):
+    from game_resolution import normalize_scan
+
+    return normalize_scan(cv2.imread(str(STRETCHED / f"{name}.png"))[31:1111, 1:1921], "quanah")[0]
+
+
+@pytest.mark.parametrize("name", ["default_equipped_hat", "filtered_equipped_hat", "filtered_hat_comparison"])
+def test_1080p_default_ratio_pieces(name):
+    piece = vision.read_piece(stretched(name), stretched_replay)
+    assert piece["name"] == "Libae's Supercharged Hat (Warrior)"
+    assert (piece["slot"], piece["item_class"], piece["lines"]) == ("hat", "warrior", ["crit", "wh", "reg"])
+
+
+def test_1080p_default_ratio_medal_is_skipped():
+    with pytest.raises(ReadError, match="^Skipped HYPER BURNING MAX: not a Quanah piece$"):
+        vision.read_piece(stretched("filtered_medal"), stretched_replay)
+
+
 def test_section_without_a_base_ied_row_starts_at_the_first_skill_line():
     texts = ["STR +60 (50 +10)", "Defense +418 (325 +93)", "White Hole Lv. +1", "Jewel Stats"]
     assert vision.section(texts) == ([[2]], True)
@@ -289,14 +325,18 @@ def test_tooltip_top_ignores_windows_above_it():
     assert search_top < vision.tooltip_top(image, x, search_top, level_y) == 151
 
 
-def test_read_piece_rejects_impossible_readings():
+def test_read_piece_rejects_impossible_readings(monkeypatch):
     image = frame()
     for lines, message in [([IED, "Dimensional Leap Lv. +1", "Dimensional Leap Lv. +1", END], "Same line read twice"),
                            ([IED, END], "No skill lines found"),
-                           ([IED] + ["White Hole Lv. +1"] * 4 + [END], "More than 3 lines read"),
-                           ([IED, "White Hole Lv. +1"], "Skill lines cut off")]:
+                           ([IED] + ["White Hole Lv. +1"] * 4 + [END], "More than 3 lines read")]:
         with pytest.raises(ReadError, match=message):
             vision.read_piece(image, Scripted(image, "Libae's Supercharged Top (Thief)", lines))
+    # The fixture's own gray Scroll Enhancement rows would end the section; this
+    # script stands for a tooltip clipped before any of them.
+    monkeypatch.setattr(vision, "gray_row", lambda *_: False)
+    with pytest.raises(ReadError, match="Skill lines cut off"):
+        vision.read_piece(image, Scripted(image, "Libae's Supercharged Top (Thief)", [IED, "White Hole Lv. +1"]))
     with pytest.raises(ReadError, match="^Skipped Arcane Umbra Hat: not a Quanah piece$"):
         vision.read_piece(image, Scripted(image, "Arcane Umbra Hat", [IED, "White Hole Lv. +1", END]))
 

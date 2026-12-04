@@ -121,6 +121,50 @@ def test_1080p_capture_is_not_resampled():
     assert scale == 1
 
 
+STRETCHED = Path(__file__).parent / "fixtures/resolution_1080_default"
+
+
+def client(name):
+    """The 1920 x 1080 client inside a saved window capture (title bar and border cut)."""
+    return cv2.imread(str(STRETCHED / (name + ".png")))[31:1111, 1:1921]
+
+
+def test_1080p_ideal_ratio_capture_is_not_resampled():
+    image = client("ideal_equipped_hat")
+    normalized, scale = normalize_scan(image, "quanah")
+    assert normalized is image and scale == 1
+
+
+@pytest.mark.parametrize("name, mode", [
+    ("default_equipped_hat", "quanah"),  # Default Ratio
+    ("filtered_equipped_hat", "quanah"),  # Default Ratio (Filter Applied)
+    ("filtered_hat_comparison", "quanah"),
+    ("filtered_equipment", "equipment"),
+    ("filtered_stats", "overview"),
+])
+def test_1080p_default_ratio_restores_the_1366_ui(name, mode):
+    normalized, scale = normalize_scan(client(name), mode)
+    assert normalized.shape == (768, 1366, 3)
+    assert scale == 1080 / 768
+    assert scan_point((1920, 1080), scale) == (1365, 768)
+
+
+def test_1080p_default_ratio_equipment_grid():
+    normalized, _ = normalize_scan(client("filtered_equipment"), "equipment")
+    assert len(grid(normalized)["slots"]) == 25
+
+
+def test_1080p_default_ratio_keeps_glyphs_aligned_across_the_window():
+    # The comparison's equipped tooltip is far right; a 1920 / 1366 horizontal
+    # scale drifts half a pixel there and its "Currently Equipped" match fails.
+    from flaming.item_tooltip import level_anchors
+    from quanah.vision import _is_equipped
+
+    normalized, _ = normalize_scan(client("filtered_hat_comparison"), "quanah")
+    marks = {x: _is_equipped(normalized, x, y) for x, y in level_anchors(normalized)}
+    assert marks == {601: False, 925: True}
+
+
 def filtered_frame(name):
     # Simulate the game's filtered stretch using existing fixtures only.
     return cv2.resize(frame(name), (2560, 1440), interpolation=cv2.INTER_LINEAR)
