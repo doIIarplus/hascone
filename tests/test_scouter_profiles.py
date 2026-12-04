@@ -16,6 +16,9 @@ def store(tmp_path, monkeypatch):
         json.dumps({"name": "Example", "class": "Shadower"})
     )
     monkeypatch.setattr(profiles, "DIRECTORY", tmp_path / "scouter")
+    from bossing import tracker
+
+    monkeypatch.setattr(tracker, "PATH", tmp_path / "bossing.json")
     return "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 
 

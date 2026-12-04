@@ -72,6 +72,36 @@ def test_clipped_potential_line_still_rejected():
     with pytest.raises(ReadError,match="clipped"):
         hover(image,replay,"weapon")
 
+def at_1080_ideal(image):
+    """A 1366 x 768 Ideal Ratio capture placed at the bottom-left of a 1920 x 1080 one.
+
+    Ideal Ratio draws the UI at the same pixel size at both resolutions, so a
+    tooltip that runs off the bottom at 768 also runs off the bottom here.
+    """
+    canvas = np.zeros((1080, 1920, 3), np.uint8)
+    canvas[1080 - 768 :, :1366] = image
+    return canvas
+
+
+def test_clipped_footer_at_1080_ideal_keeps_complete_data():
+    # Tall tooltips (e.g. a Mechanic heart with Legendary potential) run off the
+    # bottom of a 1080p screen; the scan must not wait forever for a bottom edge.
+    image = at_1080_ideal(frame("weapon"))
+    with pytest.raises(ReadError, match="bottom edge"):
+        tooltip_bounds(image)
+    assert tooltip_bounds(image, allow_clipped_footer=True)[2] == 1080
+    result = hover(image, replay, "weapon")
+    assert result["required_level"] == 200
+    assert result["potential"]["lines"] == ["Boss Damage +35%", "Boss Damage +35%", "Boss Damage +30%"]
+
+
+def test_clipped_potential_line_at_1080_ideal_still_rejected():
+    image = frame("weapon")
+    image[680:] = 0
+    with pytest.raises(ReadError, match="clipped"):
+        hover(at_1080_ideal(image), replay, "weapon")
+
+
 def test_scouter_native_anchors_and_matrix():
     from scouter.hexa_scan import read_matrix
     from scouter.vision import origin, verify_hover

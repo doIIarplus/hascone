@@ -1,4 +1,10 @@
-"""GMS Reboot boss cards from current API responses and the legacy client port."""
+"""GMS boss cards from current API responses and the legacy client port.
+
+Current API cards are computed upstream from the request's own isReboot flag.
+The legacy client port was captured from the Reboot site. Its damage input
+comes from the API, but its boss metadata and potion correction were only
+checked against Reboot, so it is used for Reboot only.
+"""
 
 import hashlib
 import math
@@ -188,16 +194,16 @@ NAMES = {
 
 
 def _validate_calculate_args(user, minutes, view):
-    if (
-        user.get("isGMS") is not True
-        or user.get("special", {}).get("isReboot") is not True
-        or any(user.get(k) for k in ("isTMS", "isJMS", "isMSEA"))
-    ):
-        raise ValueError("Boss cuts are scoped to GMS Reboot")
+    if user.get("isGMS") is not True or any(user.get(k) for k in ("isTMS", "isJMS", "isMSEA")):
+        raise ValueError("Boss cuts are scoped to GMS")
     if not math.isfinite(minutes) or not 0.1 <= minutes <= 60:
         raise ValueError("Boss timer must be between 0.1 and 60 minutes")
     if view not in {"all", "relevant"}:
         raise ValueError("Boss view must be all or relevant")
+
+
+def _server(user):
+    return "interactive" if user.get("special", {}).get("isReboot") is False else "reboot"
 
 
 def _arcane_and_sacred(user):
@@ -277,7 +283,7 @@ def _api_boss_cuts(user, calculated, *, minutes, view, include_quests, sacred_bo
             metadata[(name.casefold(), boss["difficulty"])] = boss
     level = int(float(user["stat"]["level"]))
     result = {
-        "available": True, "source": "maplescouter_api", "region": "gms", "server": "reboot",
+        "available": True, "source": "maplescouter_api", "region": "gms", "server": _server(user),
         "snapshot": None, "minutes": timer, "view": view, "bosses": [],
     }
     seen = set()
@@ -341,10 +347,15 @@ def calculate(user, calculated, *, minutes=20, view="all", include_quests=True, 
             raise ValueError("Invalid API boss estimates")
         return _api_boss_cuts(user, calculated, minutes=minutes, view=view,
                              include_quests=include_quests, sacred_bonus=sacred_bonus)
+    if _server(user) != "reboot":
+        # The client port's metadata and potion correction were only checked on Reboot.
+        return {"available": False, "source": "maplescouter_client_port", "region": "gms",
+                "server": _server(user), "minutes": minutes, "view": view, "bosses": [],
+                "reason": "Boss estimates for Interactive worlds need a current MapleScouter result. Calculate again."}
     result = {
         "source": "maplescouter_client_port",
         "region": "gms",
-        "server": "reboot",
+        "server": _server(user),
         "snapshot": catalog()["inspected"],
         "minutes": minutes,
         "view": view,

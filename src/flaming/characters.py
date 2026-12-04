@@ -90,13 +90,75 @@ def save_order(order):
             os.unlink(temporary)
 
 
+def _clean_name(name):
+    name = unicodedata.normalize("NFC", str(name).strip())
+    if not 2 <= len(name) <= 16 or not name.isalnum():
+        raise ValueError("Enter a MapleStory character name (2–16 letters or numbers)")
+    return name
+
+
+def _existing(name):
+    return next((p for p in listing() if unicodedata.normalize("NFC", p["name"]).casefold() == name.casefold()), None)
+
+
+def class_choices():
+    """Classes every tool supports: Flame Score definitions that MapleScouter also maps."""
+    from flaming.profiles import classes
+    from scouter.profiles import class_info
+
+    choices = []
+    for key in classes():
+        try:
+            choices.append({"key": key, "label": class_info(key)["name"]})
+        except ValueError:
+            continue
+    return sorted(choices, key=lambda c: c["label"].casefold())
+
+
+def add_custom(name, job, level, world_id):
+    """Track a character Nexon's rankings don't list. No Nexon lookups are made for it."""
+    from bossing.tracker import WORLDS
+
+    name = _clean_name(name)
+    if not isinstance(job, str) or job not in {c["key"] for c in class_choices()}:
+        raise ValueError("Choose a supported class")
+    if isinstance(level, bool) or not isinstance(level, int) or not 1 <= level <= 300:
+        raise ValueError("Character level must be 1–300")
+    if isinstance(world_id, bool) or world_id not in WORLDS:
+        raise ValueError("Choose the character's world")
+    with lock:
+        old = _existing(name)
+        if old:
+            return old
+        data = {
+            "id": uuid.uuid4().hex,
+            "name": name,
+            "class": job,
+            "level": level,
+            "world_id": world_id,
+            "equipment": {},
+            "version": 1,
+            "custom": True,
+        }
+        write(data)
+    return data
+
+
+def set_level(identifier, level):
+    """Save a level read or entered in Scouter, which is fresher than the weekly ranking."""
+    with lock:
+        data = load(identifier)
+        if data.get("level") != level:
+            data["level"] = level
+            write({**data, "id": identifier})
+    return data
+
+
 def add(name):
     from flaming.profiles import classes
     from scouter.profiles import class_info
 
-    name = unicodedata.normalize("NFC", str(name).strip())
-    if not 2 <= len(name) <= 16 or not name.isalnum():
-        raise ValueError("Enter a MapleStory character name (2–16 letters or numbers)")
+    name = _clean_name(name)
     row = _ranking(name)
 
     def key(v):
@@ -117,7 +179,7 @@ def add(name):
     if job not in classes():
         raise ValueError("This class is not yet supported: " + row["jobName"])
     with lock:
-        old = next((p for p in listing() if unicodedata.normalize("NFC", p["name"]).casefold() == name.casefold()), None)
+        old = _existing(name)
         if old:
             return old
         data = {
@@ -167,7 +229,10 @@ def _save_portrait(url, identifier):
 
 def lookup_world(identifier):
     """Save the character's Nexon world ID, looked up once for older profiles."""
-    name = load(identifier)["name"]
+    profile = load(identifier)
+    if profile.get("custom"):
+        return profile  # Custom characters aren't ranked; their world was chosen when added.
+    name = profile["name"]
     try:
         world = _ranking(unicodedata.normalize("NFC", name)).get("worldID")
     except (requests.RequestException, ValueError):
@@ -181,7 +246,10 @@ def lookup_world(identifier):
 
 def refresh(identifier):
     """Fetch the character's current sprite and level from Nexon's public rankings."""
-    name = load(identifier)["name"]
+    profile = load(identifier)
+    if profile.get("custom"):
+        raise ValueError("Custom characters aren't in Nexon's rankings, so there is no image to refresh.")
+    name = profile["name"]
     try:
         row = _ranking(unicodedata.normalize("NFC", name))
         _save_portrait(row.get("characterImgURL", ""), identifier)
@@ -189,7 +257,8 @@ def refresh(identifier):
         raise ValueError("Could not get the character image from Nexon. Try again later.") from exc
     with lock:
         data = load(identifier)
-        if isinstance(row.get("level"), int):
+        # The ranking updates weekly; a higher level read or entered in Scouter is newer.
+        if isinstance(row.get("level"), int) and row["level"] > (data.get("level") if isinstance(data.get("level"), int) else 0):
             data["level"] = row["level"]
         if isinstance(row.get("worldID"), int):
             data["world_id"] = row["worldID"]

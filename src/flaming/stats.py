@@ -23,6 +23,7 @@ STAT_NAMES = {
     "jump": "Jump",
     "reducedlevelrequirement": "Reduced level requirement",
     "allstats": "All Stats",
+    "allstat": "All Stats",  # OCR can drop the plural s.
     "damage": "Damage",
     "bossdamage": "Boss Damage",
 }

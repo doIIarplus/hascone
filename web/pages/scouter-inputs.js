@@ -43,8 +43,8 @@ export function renderInputs(profile, values, draft) {
   function field(path,label,unit='',max) {
     return `<div class="sc-field sc-site-stat ${values[path]==null?'sc-missing':''}"><label for="sc-${esc(path)}">${esc(label)}</label><div class="sc-site-number">${input(path,label,{unit,max})}${unit?`<span>${esc(unit)}</span>`:''}</div></div>`;
   }
-  function check(path,label,disabled=false) {
-    return `<label class="sc-site-check" title="${esc(label)}${disabled?' · fixed for this profile':''}"><input class="sc-checkbox" type="checkbox" role="switch" ${disabled?'disabled':`data-path="${esc(path)}"`} ${values[path]?'checked':''}><span>${esc(label)}</span></label>`;
+  function check(path,label,disabled=false,reason='fixed for this profile') {
+    return `<label class="sc-site-check" title="${esc(label)}${disabled?' · '+esc(reason):''}"><input class="sc-checkbox" type="checkbox" role="switch" ${disabled?'disabled':`data-path="${esc(path)}"`} ${values[path]?'checked':''}><span>${esc(label)}</span></label>`;
   }
   // On/off buffs are toggled by clicking the tile; number tiles are on above 0.
   function tile(path,label,image,{max=30,checkOnly=false}={}) {
@@ -62,7 +62,7 @@ export function renderInputs(profile, values, draft) {
     <section class="card sc-site-stats" aria-label="Character stats"><h3>Direct input</h3>
       <div class="sc-site-pair">${field('stat.level','Level','',300)}<div class="sc-site-stat"><span>Class</span><select class="input" disabled aria-label="Class"><option>${esc(c.name)}</option></select></div></div>
       <p class="sc-site-prep">Prepare your bossing preset with 100% critical rate. Hover a stat in game for its base, %, and % not applied values. <a href="#" id="sc-form-prep">Preparation guide ↗</a></p>
-      <div class="sc-site-options">${check('special.isReboot','Reboot',true)}${check('special.genesis','Liberated',true)}${check('special.destiny2ndSkill','First Legacy')}${cycle('special.mugongSoul','Mu Gong Soul',['0','1','2'])}
+      <div class="sc-site-options">${check('special.isReboot','Reboot',true,'Set by the character’s world (choose it on the Bossing page)')}${check('special.genesis','Liberated')}${check('special.destiny2ndSkill','First Legacy')}${cycle('special.mugongSoul','Mu Gong Soul',['0','1','2'])}
         ${da?cycle('special.epiSoul','Epinephrine',['0','1','2','C']):''}${['Demon Slayer','Demon Avenger'].includes(c.name)?check('special.useRuinForceShild','Ruin Force Shield'):''}${weaponChoice}</div>
       <div class="sc-site-stat-table"><div class="sc-site-stat-head"><span>Stat</span><span>Base value</span><span>% value</span><span>% not applied</span></div>
         ${row('mainStat',c.main)}${row('subStat',c.sub)}${c.sub2?row('ssubStat',c.sub2):''}

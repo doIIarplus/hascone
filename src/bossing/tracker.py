@@ -20,8 +20,18 @@ PATH = Path("configs/bossing.json")
 lock = threading.RLock()
 
 # Nexon ranking world IDs for GMS NA. Heroic worlds pay five times the crystal value.
-WORLDS = {1: "Bera", 19: "Scania", 45: "Kronos", 70: "Hyperion"}
-HEROIC = {"Kronos", "Hyperion"}
+# Challenger worlds are seasonal and unranked, so Nexon never reports them: their
+# IDs are this app's own, chosen far above Nexon's, and only custom characters or
+# the Bossing page's world picker set them.
+WORLDS = {
+    1: "Bera",
+    19: "Scania",
+    45: "Kronos",
+    70: "Hyperion",
+    901: "Challenger (Heroic)",
+    902: "Challenger (Interactive)",
+}
+HEROIC = {"Kronos", "Hyperion", "Challenger (Heroic)"}
 WEEKLY_LIMIT = 14
 WORLD_LIMIT = 180
 DAILY_MAX = 7
@@ -113,6 +123,46 @@ def world_name(profile, state):
     return state.get("world") or WORLDS.get(profile.get("world_id"))
 
 
+_chosen_cache = (None, {})
+
+
+def _chosen_worlds():
+    """{character id: world chosen on the Bossing page}, re-read only when the file changes.
+
+    Scouter loads every profile through this, so an unreadable Bossing file must
+    not break it: the worlds Nexon reported are used instead.
+    """
+    global _chosen_cache
+    try:
+        stat = PATH.stat()
+    except OSError:  # No Bossing file yet, or it can't be reached.
+        return {}
+    key = (str(PATH), stat.st_mtime_ns, stat.st_size)
+    if _chosen_cache[0] != key:
+        try:
+            with lock:
+                data = json.loads(PATH.read_text(encoding="utf-8"))
+            chosen = {
+                identifier: state["world"]
+                for identifier, state in data.get("characters", {}).items()
+                if isinstance(state, dict) and state.get("world") in WORLDS.values()
+            }
+        except (OSError, ValueError, AttributeError):
+            chosen = {}
+        _chosen_cache = (key, chosen)
+    return _chosen_cache[1]
+
+
+def world_of(profile):
+    """The character's world name, or None when neither the user nor Nexon gave a known one."""
+    return world_name(profile, {"world": _chosen_worlds().get(profile.get("id"))})
+
+
+def is_reboot(world):
+    """Heroic (Reboot) worlds, and unknown ones, which keep the previous Reboot default."""
+    return world is None or world in HEROIC
+
+
 def value(boss, party, world):
     """Mesos each party member receives for one crystal."""
     multiplier = catalog()[0]["heroic_multiplier"] if world in HEROIC or world is None else 1
@@ -127,7 +177,7 @@ def configure(identifier, *, world=..., bosses=...):
         state = _character(data, identifier)
         if world is not ...:
             if world is not None and world not in WORLDS.values():
-                raise ValueError("Choose Kronos, Hyperion, Bera or Scania.")
+                raise ValueError("Choose one of: " + ", ".join(WORLDS.values()) + ".")
             state["world"] = world
         if bosses is not ...:
             if not isinstance(bosses, dict):

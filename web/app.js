@@ -76,7 +76,7 @@ async function render(){
  const slots=all.layout.slots;if(!slots[slot])slot=Object.keys(slots)[0];
  let item=profile.equipment[slot]||{},pot=item.potential;
  const detailMarkup=()=>`<h2>${esc(human(slot))}</h2><h3>${esc(item.name||'Not scanned yet')}</h3>${page==='equipment'?`<p class="sub">${item.flameable===false?'No flames':item.stats?'Flame score '+item.flame_score?.toFixed(1):'Flames not scanned'} / ${item.cubeable===false?'No potential':item.potential?.rank||'Potential not scanned'}</p>`:''}<p class="sub">${item.required_level?'Level '+item.required_level:'Item level unknown'}${item.starforce?.status==='scanned'?' / '+item.starforce.stars+' stars':item.starforce?.status==='not_applicable'?' / No Star Force':item.starforce?' / Stars not scanned':''}</p>${page==='equipment'&&item.stats?.length?`<div class="slot-lines" data-flame-summary><strong>Flames / ${item.flame_score?.toFixed(1)} score</strong>${item.stats.map(s=>`<p>${esc(s.name)} +${s.value}${s.percent?'%':''}</p>`).join('')}</div>`:''}${page==='starforce'?'':`<div class="slot-lines" ${page==='flame'?'data-flame-summary':''}>${page==='flame'?(item.stats?item.stats.map(s=>`<p>${esc(s.name)} <strong>+${s.value}${s.percent?'%':''}</strong></p>`).join('')+'<p>Flame score <strong>'+item.flame_score.toFixed(1)+'</strong></p>':'No flame saved for this slot.'):(pot?`${potentialMarkup(item)}<p>${esc(item.equivalent?.label||'Equivalent')}: <strong>${item.equivalent?.value?.toFixed(2)??'Unavailable'}%</strong></p><p class="sub">${esc(item.equivalent?.formula||'')}</p>`:'No potential saved for this slot.')}</div>`}${page==='flame'&&item.name&&(item.flameable??slots[slot].flameable)!==false?'<button class="btn" id="edit-flame">Edit flame stats</button>':''}<div id="flame-breakdown"></div><div id="enhancement-selected" class="selected-costs"></div>${item.updated?`<p class="sub">Last saved ${esc(new Date(item.updated).toLocaleString())}</p>`:''}`;
- view.innerHTML=`<div class="intro"><h1>${page==='equipment'?'Equipment':page==='flame'?'Flame':page==='starforce'?'Star Force':'Potential'} scanner</h1><p>Capture your equipment, then hover each item. Stars, flames and potentials are saved together.</p></div><div class="gear-layout"><section class="profile-panel">${equipGrid({characterId:selected,name:profile.name,slots,equipment:profile.equipment,captured:profile.equipment_captured,selected:slot,portraitExtra:refreshButton(selected,profile.name),slotClass:(key,saved)=>page!=='flame'?esc(saved?.potential?.rank||''):'',badge:(key,saved)=>page==='flame'&&saved?.stats?`<span class="score with-flame">${flameIcon}${saved.flame_score?.toFixed(1)||'0.0'}</span>`:['equipment','starforce'].includes(page)&&saved?.starforce?.status==='scanned'?`<span class="score">${saved.starforce.stars}*</span>`:''})}<p class="sub">${page==='flame'?'Numbers show flame score.':['equipment','starforce'].includes(page)?'Numbers show stars. Colored borders show potential tier.':'Borders show potential tier. Hover to see saved lines.'}</p><div class="actions"><button class="btn" id="scan-all">Scan equipped gear…</button><button id="scan-level" class="btn btn-primary">Scan ${esc(human(slot))}</button></div><div id="enhancement-totals" class="profile-costs"></div></section><div class="gear-work"><section class="detail-panel">${detailMarkup()}</section><div id="enhancement-panels"></div></div></div>`;
+ view.innerHTML=`<div class="intro"><h1>${page==='equipment'?'Equipment':page==='flame'?'Flame':page==='starforce'?'Star Force':'Potential'} scanner</h1><p>Capture your equipment, then hover each item. Stars, flames and potentials are saved together.</p></div><div class="gear-layout"><section class="profile-panel">${equipGrid({characterId:selected,name:profile.name,slots,equipment:profile.equipment,captured:profile.equipment_captured,selected:slot,portraitExtra:profile.custom?'':refreshButton(selected,profile.name),slotClass:(key,saved)=>page!=='flame'?esc(saved?.potential?.rank||''):'',badge:(key,saved)=>page==='flame'&&saved?.stats?`<span class="score with-flame">${flameIcon}${saved.flame_score?.toFixed(1)||'0.0'}</span>`:['equipment','starforce'].includes(page)&&saved?.starforce?.status==='scanned'?`<span class="score">${saved.starforce.stars}*</span>`:''})}<p class="sub">${page==='flame'?'Numbers show flame score.':['equipment','starforce'].includes(page)?'Numbers show stars. Colored borders show potential tier.':'Borders show potential tier. Hover to see saved lines.'}</p><div class="actions"><button class="btn" id="scan-all">Scan equipped gear…</button><button id="scan-level" class="btn btn-primary">Scan ${esc(human(slot))}</button></div><div id="enhancement-totals" class="profile-costs"></div></section><div class="gear-work"><section class="detail-panel">${detailMarkup()}</section><div id="enhancement-panels"></div></div></div>`;
  const selectGear=key=>{
   const x=pageScroller().scrollLeft,y=pageScroller().scrollTop;
   slot=key;item=profile.equipment[slot]||{};pot=item.potential;
@@ -134,8 +134,37 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')settingsMenu.open=fa
 document.querySelectorAll('[data-native]').forEach(b=>{b.disabled=!window.chrome?.webview;b.onclick=()=>{settingsMenu.open=false;window.chrome.webview.postMessage(b.dataset.native);};});
 window.addEventListener('open-scouter',()=>navigate('scouter').catch(toast));
 window.addEventListener('open-hexa',()=>navigate('hexa').catch(toast));
-document.querySelector('#add-cancel').onclick=()=>document.querySelector('#add-dialog').close();
-document.querySelector('#add-form').onsubmit=async e=>{e.preventDefault();const b=document.querySelector('#add-submit');b.disabled=true;document.querySelector('#add-error').textContent='Looking up character…';try{const p=await api.post('/api/characters',{name:document.querySelector('#new-name').value});page='equipment';selected=p.id;localStorage.setItem('hascone.character',selected);document.querySelector('#add-dialog').close();await render();await openEquipmentGuide(selected,render);}catch(e){document.querySelector('#add-error').textContent=e.message;}finally{b.disabled=false;}};
+// The add dialog finds ranked characters through Nexon; custom mode tracks one Nexon doesn't list.
+const addDialog=document.querySelector('#add-dialog'),addSub=document.querySelector('#add-sub'),customFields=document.querySelector('#custom-fields'),customButton=document.querySelector('#add-custom'),addSubmit=document.querySelector('#add-submit'),addError=document.querySelector('#add-error');
+const FIND_SUB=addSub.textContent;
+let customMode=false,choicesLoaded=false;
+function setCustomMode(on){
+ customMode=on;customFields.hidden=!on;customButton.hidden=on;document.querySelector('#add-find').hidden=!on;
+ addSubmit.textContent=on?'Create character':'Find character';
+ addSub.textContent=on?'For characters Nexon’s rankings don’t list. Enter their class, level and world yourself; Nexon is never asked.':FIND_SUB;
+ ['#custom-class','#custom-level','#custom-world'].forEach(s=>document.querySelector(s).required=on);
+ addError.textContent='';
+}
+addDialog.addEventListener('close',()=>setCustomMode(false));
+document.querySelector('#add-cancel').onclick=()=>addDialog.close();
+document.querySelector('#add-find').onclick=()=>setCustomMode(false);
+customButton.onclick=async()=>{
+ setCustomMode(true);
+ if(choicesLoaded)return;
+ try{
+  // Classes and worlds come from the server, so the dialog offers exactly what it accepts.
+  const [{classes},{worlds}]=await Promise.all([api.get('/api/classes'),api.get('/api/worlds')]);
+  const classSelect=document.querySelector('#custom-class'),worldSelect=document.querySelector('#custom-world');
+  classes.forEach(c=>classSelect.add(new Option(c.label,c.key)));
+  for(const [label,heroic] of [['Heroic (Reboot)',true],['Interactive',false]]){
+   const group=document.createElement('optgroup');group.label=label;
+   worlds.filter(w=>w.heroic===heroic).forEach(w=>group.append(new Option(w.name,w.id)));
+   worldSelect.append(group);
+  }
+  choicesLoaded=true;
+ }catch(e){addError.textContent=e.message;}
+};
+document.querySelector('#add-form').onsubmit=async e=>{e.preventDefault();addSubmit.disabled=true;addError.textContent=customMode?'Creating character…':'Looking up character…';try{const name=document.querySelector('#new-name').value;const p=customMode?await api.post('/api/characters/custom',{name,class:document.querySelector('#custom-class').value,level:Number(document.querySelector('#custom-level').value),world_id:Number(document.querySelector('#custom-world').value)}):await api.post('/api/characters',{name});page='equipment';selected=p.id;localStorage.setItem('hascone.character',selected);addDialog.close();await render();await openEquipmentGuide(selected,render);}catch(e){addError.textContent=e.message;}finally{addSubmit.disabled=false;}};
 window.addEventListener('scouter-guide',async e=>{try{page='scouter';await render();await openGuide(e.detail,await api.get('/api/characters/'+e.detail+'/steps'),render);}catch(e){toast(e.message);}});
 window.addEventListener('character-selected',e=>{selected=e.detail;localStorage.setItem('hascone.character',selected);});
 const roster=mountRoster(id=>navigate(characterPage(),id),()=>navigate('quanah'));

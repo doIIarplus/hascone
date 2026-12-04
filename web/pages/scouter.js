@@ -13,7 +13,7 @@ import { renderBossPanels } from './scouter-bosses.js';
 import { buffPreset, exclusiveBuffs, guildSkills } from './scouter-fields.js';
 import { renderInputs, updateDisplayStats, attachInputTooltips } from './scouter-inputs.js';
 
-const PREP = 'Prepare your character using MapleScouter’s class instructions. Use a bossing preset with 100% critical rate for HEXA calculation. Let temporary buffs settle. The guided scanner asks you to open each panel and hover relevant values yourself. Use a 2560 × 1440 game client with Default Ratio (Filter Applied), or 1920 × 1080 or 1366 × 768 with Ideal Ratio. Review buffs, rings and Legion manually before calculating.';
+const PREP = 'Prepare your character using MapleScouter’s class instructions. Use a bossing preset with 100% critical rate for HEXA calculation. Let temporary buffs settle. The guided scanner asks you to open each panel and hover relevant values yourself. Use a 2560 × 1440 game client with Default Ratio (Filter Applied), 1920 × 1080 with Default or Ideal Ratio, or 1366 × 768 with Ideal Ratio. Review buffs, rings and Legion manually before calculating.';
 const human = s => s.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
 const fmt = v => typeof v === 'number' && Number.isFinite(v) ? v.toLocaleString(undefined, { maximumFractionDigits: 2 }) : '—';
 const flat = (obj, p = '') => Object.fromEntries(Object.entries(obj).flatMap(([k,v]) => {
@@ -47,8 +47,8 @@ export async function mountScouter(view,{resultId=null}={}) {
   const all = await api.get('/api/characters');
   const selected = localStorage.getItem('hascone.scouter.character') || all.default_character;
   const characters = all.profiles || [];
-  view.innerHTML = `<div class="page-head"><h1>Scouter</h1><div class="sc-scope"><span>GMS</span><span>Reboot</span><span class="sc-liberated">Liberated</span></div></div>
-    <section class="card sc-profile"><div class="card-body sc-toolbar"><span class="sc-portrait"><img id="sc-portrait" alt="" hidden>${selected?refreshButton(selected,characters.find(c=>c.id===selected)?.name||''):''}</span>
+  view.innerHTML = `<div class="page-head"><h1>Scouter</h1><div class="sc-scope"><span>GMS</span><span id="sc-scope-server">Reboot</span><span class="sc-liberated" id="sc-scope-liberated">Liberated</span></div></div>
+    <section class="card sc-profile"><div class="card-body sc-toolbar"><span class="sc-portrait"><img id="sc-portrait" alt="" hidden>${selected&&!characters.find(c=>c.id===selected)?.custom?refreshButton(selected,characters.find(c=>c.id===selected)?.name||''):''}</span>
       <div class="sc-identity"><strong>${esc(characters.find(c=>c.id===selected)?.name||'')}</strong><select class="input" id="sc-character" hidden>${characters.map(c => `<option value="${esc(c.id)}" ${c.id===selected?'selected':''}>${esc(c.name)} · ${esc(human(c.class))}</option>`).join('')}</select><div class="sub" id="sc-scan-date">No scan yet</div></div>
       <div class="sc-actions"><button class="btn btn-primary" id="sc-scan" title="Use your bossing preset with 100% critical rate. Follow the panel and hover prompts, then review buffs, rings and Legion before calculating.">Scan stats from game</button><button class="btn" id="sc-preset-export">Export to MapleScouter</button><button class="btn btn-ghost sc-help" id="sc-prep" title="${esc(PREP)}" aria-label="How to prepare for scanning">?</button><button class="btn btn-danger" id="sc-stop">Stop</button></div>
     </div><div id="sc-progress" role="status" aria-live="polite"></div></section>
@@ -132,7 +132,16 @@ export async function mountScouter(view,{resultId=null}={}) {
 
   const currentValues = () => ({...flat(profile.values), ...draft});
   const asset = name => `<img data-icon="${esc(name)}" alt="" width="28" height="28" loading="lazy">`;
+  // The header mirrors the profile: Reboot follows the character's world; Liberated is editable.
+  function renderScope() {
+    const values=currentValues(),world=profile.character?.world,server=q('#sc-scope-server');
+    server.textContent=(values['special.isReboot']===false?'Interactive':'Reboot')+(world?'':' (world unknown)');
+    server.title=world?`World: ${world}`:'Hascone doesn’t know this character’s world, so it assumes Reboot. Choose the world on the Bossing page.';
+    const liberated=values['special.genesis']!==false,badge=q('#sc-scope-liberated');
+    badge.textContent=liberated?'Liberated':'Unliberated';badge.classList.toggle('sc-liberated',liberated);
+  }
   function renderFields() {
+    renderScope();
     q('#sc-fields').innerHTML = renderInputs(profile,currentValues(),draft);
     updateDisplayStats(q('#sc-fields'),currentValues(),profile.class_info);
     loadIcons(); refreshMissing();
@@ -343,6 +352,7 @@ export async function mountScouter(view,{resultId=null}={}) {
       e.target.dataset.numberEditing='true';
     }
     draft[path]=e.target.type==='checkbox'?e.target.checked:(e.target.value===''?null:e.target.value);
+    if(path==='special.genesis')renderScope();
     if(path.startsWith('doping.')) {
       const group=exclusiveBuffs.find(keys=>keys.includes(path.slice(7)));
       if(group && e.target.checked) for(const key of group) if(`doping.${key}`!==path) draft[`doping.${key}`]=false;

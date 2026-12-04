@@ -70,7 +70,7 @@ export async function mountBossing(root,character,onSelect){
    <header><img src="/api/characters/${encodeURIComponent(c.id)}/portrait" alt="" width="56" height="56"><div><h2>${esc(c.name)}</h2><p class="sub">${esc(c.class)}${c.level?' · Lv. '+c.level:''}</p></div>
     <label class="boss-world">World <select class="input" data-world>${c.world?'':'<option value="" selected>Choose…</option>'}${worlds}</select></label>
     <button class="btn" data-edit>Edit bosses</button></header>
-   ${c.world?'':'<p class="sc-warning">Choose this character\'s world. Heroic worlds (Kronos, Hyperion) sell crystals for five times the Interactive price.</p>'}
+   ${c.world?'':'<p class="sc-warning">Choose this character\'s world. Heroic worlds (Kronos, Hyperion, Challenger (Heroic)) sell crystals for five times the Interactive price.</p>'}
    ${c.bosses.length?`<p class="boss-progress"><strong title="${full(c.earned)} of ${full(c.possible)} mesos">${mesos(c.earned)}</strong> <span class="sub">of ${mesos(c.possible)} this week</span></p>`+groups+`<div class="boss-actions"><button class="btn" data-all="1">Clear all weekly</button><button class="btn" data-all="0">Uncheck weekly</button></div>`:'<div class="boss-empty"><p>No bosses yet.</p><button class="btn btn-primary" data-edit>Choose bosses</button></div>'}
   </section>`;
  }
