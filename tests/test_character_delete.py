@@ -1,3 +1,7 @@
+import os
+import stat
+import subprocess
+
 import pytest
 from test_app import BASE, ID, client, get  # noqa: F401
 
@@ -5,6 +9,8 @@ import app
 import hover_queue
 from flaming import characters
 from scouter import profiles, service
+
+windows = pytest.mark.skipif(os.name != "nt", reason="Windows file attributes and sharing")
 
 
 def remove(client, identifier=ID):
@@ -34,6 +40,59 @@ def test_delete_removes_only_selected_character_and_saved_data(client, tmp_path,
     assert remove(client, other).status_code == 200
     assert get(client, "/api/characters").json["default_character"] is None
     assert characters._saved_order() == []
+
+
+@pytest.fixture
+def saved(client, tmp_path, monkeypatch):
+    """The example character with a scan folder, portrait and Scouter profile."""
+    monkeypatch.setattr(characters, "ORDER_PATH", tmp_path / "order.json")
+    monkeypatch.setattr(service, "_job", {"active": False})
+    monkeypatch.setattr(hover_queue, "_state", {})
+    profiles.write(ID, profiles.load(ID))
+    characters.portrait_path(ID).write_bytes(b"portrait")
+    folder = characters.PROFILE_DIR / ID
+    folder.mkdir()
+    (folder / "hat.png").write_bytes(b"scan")
+    files = [folder, folder / "hat.png", characters.portrait_path(ID), profiles.DIRECTORY / f"{ID}.json",
+             characters.PROFILE_DIR / f"{ID}.json"]
+    yield files
+    for path in files:
+        if path.exists():
+            path.chmod(stat.S_IRWXU)
+
+
+def trash():
+    return characters.PROFILE_DIR.parent / ".deleted"
+
+
+@windows
+def test_delete_removes_read_only_files_and_folders(client, saved):
+    subprocess.run(["attrib", "+R", str(saved[0])], check=True)
+    for path in saved[1:]:
+        path.chmod(stat.S_IREAD)
+    assert remove(client).status_code == 200
+    assert not any(path.exists() for path in saved)
+    assert list(trash().iterdir()) == []
+
+
+@windows
+@pytest.mark.parametrize("held", [1, 2], ids=["scan", "portrait"])
+def test_delete_of_file_in_use_keeps_character_whole(client, saved, held):
+    with open(saved[held], "rb"):
+        response = remove(client)
+    assert response.status_code == 409
+    assert "Close any program" in response.json["error"]
+    assert all(path.exists() for path in saved)
+    assert characters.load(ID)["name"] == "Example"
+    assert list(trash().iterdir()) == []
+
+
+def test_delete_clears_leftovers_from_earlier_deletes(client, saved):
+    leftover = trash() / ("c" * 32 + "-0000")
+    leftover.mkdir(parents=True)
+    (leftover / "hat.png").write_bytes(b"scan")
+    assert remove(client).status_code == 200
+    assert list(trash().iterdir()) == []
 
 
 @pytest.mark.parametrize("busy", ["capture", "ocr", "scouter"])

@@ -11,6 +11,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
+from stat import FILE_ATTRIBUTE_READONLY, S_IWRITE
 
 ROOT = Path(__file__).resolve().parent
 DATA_ROOT = Path(os.environ.get("HASCONE_DATA_DIR", str(ROOT))).resolve()
@@ -142,6 +143,34 @@ def refresh_portrait(identifier):
     return jsonify(level=data.get("level"))
 
 
+def _clear_readonly(function, path, error):
+    # Windows refuses to remove read-only files and folders, e.g. ones restored from a backup.
+    # Anything else, such as a file another program holds open, still fails.
+    if function not in (os.unlink, os.rmdir) or not getattr(os.lstat(path), "st_file_attributes", 0) & FILE_ATTRIBUTE_READONLY:
+        raise error
+    os.chmod(path, os.lstat(path).st_mode | S_IWRITE)
+    function(path)
+
+
+def _remove(path):
+    if path.is_dir() and not path.is_symlink():
+        shutil.rmtree(path, onexc=_clear_readonly)
+        return
+    try:
+        os.unlink(path)
+    except PermissionError as error:
+        _clear_readonly(os.unlink, path, error)
+
+
+def _empty_trash(trash):
+    """Best effort: a deleted character's files that could not be removed last time."""
+    for leftover in trash.iterdir() if trash.is_dir() else ():
+        try:
+            _remove(leftover)
+        except OSError as error:
+            app.logger.info("Could not remove %s: %s", leftover, error)
+
+
 @app.delete("/api/characters/<identifier>")
 def delete_character(identifier):
     import hover_queue
@@ -157,13 +186,31 @@ def delete_character(identifier):
         parent = characters.PROFILE_DIR.resolve()
         if folder.is_symlink() or folder.resolve() != parent / identifier:
             raise ValueError("Invalid character data folder")
-        if folder.exists():
-            shutil.rmtree(folder)
-        (profiles.DIRECTORY / f"{identifier}.json").unlink(missing_ok=True)
-        characters.portrait_path(identifier).unlink(missing_ok=True)
-        (characters.PROFILE_DIR / f"{identifier}.json").unlink()
+        trash = characters.PROFILE_DIR.parent / ".deleted"
+        _empty_trash(trash)
+        # Move everything aside first, so a file that cannot be moved leaves the character whole.
+        aside = trash / f"{identifier}-{secrets.token_hex(4)}"
+        aside.mkdir(parents=True)
+        moved = []
+        try:
+            for name, path in (
+                ("scans", folder),
+                ("character.json", characters.PROFILE_DIR / f"{identifier}.json"),
+                ("scouter.json", profiles.DIRECTORY / f"{identifier}.json"),
+                ("portrait.png", characters.portrait_path(identifier)),
+            ):
+                if os.path.lexists(path):
+                    os.replace(path, aside / name)
+                    moved.append((path, aside / name))
+        except OSError as error:
+            for path, target in reversed(moved):
+                os.replace(target, path)
+            aside.rmdir()
+            app.logger.info("Could not delete %s: %s", identifier, error)
+            return jsonify(error=f"Close any program using this character's files, then try again. ({error})"), 409
         characters.save_order([row["id"] for row in characters.listing()])
         hover_queue.reset(identifier)
+        _empty_trash(trash)
     from bossing import tracker
 
     tracker.forget(identifier)
