@@ -143,3 +143,74 @@ def test_hover_any_captures_whichever_remaining_slot_is_hovered(monkeypatch):
     app.perform(body, app.generation, "", 0)
     assert app.job["status"] == "captured" and app.job["slot"] == "hat"
     assert queued == ["hat"]
+
+
+def test_cursor_over_tooltip_text_is_caught_before_ocr(monkeypatch):
+    # The belt's tooltip opened over the cursor, whose glove hides the "I" of "INT".
+    from equipment_scan import CURSOR_OVER_TEXT, cursor_over_text
+
+    image = frame("dreamy_belt")
+    x, ay, bottom = tooltip_bounds(image, allow_clipped_footer=True)
+    assert cursor_over_text(image, x, ay, bottom, (334, 318))
+    assert cursor_over_text(image, x, ay, bottom, (400, 318))
+    # Past the end of every line it spans, the cursor hides nothing.
+    assert not cursor_over_text(image, x, ay, bottom, (520, 318))
+    # The icon area, left of the text, past the tooltip, or no pointer: nothing hidden.
+    assert not cursor_over_text(image, x, ay, bottom, (334, 200))
+    assert not cursor_over_text(image, x, ay, bottom, (x - 14, 318))
+    assert not cursor_over_text(image, x, ay, bottom, (100, 100))
+    assert not cursor_over_text(image, x, ay, bottom, None)
+    # Stray bright pixels (background through the tooltip, the glove's edge) are not text.
+    speckled = image.copy()
+    speckled[300:340:7, 540:600:9] = 255
+    assert not cursor_over_text(speckled, x, ay, bottom, (520, 318))
+    # The hat's tooltip opens below the cursor, as it does away from the screen edge.
+    hat = frame("hat")
+    assert not cursor_over_text(hat, *tooltip_bounds(hat), HAT)
+    # A capture with the cursor over text waits, and says how to fix it. (The slot check
+    # is stubbed: here the tooltip opened over the hovered slot, as at the screen bottom.)
+    import equipment_scan
+
+    monkeypatch.setattr(equipment_scan, "hovered_slot", lambda *args: "hat")
+    hx, hay, hbottom = tooltip_bounds(hat)
+    with pytest.raises(ReadError, match="cursor is over the tooltip text") as caught:
+        hover_capture_ready(hat, hat.copy(), "hat", hover_target(hat, HAT, ["hat"])[1],
+                            (hx, hay, hbottom), (hx + 2, hay + 150))
+    assert str(caught.value) == CURSOR_OVER_TEXT
+
+
+def test_cursor_that_cannot_leave_the_text_is_captured_after_a_wait(monkeypatch):
+    # A tooltip can open over the cursor wherever it is on the item; that must not block it for good.
+    import capture
+    import equipment_scan
+    import scan_steps
+
+    hat = frame("hat")
+    x, ay, _ = tooltip_bounds(hat)
+    over_text = (x + 2, ay + 150)
+    monkeypatch.setattr(equipment_scan, "hovered_slot", lambda *args: "hat")
+    monkeypatch.setattr(scan_steps, "_frame", lambda body: (hat.copy(), 1))
+    monkeypatch.setattr(capture, "pointer", lambda window: over_text)
+    clock = [100.0]
+    monkeypatch.setattr(scan_steps.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(scan_steps, "_cursor_wait", None)
+    body = {"mode": "hover:hat", "window": 1, "slots": ["hat"]}
+    for step in (0, 0.5, 0.5, 0.5):
+        clock[0] += step
+        with pytest.raises(ReadError, match="cursor is over the tooltip text"):
+            scan_steps.hover_step(body)
+    # Moving away (no refusal for over a second) starts the wait again.
+    clock[0] += 2
+    with pytest.raises(ReadError, match="cursor is over the tooltip text"):
+        scan_steps.hover_step(body)
+    for _ in range(8):
+        clock[0] += 0.5
+        try:
+            slot, _, _ = scan_steps.hover_step(body)
+            break
+        except ReadError:
+            continue
+    else:
+        raise AssertionError("never captured")
+    assert slot == "hat" and clock[0] - 102.5 >= scan_steps.CURSOR_GRACE
+    assert scan_steps._cursor_wait is None

@@ -163,12 +163,13 @@ def _at_screen_bottom(frame, bottom, margin=6):
     return frame.shape[:2] in SCREEN_BOTTOM_FRAMES and frame.shape[0] - bottom <= margin
 
 
-def hover_capture_ready(first, second, slot, origin, bounds, pointer):
+def hover_capture_ready(first, second, slot, origin, bounds, pointer, allow_cursor_over_text=False):
     """Cheap pre-OCR check that SECOND holds SLOT's finished tooltip.
 
     The cursor is still on SLOT, and the tooltip content matches FIRST, so it is
     not mid-draw or left over from another item. The tooltip follows the cursor,
-    so each frame is compared at its own position.
+    so each frame is compared at its own position. Last, the cursor must not hide
+    tooltip text, unless ALLOW_CURSOR_OVER_TEXT (the reader then checks covered stats).
     """
     if hovered_slot(second, pointer, origin) != slot:
         raise ReadError("Hold the cursor over the item until it is captured.")
@@ -189,6 +190,8 @@ def hover_capture_ready(first, second, slot, origin, bounds, pointer):
     b = second[ay2 - top : ay2 + height, x2 : x2 + 323].max(axis=2) > 155
     if a.shape != b.shape or (a ^ b).sum() > 0.1 * max(1, a.sum()):
         raise ReadError("Waiting for the tooltip to finish drawing.")
+    if not allow_cursor_over_text and cursor_over_text(second, x2, ay2, bottom2, pointer):
+        raise ReadError(CURSOR_OVER_TEXT)
 
 
 def mono(image):
@@ -198,6 +201,58 @@ def mono(image):
 # Tooltip text spans these columns from the tooltip's left edge; rows are 6 to 19 px tall.
 TEXT_LEFT, TEXT_RIGHT = 15, 310
 ROW_MIN, ROW_MAX = 6, 19
+
+# The game's glove cursor around its hotspot, in reader pixels (left, top, right, bottom).
+# The glove itself is about 15 x 25; the box allows a couple of pixels either way.
+CURSOR_BOX = (-2, -2, 17, 28)
+# Columns just past the box are skipped, in case the glove is a little wider than the box.
+CURSOR_SPILL = 4
+# Text continuing past the cursor shows within this many columns of it.
+CURSOR_REACH = 40
+CURSOR_OVER_TEXT = ("The cursor is over the tooltip text. Move it up or down on the item, or move "
+                    "the Equipment window, so the cursor doesn't cover the item name, stats or potential. "
+                    "If it can't be moved off, hold still: it is captured in a few seconds.")
+
+
+def _text_rows(ink, top, low, columns=6, per_row=2):
+    """Text rows in INK (rows of booleans) that overlap rows TOP to LOW: a row is a run
+    ROW_MIN to ROW_MAX tall with ink in at least COLUMNS columns, so stray bright pixels of
+    a background seen through the tooltip, or of the glove's edge, don't count."""
+    ys = np.flatnonzero(ink.sum(axis=1) >= per_row)
+    for run in (g for g in np.split(ys, np.flatnonzero(np.diff(ys) > 2) + 1) if len(g)):
+        first, last = int(run[0]), int(run[-1])
+        if ROW_MIN <= last - first + 1 <= ROW_MAX and first < low and last >= top:
+            if np.count_nonzero(ink[first : last + 1].any(axis=0)) >= columns:
+                return True
+    return False
+
+
+def cursor_over_text(frame, x, ay, bottom, pointer):
+    """Whether the cursor hides tooltip text that OCR needs, checked before any OCR.
+
+    A tall tooltip is pushed up against the screen bottom and can open over the cursor,
+    which then hides the first letters of a line ("STR" reads as "TR"). Only the name and
+    the rows from Required Level down count; the icon and "Currently Equipped" area does not.
+    Blank space to the right of a short line is fine: a text row must continue just past
+    the cursor, or end right where it starts, to count as hidden.
+    """
+    if pointer is None:
+        return False
+    px, py = pointer
+    left, top, right, low = px + CURSOR_BOX[0], py + CURSOR_BOX[1], px + CURSOR_BOX[2], py + CURSOR_BOX[3]
+    text_left, text_right = x + TEXT_LEFT, x + TEXT_RIGHT
+    # Look a row's height above and below, so a line the box only clips is seen whole.
+    above, below = max(top - ROW_MAX, ay - 70, 0), min(low + ROW_MAX, bottom, frame.shape[0])
+    if right <= text_left or left >= text_right or min(low, below) <= max(top, above):
+        return False
+    ink = frame[above:below, text_left:text_right].max(axis=2) > 155
+    # Rows of the icon and "Currently Equipped" area between the name and Required Level.
+    ink[max(0, ay - 48 - above) : max(0, ay + 53 - above)] = False
+    a, b = max(left, text_left) - text_left, min(right, text_right) - text_left
+    top, low = top - above, low - above
+    after = _text_rows(ink[:, b + CURSOR_SPILL : b + CURSOR_SPILL + CURSOR_REACH], top, low, columns=3)
+    before = a > 0 and _text_rows(ink[:, max(0, a - 6) : a], top, low, columns=2, per_row=1)
+    return bool(after or before)
 
 
 def row_crop(frame, x, row):

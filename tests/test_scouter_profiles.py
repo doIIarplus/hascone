@@ -59,6 +59,21 @@ def test_scans_and_manual_edits_replace_the_same_values(store):
     assert profiles.snapshot(store)["values"]["stat"]["mainStatBase"] == "7000"
 
 
+def test_scan_records_when_each_field_was_read(store, monkeypatch):
+    # The page compares these with when an unsaved edit was typed, so a newer scan wins.
+    import time
+
+    profiles.save_inputs(store, {"revision": 0, "changes": {"stat.bossDmg": "512"}})
+    before = int(time.time() * 1000)
+    profiles.save_scan(store, {"stat.bossDmg": {"value": "532.00", "confidence": 0.99}}, [], profiles.now())
+    times = profiles.snapshot(store)["scan_times"]
+    assert set(times) == {"stat.bossDmg"} and before <= times["stat.bossDmg"] <= int(time.time() * 1000)
+    first = times["stat.bossDmg"]
+    profiles.save_scan(store, {"stat.critical": {"value": "100", "confidence": 0.99}}, [], profiles.now())
+    times = profiles.snapshot(store)["scan_times"]
+    assert times["stat.bossDmg"] == first and times["stat.critical"] >= first
+
+
 def test_partial_scan_leaves_unread_fields_and_reports_errors(store):
     profiles.save_inputs(store, {"revision": 0, "changes": {"stat.critical": "100", "linkSkill.thief": "3"}})
     profiles.save_scan(

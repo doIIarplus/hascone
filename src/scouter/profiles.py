@@ -388,6 +388,13 @@ def save_scan(identifier, readings, errors, started, *, links=None, shine=None):
         allowed = flatten(defaults(data["class_info"]))
         data["scanned"] = {p: r for p, r in readings.items() if p in allowed and p not in FIXED}
         data["inputs"].update({p: r["value"] for p, r in data["scanned"].items()})
+        # When each field was last scanned (Unix ms): the page drops an unsaved edit typed
+        # before it, so an older draft never overwrites a newer scan. Browser and server
+        # share the machine's clock.
+        times = data.setdefault("scan_times", {})
+        stamp = int(datetime.now(UTC).timestamp() * 1000)
+        for path in data["scanned"]:
+            times[path] = stamp
         data["scan"] = {"started": started, "finished": now(), "errors": errors, "links": links or []}
         if shine is not None:
             data["shine_levels"] = shine
