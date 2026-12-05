@@ -255,3 +255,40 @@ def test_apply_never_sends_a_critical_rate_under_100_percent():
     assert lowered["stat"]["critical"] == "100"
     raised = hyper.apply(SHADOWER, CASE["user"], levels(crit_rate=0), levels(crit_rate=8))
     assert raised["stat"]["critical"] == str(100 + 11)
+
+
+def test_apply_explains_a_blank_scanned_field():
+    user = copy.deepcopy(CASE["user"])
+    user["stat"]["dmg"] = ""
+    with pytest.raises(ValueError, match="no dmg value"):
+        hyper.apply(SHADOWER, user, levels(damage=10), levels(damage=13))
+
+
+def test_a_gain_too_small_to_confirm_keeps_the_current_allocation(monkeypatch):
+    keep = ["crit_rate", "status_resistance", "exp"]
+    gain = run(keep=keep, exp=3, **SPREAD)["fd_percent"]["380"]
+    # Raise the bar just above this suggestion's gain: it's now under what MapleScouter can confirm.
+    monkeypatch.setattr(hyper, "MIN_GAIN", gain + 0.001)
+    result = run(keep=keep, exp=3, **SPREAD)
+    assert result["already_optimized"] and result["suggested"]["levels"] == result["current"]["levels"]
+    assert result["fd_percent"]["380"] == 0
+    assert any("too small for MapleScouter to confirm" in w and f"{gain:+.4f}%" in w for w in result["warnings"])
+
+
+def test_the_minimum_gain_note_only_covers_real_but_tiny_gains():
+    assert hyper.too_small(0, "layout") is None
+    assert hyper.too_small(hyper.MIN_GAIN, "layout") is None
+    assert "+0.0005% FD" in hyper.too_small(0.0005, "layout")
+
+
+def test_a_tiny_gain_from_lowering_crit_keeps_both_notes(monkeypatch):
+    # Lowering Critical Rate frees points that buy a little Damage, too little to confirm.
+    keep = [k for k in VALUED if k != "damage"]
+    args = dict(keep=keep, combat_crit=111, crit_rate=8, **dict.fromkeys(VALUED, 5))
+    found = run(**args)
+    assert found["suggested"]["levels"]["crit_rate"] < 8 and found["fd_percent"]["380"] > 0
+    monkeypatch.setattr(hyper, "MIN_GAIN", found["fd_percent"]["380"] + 0.001)
+    result = run(**args)
+    assert result["already_optimized"]
+    assert any("too small for MapleScouter to confirm" in w for w in result["warnings"])
+    assert any("would still keep you at 100%" in w for w in result["warnings"])

@@ -9,6 +9,7 @@ import { createSuggestions } from './scouter-suggestions.js';
 import { createSimulator } from './scouter-simulator.js';
 import { createSwap } from './scouter-swap.js';
 import { createHyper } from './scouter-hyper.js';
+import { createHexaStat } from './scouter-hexastat.js';
 import { renderBossPanels } from './scouter-bosses.js';
 import { buffPreset, exclusiveBuffs, guildSkills } from './scouter-fields.js';
 import { renderInputs, updateDisplayStats, attachInputTooltips } from './scouter-inputs.js';
@@ -27,11 +28,14 @@ const EFF = {dmgeff1:'Damage +1%', atkeff1:'Attack +1', atkPereff1:'Attack +1%',
 export async function mountScouter(view,{resultId=null}={}) {
   view.classList.add('scouter');
   let profile, draft = {}, dirty = false, disposed = false, pending = false, selectedResult = resultId || '', polling = false;
-  let activeTab = ['results','simulator','swap','hyper','suggestions','efficiencies'].includes(localStorage.getItem('hascone.scouter.tab')) ? localStorage.getItem('hascone.scouter.tab') : 'inputs';
+  let activeTab = ['results','simulator','swap','hyper','hexastat','suggestions','efficiencies'].includes(localStorage.getItem('hascone.scouter.tab')) ? localStorage.getItem('hascone.scouter.tab') : 'inputs';
   if(resultId)activeTab='results';
   let lastSimulation=false, lastSuggestions=false, pollGeneration=0;
   let bossFilter = 'relevant';
   let lastCalculation = false, lastConnection = false, portrait = null;
+  // Scan readings are read and saved in a background queue, often after the scan guide has closed.
+  // scanReads is the last queue state seen for this character; readsPending holds Calculate.
+  let scanReads = null, readsPending = 0;
   const urls = new Map();
   let saveTimer=null, saveFlight=null, editSerial=0;
   const edits=new Map();
@@ -52,17 +56,17 @@ export async function mountScouter(view,{resultId=null}={}) {
       <div class="sc-identity"><strong>${esc(characters.find(c=>c.id===selected)?.name||'')}</strong><select class="input" id="sc-character" hidden>${characters.map(c => `<option value="${esc(c.id)}" ${c.id===selected?'selected':''}>${esc(c.name)} · ${esc(human(c.class))}</option>`).join('')}</select><div class="sub" id="sc-scan-date">No scan yet</div></div>
       <div class="sc-actions"><button class="btn btn-primary" id="sc-scan" title="Use your bossing preset with 100% critical rate. Follow the panel and hover prompts, then review buffs, rings and Legion before calculating.">Scan stats from game</button><button class="btn" id="sc-preset-export">Export to MapleScouter</button><button class="btn btn-ghost sc-help" id="sc-prep" title="${esc(PREP)}" aria-label="How to prepare for scanning">?</button><button class="btn btn-danger" id="sc-stop">Stop</button></div>
     </div><div id="sc-progress" role="status" aria-live="polite"></div></section>
-    <div id="sc-problem" class="sc-problem" role="alert"></div><nav class="fl-subtabs sc-tabs" role="tablist" aria-label="Scouter view"><button class="btn" id="sc-tab-inputs" role="tab" aria-controls="sc-panel-inputs" data-sc-tab="inputs">Inputs</button><button class="btn" id="sc-tab-results" role="tab" aria-controls="sc-panel-results" data-sc-tab="results">Results</button><button class="btn" id="sc-tab-simulator" role="tab" aria-controls="sc-panel-simulator" data-sc-tab="simulator">Simulator</button><button class="btn" id="sc-tab-swap" role="tab" aria-controls="sc-panel-swap" data-sc-tab="swap">Item swap</button><button class="btn" id="sc-tab-hyper" role="tab" aria-controls="sc-panel-hyper" data-sc-tab="hyper">Hyper stats</button><button class="btn" id="sc-tab-suggestions" role="tab" aria-controls="sc-panel-suggestions" data-sc-tab="suggestions">Compare upgrades</button><button class="btn" id="sc-tab-efficiencies" role="tab" aria-controls="sc-panel-efficiencies" data-sc-tab="efficiencies">Efficiencies</button></nav><div class="sc-layout"><section class="sc-inputs" id="sc-panel-inputs" role="tabpanel" aria-labelledby="sc-tab-inputs"><div class="sc-section-title"><h2>Inputs</h2><span class="sub" id="sc-missing"></span><span class="sub sc-save-status" id="sc-save-status" role="status" aria-live="polite">Saved</span></div>
+    <div id="sc-problem" class="sc-problem" role="alert"></div><nav class="fl-subtabs sc-tabs" role="tablist" aria-label="Scouter view"><button class="btn" id="sc-tab-inputs" role="tab" aria-controls="sc-panel-inputs" data-sc-tab="inputs">Inputs</button><button class="btn" id="sc-tab-results" role="tab" aria-controls="sc-panel-results" data-sc-tab="results">Results</button><button class="btn" id="sc-tab-simulator" role="tab" aria-controls="sc-panel-simulator" data-sc-tab="simulator">Simulator</button><button class="btn" id="sc-tab-swap" role="tab" aria-controls="sc-panel-swap" data-sc-tab="swap">Item swap</button><button class="btn" id="sc-tab-hyper" role="tab" aria-controls="sc-panel-hyper" data-sc-tab="hyper">Hyper stats</button><button class="btn" id="sc-tab-hexastat" role="tab" aria-controls="sc-panel-hexastat" data-sc-tab="hexastat">HEXA Stat</button><button class="btn" id="sc-tab-suggestions" role="tab" aria-controls="sc-panel-suggestions" data-sc-tab="suggestions">Compare upgrades</button><button class="btn" id="sc-tab-efficiencies" role="tab" aria-controls="sc-panel-efficiencies" data-sc-tab="efficiencies">Efficiencies</button></nav><div class="sc-layout"><section class="sc-inputs" id="sc-panel-inputs" role="tabpanel" aria-labelledby="sc-tab-inputs"><div class="sc-section-title"><h2>Inputs</h2><span class="sub" id="sc-missing"></span><span class="sub sc-save-status" id="sc-save-status" role="status" aria-live="polite">Saved</span></div>
       <div id="sc-missing-links" class="sc-missing-links"></div><div id="sc-fields"></div></section><section class="sc-results" id="sc-panel-results" role="tabpanel" aria-labelledby="sc-tab-results"><div class="sc-section-title"><h2>Results</h2></div>
       <div class="sub sc-note">Scores come directly from MapleScouter. Calculations save a snapshot of these inputs.</div>
-      <div class="sc-snapshot-toolbar"><select class="input" id="sc-history" aria-label="Saved calculation"></select><form id="sc-name-form"><input class="input" id="sc-snapshot-name" aria-label="Snapshot name" maxlength="80" placeholder="Snapshot name (optional)"><button class="btn" type="submit">Save name</button></form><button class="btn sc-delete-snapshot" id="sc-delete-snapshot" type="button">Delete</button></div><div id="sc-output"></div></section><section id="sc-panel-simulator" role="tabpanel" aria-labelledby="sc-tab-simulator"></section><section id="sc-panel-swap" role="tabpanel" aria-labelledby="sc-tab-swap"></section><section id="sc-panel-hyper" role="tabpanel" aria-labelledby="sc-tab-hyper"></section><section id="sc-panel-suggestions" role="tabpanel" aria-labelledby="sc-tab-suggestions"></section><section id="sc-panel-efficiencies" role="tabpanel" aria-labelledby="sc-tab-efficiencies"></section></div>
+      <div class="sc-snapshot-toolbar"><select class="input" id="sc-history" aria-label="Saved calculation"></select><form id="sc-name-form"><input class="input" id="sc-snapshot-name" aria-label="Snapshot name" maxlength="80" placeholder="Snapshot name (optional)"><button class="btn" type="submit">Save name</button></form><button class="btn sc-delete-snapshot" id="sc-delete-snapshot" type="button">Delete</button></div><div id="sc-output"></div></section><section id="sc-panel-simulator" role="tabpanel" aria-labelledby="sc-tab-simulator"></section><section id="sc-panel-swap" role="tabpanel" aria-labelledby="sc-tab-swap"></section><section id="sc-panel-hyper" role="tabpanel" aria-labelledby="sc-tab-hyper"></section><section id="sc-panel-hexastat" role="tabpanel" aria-labelledby="sc-tab-hexastat"></section><section id="sc-panel-suggestions" role="tabpanel" aria-labelledby="sc-tab-suggestions"></section><section id="sc-panel-efficiencies" role="tabpanel" aria-labelledby="sc-tab-efficiencies"></section></div>
     <div class="page-footer" role="region" aria-label="Calculate"><span class="sub" id="sc-footer-status"></span><button class="btn btn-primary" id="sc-calculate">Calculate</button></div>`;
   const q = s => view.querySelector(s);
   const disposeTooltips=attachInputTooltips(q('#sc-fields'));
   function showTab(name) {
     activeTab = name;
     localStorage.setItem('hascone.scouter.tab',name);
-    for (const tab of ['inputs','results','simulator','swap','hyper','suggestions','efficiencies']) {
+    for (const tab of ['inputs','results','simulator','swap','hyper','hexastat','suggestions','efficiencies']) {
       q(`#sc-panel-${tab}`).hidden = tab !== name;
       q(`#sc-tab-${tab}`).setAttribute('aria-selected',String(tab===name));
       q(`#sc-tab-${tab}`).tabIndex = tab === name ? 0 : -1;
@@ -72,7 +76,7 @@ export async function mountScouter(view,{resultId=null}={}) {
   q('.sc-tabs').onclick = e => { const tab = e.target.closest('[data-sc-tab]'); if(tab) showTab(tab.dataset.scTab); };
   q('.sc-tabs').onkeydown = e => {
     if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
-    e.preventDefault();const tabs=['inputs','results','simulator','swap','hyper','suggestions','efficiencies'];showTab(e.key==='Home'?tabs[0]:e.key==='End'?tabs.at(-1):tabs[(tabs.indexOf(activeTab)+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length]);
+    e.preventDefault();const tabs=['inputs','results','simulator','swap','hyper','hexastat','suggestions','efficiencies'];showTab(e.key==='Home'?tabs[0]:e.key==='End'?tabs.at(-1):tabs[(tabs.indexOf(activeTab)+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length]);
     q(`#sc-tab-${activeTab}`).focus({preventScroll:true});
   };
   const id = () => q('#sc-character').value;
@@ -121,6 +125,18 @@ export async function mountScouter(view,{resultId=null}={}) {
       lastSimulation=state.active;status(state.message);
     },
   });
+  const hexaStat=createHexaStat(q('#sc-panel-hexastat'),{
+    loadIcons,
+    onBaseline:resultId=>{selectedResult=resultId;renderResults();},
+    onDeleteRun:async(resultId,runId)=>{
+      await api.delete(`${endpoint()}/history/${encodeURIComponent(resultId)}/hexa-stat/${encodeURIComponent(runId)}`);
+      await load();
+    },
+    onRun:async(resultId,settings)=>{
+      const state=await api.post(`${endpoint()}/hexa-stat/verify`,{result_id:resultId,settings});
+      lastSimulation=state.active;status(state.message);
+    },
+  });
 
   const suggestions=createSuggestions(q('#sc-panel-suggestions'),{onGenerate:()=>action(async()=>{
     await save();const state=await api.post(`${endpoint()}/suggestions`,{});
@@ -162,9 +178,10 @@ export async function mountScouter(view,{resultId=null}={}) {
     q('#sc-missing-links').innerHTML=missing.slice(0,8).map(el=>`<button class="btn btn-sm" data-jump="${esc(el.dataset.path)}">${esc(el.getAttribute('aria-label')||human(el.dataset.path))}</button>`).join('');
     q('#sc-missing-links').querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{const el=q(`[data-path="${b.dataset.jump}"]`);revealSection(el);el?.scrollIntoView({block:'center'});el?.focus({preventScroll:true});});
     q('#sc-missing').textContent = count ? `${count} missing or invalid` : 'Ready to calculate';
-    q('#sc-footer-status').textContent = q('#sc-missing').textContent;
+    // Calculating now would mix old inputs with readings that haven't been saved yet.
+    q('#sc-footer-status').textContent = readsPending ? `Waiting for ${readsPending} scan reading${readsPending===1?'':'s'}…` : q('#sc-missing').textContent;
     q('#sc-save-status').textContent = dirty ? 'Saving…' : 'Saved';
-    q('#sc-calculate').disabled = pending || count>0;
+    q('#sc-calculate').disabled = pending || count>0 || readsPending>0;
   }
   async function loadIcons() {
     for (const img of view.querySelectorAll('img[data-icon]')) {
@@ -184,6 +201,7 @@ export async function mountScouter(view,{resultId=null}={}) {
     simulator.update(profile,selectedResult);
     swap.update(profile,selectedResult);
     hyper.update(profile,selectedResult);
+    hexaStat.update(profile,selectedResult);
     suggestions.update(profile,dirty);
     const result = history.find(r=>r.id===selectedResult);
     q('#sc-name-form').hidden=!result;
@@ -391,7 +409,7 @@ export async function mountScouter(view,{resultId=null}={}) {
   q('#sc-character').onchange=()=>action(async()=>{
     const next=id();q('#sc-character').value=profile.character.id;
     await save();q('#sc-character').value=next;
-    localStorage.setItem('hascone.scouter.character',next);window.dispatchEvent(new CustomEvent('character-selected',{detail:next}));selectedResult='';lastSimulation=false;lastSuggestions=false;await load();
+    localStorage.setItem('hascone.scouter.character',next);window.dispatchEvent(new CustomEvent('character-selected',{detail:next}));selectedResult='';lastSimulation=false;lastSuggestions=false;readsPending=0;scanReads=await readQueue(next).catch(()=>null);await load();
   });
   q('#sc-scan').onclick=()=>action(async()=>{await save();window.dispatchEvent(new CustomEvent('scouter-guide',{detail:id()}));});
   q('#sc-calculate').onclick=()=>action(async()=>{
@@ -429,6 +447,39 @@ export async function mountScouter(view,{resultId=null}={}) {
       catch(error){dialog.querySelector('[role="alert"]').textContent=error.message;button.disabled=false;button.textContent='Delete calculation';}
     };
   };
+  // The queue's state for one character. `finished` and `failures` count every read that has ended,
+  // so a landed read is never missed, even a rescan of a slot that was already done.
+  async function readQueue(target){
+    const reads=await api.get(`/api/scan/queue/${encodeURIComponent(target)}`);
+    return {character:target,pending:reads.pending.length,finished:reads.finished||0,failures:reads.failures||0,elapsed:reads.elapsed||0};
+  }
+  // Seconds a single read may run before it stops holding Calculate: past this it may be stuck.
+  const READ_HOLD=180;
+  // Reload the inputs whenever a background scan reading for this character finishes (or fails),
+  // so the form never shows values older than what Calculate would use.
+  async function followScanReadings(){
+    const target=id();
+    let now;
+    // The queue is only a hint: if it can't be read, nothing is held and the rest of the poll goes on.
+    try{now=await readQueue(target);}catch{if(!disposed){readsPending=0;refreshMissing();}return;}
+    if(disposed||target!==id())return;
+    const before=scanReads?.character===target?scanReads:null;
+    readsPending=now.pending&&now.elapsed<READ_HOLD?now.pending:0;
+    const landed=!!before&&now.finished>before.finished;
+    // While a box is being typed in, the reload waits (the reading stays unseen) so focus isn't lost.
+    const active=document.activeElement;
+    if(landed&&q('#sc-fields').contains(active)&&active.matches('input,select,textarea')){
+      scanReads={...now,finished:before.finished,failures:before.failures};
+      status('A scan reading was saved · the inputs refresh when you leave this box.');refreshMissing();return;
+    }
+    scanReads=now;
+    if(landed){
+      await save();if(disposed||target!==id())return;
+      await load();if(disposed||target!==id())return;
+      status(now.failures>before.failures?'A scan reading failed. Rescan it from the scan guide.':now.pending?`Scan reading saved · ${now.pending} still processing.`:'Scan readings saved · inputs updated.');
+    }else if(now.pending)status(readsPending?`${now.pending} scan reading${now.pending===1?'':'s'} processing…`:'A scan reading is taking a long time · Calculate won’t wait for it.');
+    refreshMissing();
+  }
   async function tick() {
     if (disposed || polling || pending || saveFlight) return;polling=true;
     const generation=pollGeneration;
@@ -445,6 +496,7 @@ export async function mountScouter(view,{resultId=null}={}) {
       simulator.setBusy(!!calc.active);
       swap.setBusy(!!calc.active);
       hyper.setBusy(!!calc.active);
+      hexaStat.setBusy(!!calc.active);
       if(q('#sc-quick-fd-run'))q('#sc-quick-fd-run').disabled=!!calc.active;
       if(simulating||suggesting)status(calc.message);
       if(lastSuggestions&&!suggesting){await save();await load();status(calc.message);}
@@ -466,15 +518,19 @@ export async function mountScouter(view,{resultId=null}={}) {
         await load();status(calc.message);
       }
       lastCalculation=calculating;
-      q('#sc-calculate').disabled=!!calc.active||missingCount()>0;
+      await followScanReadings();
+      if(disposed||generation!==pollGeneration)return;
+      q('#sc-calculate').disabled=!!calc.active||missingCount()>0||readsPending>0;
       if(!calc.active&&!dirty&&!pending)await api.post(`/api/characters/${id()}/progression`,{});
     }catch(e){if(!disposed)status(e.message);}finally{polling=false;}
   }
   if(!characters.length){status('Add a character profile first.');q('#sc-scan').disabled=true;q('#sc-calculate').disabled=true;return ()=>{disposed=true;window.removeEventListener('portrait-refreshed',onPortrait);suggestions.dispose();disposeTooltips();};}
+  // The queue is read before the profile, so a reading that lands in between is still reloaded.
+  scanReads=await readQueue(id()).catch(()=>null);
   await load();
   showTab(activeTab);
   const timer=setInterval(tick,1200);tick();
-  const cleanup=()=>{disposed=true;swap.dispose();hyper.dispose();window.removeEventListener('portrait-refreshed',onPortrait);suggestions.dispose();disposeTooltips();clearInterval(timer);clearTimeout(saveTimer);if(dirty)void save().catch(()=>{});if(portrait)URL.revokeObjectURL(portrait);for(const u of urls.values())URL.revokeObjectURL(u);};
+  const cleanup=()=>{disposed=true;swap.dispose();hyper.dispose();hexaStat.dispose();window.removeEventListener('portrait-refreshed',onPortrait);suggestions.dispose();disposeTooltips();clearInterval(timer);clearTimeout(saveTimer);if(dirty)void save().catch(()=>{});if(portrait)URL.revokeObjectURL(portrait);for(const u of urls.values())URL.revokeObjectURL(u);};
   cleanup.showResult=async result=>{
     await save();if(disposed)return false;
     selectedResult=result;await load();if(disposed)return false;

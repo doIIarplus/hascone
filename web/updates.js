@@ -8,6 +8,22 @@ export function mountUpdates(){
  menu.querySelector('summary + div').prepend(check);
  const badge=document.createElement('button');badge.className='btn update-badge';badge.hidden=true;
  document.body.append(badge);
+ // The badge sits just under the settings gear, where "Check for updates" lives, with a pointer at the
+ // gear. It follows the header as it resizes or collapses, and steps aside while the menu is open.
+ const gear=menu.querySelector('summary');
+ function place(){
+  if(badge.hidden)return;
+  const r=gear.getBoundingClientRect();
+  if(!r.width){badge.style.top='12px';badge.style.right='12px';badge.classList.add('update-badge-free');return;}
+  badge.classList.remove('update-badge-free');
+  const right=Math.max(8,innerWidth-r.right-10);
+  badge.style.top=`${r.bottom+10}px`;badge.style.right=`${right}px`;
+  // Pointer tip over the gear's centre, measured from the badge's right edge (the pointer is 10px wide).
+  badge.style.setProperty('--pointer-right',`${Math.max(8,innerWidth-right-(r.left+r.width/2)-5)}px`);
+ }
+ addEventListener('resize',place);
+ new ResizeObserver(place).observe(document.querySelector('.app-header')||document.body);
+ menu.addEventListener('toggle',()=>badge.classList.toggle('update-badge-away',menu.open));
  const dialog=document.createElement('dialog');dialog.className='update-dialog';document.body.append(dialog);
  let state={state:'checking'},openWhenChecked=false;
  function show(){draw();if(!dialog.open)dialog.showModal();}
@@ -32,6 +48,7 @@ export function mountUpdates(){
   state=event.data;
   badge.hidden=!state.version;
   badge.textContent=state.state==='ready'?'Update ready':state.state==='downloading'?`Downloading update ${state.percent}%`:'Update available';
+  place();
   if(dialog.open)draw();
   if(openWhenChecked){openWhenChecked=false;show();}
  });

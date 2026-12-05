@@ -1,5 +1,5 @@
 import pytest
-from test_app import BASE, client, get  # noqa: F401  (client is a fixture)
+from test_app import BASE, client, delete, get  # noqa: F401  (client is a fixture)
 
 import app
 from quanah import missions
@@ -12,10 +12,6 @@ def saved(tmp_path, monkeypatch):
 
 def put(client, path, body):
     return client.put(path, json=body, base_url=BASE, headers={"X-Hascone-Token": app.TOKEN})
-
-
-def delete(client, path):
-    return client.delete(path, base_url=BASE, headers={"X-Hascone-Token": app.TOKEN})
 
 
 def test_catalog_matches_the_mission_tables():

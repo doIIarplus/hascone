@@ -167,27 +167,17 @@ def test_preview_uses_the_saved_class(monkeypatch):
                                                                                   "atk": "1"}
 
 
-class InlineThread:
-    def __init__(self, target, args, **_):
-        self.target, self.args = target, args
-
-    def start(self):
-        self.target(*self.args)
-
-
 def baseline():
     return {"id": "original", "input": copy.deepcopy(CASE["user"]),
             "damage": {"calculatedData": copy.deepcopy(CASE["calculated"])}, "simulations": [{"id": "old"}]}
 
 
-def test_swap_simulation_makes_one_call_and_saves_the_full_config(monkeypatch):
+def test_swap_simulation_makes_one_call_and_saves_the_full_config(monkeypatch, inline):
     data = {"class_info": HERO, "history": [baseline()]}
     monkeypatch.setattr(profiles, "load", lambda _: copy.deepcopy(data))
     writes, calls = [], []
     monkeypatch.setattr(profiles, "write", lambda identifier, value: writes.append(value))
     monkeypatch.setattr(client, "simulate", lambda payload, event: calls.append(payload) or CASE["calculated"])
-    monkeypatch.setattr(service.threading, "Thread", InlineThread)
-    monkeypatch.setattr(service, "_job", {"active": False})
     cfg = config(ring_1=ring_swap(), ring_2=ring_swap(False),
                  hat={"enabled": True, "current": {"item": "warrior:faf-warrior-hat"},
                       "candidate": {"item": "warrior:eternal-warrior-hat"}})

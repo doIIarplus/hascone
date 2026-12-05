@@ -15,13 +15,12 @@ test('the Hyper stats tab sits after Item swap and is wired like it',()=>{
  assert.match(scouter,/\/hyper\/verify`,\{result_id:resultId,settings\}/);
 });
 
-test('a pending preview is dropped, not run, once the baseline calculation is gone',()=>{
+test('the tab is built on the shared optimizer shell',()=>{
  const source=fs.readFileSync(path.join(__dirname,'../../web/pages/scouter-hyper.js'),'utf8');
- assert.match(source,/if\(!baseline\)\{previewing=false;return;\}\s*const mine=\+\+serial/);
- assert.ok(source.includes('if(!baseline){clearTimeout(timer);serial++;previewing=false;}'));
+ assert.match(source,/createOptimizerTab\(view,\{\s*prefix:'sc-hyper', title:'Hyper stats', path:'hyper', runsKey:'hyper_runs'/);
 });
 
-test('level boxes take whole numbers within the in-game maximum and are never clamped',async()=>{
+test('level boxes take whole numbers within the in-game maximum',async()=>{
  const {parseLevel}=await hyper();
  assert.deepEqual(parseLevel('0',stat('luk')),{level:0});
  assert.deepEqual(parseLevel(' 15 ',stat('luk')),{level:15});

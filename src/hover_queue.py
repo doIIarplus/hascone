@@ -20,16 +20,31 @@ def _entry(character):
 
 
 def reset(character):
-    """Forget finished results; reads still in progress are kept."""
+    """Forget finished results; reads still in progress are kept. The finish counters keep counting,
+    so a page watching the queue still sees every read that lands after a reset."""
     with _lock:
         entry = _entry(character)
         entry["done"], entry["failed"] = [], {}
 
 
 def status(character):
+    """Pending, done and failed reads; `finished` and `failures` count every read that has ended (and
+    failed) since startup, and `elapsed` is how long the current read has been running, in seconds."""
     with _lock:
         entry = _entry(character)
-        return {"pending": list(entry["pending"]), "done": list(entry["done"]), "failed": dict(entry["failed"])}
+        return {"pending": list(entry["pending"]), "done": list(entry["done"]), "failed": dict(entry["failed"]),
+                "finished": entry.get("finished", 0), "failures": entry.get("failures", 0),
+                "elapsed": _elapsed(character)}
+
+
+def _elapsed(character):
+    return int(time.monotonic() - _working[character][1]) if character in _working else 0
+
+
+def _ended(entry, error):
+    entry["finished"] = entry.get("finished", 0) + 1
+    if error:
+        entry["failures"] = entry.get("failures", 0) + 1
 
 
 def submit(character, slot, frame, save):
@@ -70,6 +85,7 @@ def _run_task(character, key, task):
         _working.pop(character, None)
         entry = _entry(character)
         entry["pending"].remove(key)
+        _ended(entry, error)
         if error:
             entry["failed"][key] = error
         else:
@@ -81,7 +97,7 @@ def all_status():
         return {character: {"pending": list(entry["pending"]), "done": list(entry["done"]),
                             "failed": dict(entry["failed"]),
                             "active": _working.get(character, (None, 0))[0],
-                            "elapsed": int(time.monotonic() - _working[character][1]) if character in _working else 0}
+                            "elapsed": _elapsed(character)}
                 for character, entry in _state.items()}
 
 
@@ -105,6 +121,7 @@ def _read(character, slot, frame, save):
         entry = _entry(character)
         if slot in entry["pending"]:
             entry["pending"].remove(slot)
+        _ended(entry, error)
         if error:
             entry["failed"][slot] = error
         elif slot not in entry["done"]:

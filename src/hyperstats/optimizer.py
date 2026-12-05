@@ -85,6 +85,28 @@ def number(raw):
     return number if math.isfinite(number) else None
 
 
+# Smallest FD gain (%) worth suggesting. MapleScouter rounds stats to whole numbers, which moves a
+# verified result by up to ~0.005% (a +0.0005% local estimate came back as -0.005%); changes are
+# exact above that, so anything under this is kept as "already optimized".
+MIN_GAIN = 0.02
+
+
+def too_small(gain, noun):
+    """The note for a best alternative whose gain is real but too small to confirm, else None."""
+    if 1e-10 < gain < MIN_GAIN:
+        return (f"The best other {noun} gains only {gain:+.4f}% FD, too small for MapleScouter to confirm "
+                f"(under {MIN_GAIN:g}%), so your current one is kept.")
+    return None
+
+
+def scanned(user, field):
+    """A scanned Scouter input field as a number; a blank one can't be changed by a suggestion."""
+    value = number(user["stat"].get(field))
+    if value is None:
+        raise ValueError(f"Your saved calculation has no {field} value. Fill it in and calculate again.")
+    return value
+
+
 def clean(request):
     if not isinstance(request, dict):
         raise ValueError("Enter hyper stats as an object")
@@ -294,12 +316,15 @@ def optimize(info, user, calculated, request):
     gain = fd_percent(co, current, suggested, req["defense"])
     # A suggestion that raises Critical Rate is a fix, so it stays even with no FD gain; one that only
     # lowers it frees points with nothing worth spending them on, so that's "already optimized".
-    if suggested["crit_rate"] <= current["crit_rate"] and gain <= 1e-10:
+    if suggested["crit_rate"] <= current["crit_rate"] and gain < MIN_GAIN:
+        if message := too_small(gain, "allocation"):
+            result["warnings"].append(message)
+        # Both notes can apply: a lower Critical Rate still frees points even when the gain is tiny.
         if suggested["crit_rate"] < current["crit_rate"]:
             freed = spent(current) - spent({**current, "crit_rate": suggested["crit_rate"]})
             result["warnings"].append(
                 f"Critical Rate level {suggested['crit_rate']} would still keep you at 100% and free "
-                f"{freed:,} points, but nothing here improves FD."
+                f"{freed:,} points, but nothing here improves FD enough to measure."
             )
         suggested = dict(current)
     result.update(
@@ -318,13 +343,13 @@ def apply(info, user, current, suggested):
         old, new = value(table_[key], current[key]), value(table_[key], suggested[key])
         if old == new:
             continue
-        scanned = float(user["stat"][field])
+        before = scanned(user, field)
         if key == "ied":
-            updated = 100 - (100 - scanned) * (1 - new / 100) / (1 - old / 100)
+            updated = 100 - (100 - before) * (1 - new / 100) / (1 - old / 100)
         else:
-            updated = scanned + new - old
+            updated = before + new - old
         if key == "crit_rate":
             # The in-combat rate may exceed the scan, but MapleScouter rejects an input under 100%.
-            updated = max(updated, min(scanned, 100))
+            updated = max(updated, min(before, 100))
         user["stat"][field] = format(round(updated, 10), ".12g")
     return user

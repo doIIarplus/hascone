@@ -30,18 +30,6 @@ def saved(client, monkeypatch):
     return client
 
 
-@pytest.fixture
-def inline(monkeypatch):
-    class InlineThread:
-        def __init__(self, target, args, **_):
-            self.target, self.args = target, args
-
-        def start(self):
-            self.target(*self.args)
-
-    monkeypatch.setattr(service.threading, "Thread", InlineThread)
-
-
 def select(client, resource="sol_erda", **extra):
     return post(client, ENDPOINT, {"result_id": "base", "resource": resource, **extra})
 
