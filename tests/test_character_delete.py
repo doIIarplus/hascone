@@ -1,3 +1,7 @@
+import os
+import stat
+import subprocess
+
 import pytest
 from test_app import BASE, ID, client, get  # noqa: F401
 
@@ -34,6 +38,28 @@ def test_delete_removes_only_selected_character_and_saved_data(client, tmp_path,
     assert remove(client, other).status_code == 200
     assert get(client, "/api/characters").json["default_character"] is None
     assert characters._saved_order() == []
+
+
+def test_delete_removes_read_only_scan_folder(client, tmp_path, monkeypatch):
+    monkeypatch.setattr(characters, "ORDER_PATH", tmp_path / "order.json")
+    monkeypatch.setattr(service, "_job", {"active": False})
+    monkeypatch.setattr(hover_queue, "_state", {})
+    folder = characters.PROFILE_DIR / ID
+    folder.mkdir()
+    scan = folder / "hat.png"
+    scan.write_bytes(b"scan")
+    scan.chmod(stat.S_IREAD)
+    if os.name == "nt":
+        subprocess.run(["attrib", "+R", str(folder)], check=True)
+    else:
+        folder.chmod(stat.S_IREAD | stat.S_IEXEC)
+    try:
+        assert remove(client).status_code == 200
+        assert not folder.exists()
+    finally:
+        if folder.exists():
+            for path in (folder, *folder.iterdir()):
+                os.chmod(path, stat.S_IRWXU)
 
 
 @pytest.mark.parametrize("busy", ["capture", "ocr", "scouter"])

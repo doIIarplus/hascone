@@ -11,6 +11,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
+from stat import S_IWRITE
 
 ROOT = Path(__file__).resolve().parent
 DATA_ROOT = Path(os.environ.get("HASCONE_DATA_DIR", str(ROOT))).resolve()
@@ -142,6 +143,14 @@ def refresh_portrait(identifier):
     return jsonify(level=data.get("level"))
 
 
+def _clear_readonly(function, path, error):
+    # Windows refuses to remove read-only files and folders, e.g. ones restored from a backup.
+    if not isinstance(error, PermissionError):
+        raise error
+    os.chmod(path, S_IWRITE)
+    function(path)
+
+
 @app.delete("/api/characters/<identifier>")
 def delete_character(identifier):
     import hover_queue
@@ -158,7 +167,7 @@ def delete_character(identifier):
         if folder.is_symlink() or folder.resolve() != parent / identifier:
             raise ValueError("Invalid character data folder")
         if folder.exists():
-            shutil.rmtree(folder)
+            shutil.rmtree(folder, onexc=_clear_readonly)
         (profiles.DIRECTORY / f"{identifier}.json").unlink(missing_ok=True)
         characters.portrait_path(identifier).unlink(missing_ok=True)
         (characters.PROFILE_DIR / f"{identifier}.json").unlink()
