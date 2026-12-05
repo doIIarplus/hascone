@@ -1,5 +1,5 @@
 import pytest
-from test_app import BASE, client, get, delete  # noqa: F401  (client is a fixture)
+from test_app import BASE, client, delete, get  # noqa: F401  (client is a fixture)
 
 import app
 from quanah import missions
