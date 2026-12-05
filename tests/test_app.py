@@ -16,6 +16,10 @@ BASE = "http://127.0.0.1:5001"
 def client(tmp_path, monkeypatch):
     monkeypatch.setattr(characters, "PROFILE_DIR", tmp_path / "characters")
     monkeypatch.setattr(profiles, "DIRECTORY", tmp_path / "scouter")
+    from bossing import tracker
+
+    # Scouter reads the Bossing world choice; never read the developer's own configs.
+    monkeypatch.setattr(tracker, "PATH", tmp_path / "bossing.json")
     characters.write({"id": ID, "name": "Example", "class": "Shadower", "equipment": {}})
     app.generation += 1
     app.preview = None

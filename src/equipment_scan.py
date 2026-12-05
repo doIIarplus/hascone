@@ -101,6 +101,12 @@ def _find_currently_equipped(frame, near=None):
     return q, ax + ox, ay + oy
 
 
+# Reader frames whose last row is the bottom of the game screen: 1366 x 768
+# (native, or a stretched Default Ratio UI) and 1920 x 1080 Ideal Ratio. The
+# half-size 2560 x 1440 path pads its 720-row UI, so its frame bottom is not the screen's.
+SCREEN_BOTTOM_FRAMES = ((768, 1366), (1080, 1920))
+
+
 def tooltip_bounds(frame, allow_clipped_footer=False, near=None):
     q, ax, ay = _find_currently_equipped(frame, near)
     if q < 0.95:
@@ -133,7 +139,10 @@ def tooltip_bottom(frame, x, ay, allow_clipped_footer=False):
         soft = ((strip[1:-1] - strip[:-2]).min(axis=2) > 8) & ((strip[1:-1] - strip[2:]).min(axis=2) > 15)
         candidates = _verified_bottom_candidates(frame, x, ay, soft.mean(axis=1), coverage_min=.94, corner_min=.85)
     if not len(candidates):
-        if allow_clipped_footer and frame.shape[:2] == (768, 1366):
+        # The game lets a tall tooltip run off the bottom of the screen. Where the
+        # frame is the whole screen, its bottom stands in; hover() then requires
+        # stats, Required Level and three complete potential lines.
+        if allow_clipped_footer and frame.shape[:2] in SCREEN_BOTTOM_FRAMES:
             return frame.shape[0]
         raise ReadError("Show the entire item tooltip, including its bottom edge.")
     return ay + 65 + int(candidates[0]) + 3
@@ -150,6 +159,10 @@ def hover_target(frame, pointer, slots):
     return slot, origin, tooltip_bounds(frame, allow_clipped_footer=True)
 
 
+def _at_screen_bottom(frame, bottom, margin=6):
+    return frame.shape[:2] in SCREEN_BOTTOM_FRAMES and frame.shape[0] - bottom <= margin
+
+
 def hover_capture_ready(first, second, slot, origin, bounds, pointer):
     """Cheap pre-OCR check that SECOND holds SLOT's finished tooltip.
 
@@ -161,13 +174,19 @@ def hover_capture_ready(first, second, slot, origin, bounds, pointer):
         raise ReadError("Hold the cursor over the item until it is captured.")
     x1, ay1, bottom1 = bounds
     x2, ay2, bottom2 = tooltip_bounds(second, allow_clipped_footer=True, near=(x1 + 155, ay1))
-    if bottom1 - ay1 != bottom2 - ay2:
-        raise ReadError("Waiting for the tooltip to finish drawing.")
+    height = bottom1 - ay1
+    if height != bottom2 - ay2:
+        # A border a few pixels above the screen bottom sits on the HUD and EXP
+        # bar, so one frame can find it while the next falls back to the screen
+        # bottom. That is the same tooltip, not one still drawing.
+        if not (_at_screen_bottom(first, bottom1) and _at_screen_bottom(second, bottom2)):
+            raise ReadError("Waiting for the tooltip to finish drawing.")
+        height = min(height, bottom2 - ay2)
     top = min(70, ay1, ay2)
     # The tooltip is translucent, so compare its bright text rather than raw
     # colours; star sparkles animate, so allow a small mismatch.
-    a = first[ay1 - top : bottom1, x1 : x1 + 323].max(axis=2) > 155
-    b = second[ay2 - top : bottom2, x2 : x2 + 323].max(axis=2) > 155
+    a = first[ay1 - top : ay1 + height, x1 : x1 + 323].max(axis=2) > 155
+    b = second[ay2 - top : ay2 + height, x2 : x2 + 323].max(axis=2) > 155
     if a.shape != b.shape or (a ^ b).sum() > 0.1 * max(1, a.sum()):
         raise ReadError("Waiting for the tooltip to finish drawing.")
 
@@ -187,10 +206,11 @@ def row_crop(frame, x, row):
     return mono(frame[a:b, x + TEXT_LEFT : x + TEXT_RIGHT])
 
 
-def row_regions(frame, x, top, bottom, split=False):
+def row_regions(frame, x, top, bottom, split=False, dropped=None):
     """Text rows as (top, bottom). Blocks taller than a row are dropped, or with SPLIT,
     cut at their emptiest row: the mouse cursor on a tooltip's edge joins neighbouring
-    rows (e.g. the stars and the name) into one such block."""
+    rows (e.g. the stars and the name) into one such block. DROPPED, a list, collects
+    the (top, bottom) of every dropped block, so a caller can refuse a covered section."""
     counts = (frame[top:bottom, x + TEXT_LEFT : x + TEXT_RIGHT].max(axis=2) > 155).sum(axis=1)
     ys = np.flatnonzero(counts >= 3)
     groups = [g for g in np.split(ys, np.flatnonzero(np.diff(ys) > 2) + 1) if len(g)]
@@ -205,6 +225,8 @@ def row_regions(frame, x, top, bottom, split=False):
             cut = int(inner[np.argmin(counts[inner])])
             add(first, cut - 1)
             add(cut + 1, last)
+        elif dropped is not None and height > ROW_MAX:
+            dropped.append((top + first, top + last + 1))
 
     for group in groups:
         add(int(group[0]), int(group[-1]))
@@ -256,8 +278,25 @@ def _resolve_item_name(reader, frame, x, ay, name_row, name, confidence):
     return name, confidence
 
 
-def _scan_stat_rows(frame, x, reader, rows, readings, result):
-    stats, attack_totals, stat_rows, in_stats = [], {}, 0, True
+COVERED_STAT = "The cursor is covering a stat line. Hover the item again with the cursor off the tooltip text."
+# OCR sometimes drops the space in two-word labels ("MaxMP +150"); such a line is still a stat.
+STAT_ROW = (
+    r"(STR|DEX|INT|LUK|All\s*Stats?|Max\s*HP|Max\s*MP|Attack\s*Power|Magic\s*ATT|Defense|Speed|Jump|Damage"
+    r"|Boss\s*Damage)\s*[+:]"
+)
+
+
+def _cyan(region):
+    blue, green, red = [v.astype(int) for v in cv2.split(region)]
+    return (blue > 115) & (green > 130) & (red < 135) & (green > red + 40) & (blue > red + 35)
+
+
+def _scan_stat_rows(frame, x, reader, rows, readings, result, dropped=()):
+    """Read the stat section. Also returns whether a stat line looks covered (by the
+    cursor): the caller must then fail the scan unless the expanded Bonus Stats lines
+    supply the flame, or the stat would be saved as a complete scan without it."""
+    stats, attack_totals, stat_rows, in_stats, covered = [], {}, 0, True, False
+    section_top, section_end, stat_span = None, frame.shape[0], None
     for (a, b), (text, confidence) in zip(rows, readings[1:], strict=True):
         level = re.search(r"Required\s*Level\s*(Lv\.?\s*.*)", text, re.I)
         if level:
@@ -279,21 +318,27 @@ def _scan_stat_rows(frame, x, reader, rows, readings, result):
                 raise ReadError("Required level is unclear; scan again")
             level = re.search(r"Required\s*Level\s*(Lv\.?\s*.*)", text, re.I)
             result["required_level"] = parse_level(level[1])
-        if re.search(r"Bonus Stats|Potential|Check the enhancement|Interact/Harvest|Soul\s*:", text, re.I):
+            section_top = b
+            continue  # Its level-reduction flame, e.g. "(200 - 25)", is cyan but not a covered stat.
+        if in_stats and re.search(r"Bonus Stats|Potential|Check the enhancement|Interact/Harvest|Soul\s*:|Star\s*Force",
+                                  text, re.I):
             in_stats = False
+            section_end = a
         region = frame[a:b, x + 15 : x + 310]
-        blue, green, red = [v.astype(int) for v in cv2.split(region)]
-        cyan = (blue > 115) & (green > 130) & (red < 135) & (green > red + 40) & (blue > red + 35)
-        if in_stats and re.match(
-            r"(STR|DEX|INT|LUK|All Stats|Max HP|Max MP|Attack Power|Magic ATT|Defense|Speed|Jump|Damage|Boss Damage)\s*[+:]",
-            text,
-            re.I,
-        ):
+        cyan = _cyan(region)
+        is_stat = in_stats and re.match(STAT_ROW, text, re.I)
+        if is_stat:
+            section_top = a if section_top is None else section_top
+            stat_span = (stat_span[0] if stat_span else a, b)
+        if in_stats and section_top is not None and not is_stat and cyan.sum() >= 4:
+            covered = True  # Flame text (e.g. "+4%") on a line that no longer reads as a stat.
+            continue
+        if is_stat:
             (text, confidence), accepted = verify(reader, mono(region), (text, confidence))
             if not accepted:
                 raise ReadError("Stat row is unclear or readings disagree: " + text)
             stat_rows += 1
-            match = re.match(r"(Attack Power|Magic ATT)\s*\+\s*(\d+)", text, re.I)
+            match = re.match(r"(Attack\s*Power|Magic\s*ATT)\s*\+\s*(\d+)", text, re.I)
             if match and confidence >= 0.90:
                 attack_totals["MATT" if match[1].lower().startswith("magic") else "ATT"] = int(match[2])
             if cyan.sum() >= 4:
@@ -304,7 +349,18 @@ def _scan_stat_rows(frame, x, reader, rows, readings, result):
                 if not accepted:
                     raise ReadError("Flame bonus not clear: " + text)
                 stats.append(asdict(parse_stat(label + value)))
-    return stats, attack_totals, stat_rows
+    # The cursor can join lines into one tall block, which row_regions drops. Graphics
+    # such as a medal's title banner are also tall (and its glow has a few cyan
+    # pixels), so only a block between stat lines, or one carrying a flame's worth of
+    # cyan text on a flamed item, is a covered stat. The smallest flame, "+1", is 16 px.
+    for top, bottom in dropped:
+        if section_top is None or not section_top <= top < section_end:
+            continue
+        between = stat_span is not None and stat_span[0] < top < stat_span[1]
+        flame_text = bool(stats) and _cyan(frame[top:bottom, x + 15 : x + 310]).sum() >= 16
+        if between or flame_text:
+            covered = True
+    return stats, attack_totals, stat_rows, covered
 
 
 def _bonus_detail_crops(frame, x, texts, rows, start):
@@ -444,18 +500,21 @@ def hover(frame, reader, slot=None):
     x, ay, bottom = tooltip_bounds(frame, allow_clipped_footer=True)
     clipped_footer = bottom == frame.shape[0]
     name_row = mono(frame[ay - 70 : ay - 48, x + 15 : x + 310])
-    rows = row_regions(frame, x, ay + 53, bottom - (4 if clipped_footer else 12))
+    dropped = []
+    rows = row_regions(frame, x, ay + 53, bottom - (4 if clipped_footer else 12), dropped=dropped)
     crops = [name_row] + [row_crop(frame, x, row) for row in rows]
     readings = reader(crops)
     name, confidence = _resolve_item_name(reader, frame, x, ay, name_row, *readings[0])
     result = {"kind": "hover", "item": name.strip(), "source": "equipped_tooltip", "errors": []}
     texts = [text for text, _ in readings[1:]]
     full = "\n".join(texts)
-    stats, attack_totals, stat_rows = _scan_stat_rows(frame, x, reader, rows, readings, result)
+    stats, attack_totals, stat_rows, covered = _scan_stat_rows(frame, x, reader, rows, readings, result, dropped)
     detail_stats = _bonus_stats_detail(frame, x, reader, texts, rows)
     if detail_stats is not None:
         stats = detail_stats
         stat_rows = max(stat_rows, 1)
+    elif covered:
+        raise ReadError(COVERED_STAT)
     potential = _read_potential(frame, x, reader, readings, rows, name)
     if potential:
         result["potential"] = potential

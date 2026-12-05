@@ -228,7 +228,60 @@ def test_expanded_bonus_details_recover_cursor_obscured_int():
     assert len(result['potential']['lines']) == 3
 
 
+def test_level_reduction_flame_is_not_a_covered_stat():
+    import equipment_scan
+    records = json.loads((FIXTURES/'dreamy_belt_readings.json').read_text(encoding='utf-8'))
+    def reader(crops, **kwargs):
+        return [records[str(c.shape)+hashlib.sha256(c.tobytes()).hexdigest()] for c in crops]
+    image = frame('dreamy_belt')
+    x, ay, bottom = tooltip_bounds(image, allow_clipped_footer=True)
+    rows = equipment_scan.row_regions(image, x, ay + 53, bottom - 12)
+    crops = [equipment_scan.mono(image[ay-70:ay-48, x+15:x+310])] + [equipment_scan.row_crop(image, x, r) for r in rows]
+    result = {'errors': []}
+    # Without the dropped block the cursor made, only the cyan "(200 - 25)" on the
+    # Required Level row is left to trip the covered-stat check.
+    *_, covered = equipment_scan._scan_stat_rows(image, x, reader, rows, reader(crops), result)
+    assert result['required_level'] == 200 and not covered
+
+
+def covered_reader(fallback):
+    """Replay known crops; a crop the cursor changed reads as FALLBACK, as OCR would."""
+    records = json.loads((FIXTURES/'readings.json').read_text(encoding='utf8'))
+    def reader(crops, **kwargs):
+        return [records.get(str(c.shape)+hashlib.sha256(c.tobytes()).hexdigest(), (fallback, .99)) for c in crops]
+    return reader
+
+
+def test_cursor_over_a_stat_label_fails_instead_of_dropping_the_flame():
+    # The hat's "All Stats +6% (0% +6%)" row; the cursor's glove hides "All".
+    image = frame('hat')
+    x = tooltip_bounds(image)[0]
+    assert {s['name'] for s in hover(image, replay, 'hat')['stats']} >= {'All Stats'}
+    image[516:529, x + 15 : x + 40] = 255
+    with pytest.raises(ReadError, match='cursor is covering a stat'):
+        hover(image, covered_reader('Stats +6% (0% +6%)'), 'hat')
+
+
+def test_cursor_joining_stat_lines_fails_instead_of_dropping_them():
+    # A bright cursor edge spanning DEX and All Stats merges them into one tall block.
+    image = frame('hat')
+    x = tooltip_bounds(image)[0]
+    image[505:525, x + 16 : x + 20] = 255
+    with pytest.raises(ReadError, match='cursor is covering a stat'):
+        hover(image, covered_reader('unused'), 'hat')
+
+
 def test_invalid_bonus_detail_is_not_silently_dropped():
     from equipment_scan import parse_bonus_detail
     with pytest.raises(ReadError):
         parse_bonus_detail('INT LUK +3?')
+
+
+def test_stat_label_read_without_its_space_is_still_a_stat():
+    # OCR can read "Max MP" as "MaxMP"; that must not look like a covered line.
+    records = json.loads((FIXTURES/'readings.json').read_text(encoding='utf8'))
+    def reader(crops, **kwargs):
+        out = [records[str(c.shape)+hashlib.sha256(c.tobytes()).hexdigest()] for c in crops]
+        return [(text.replace('Max MP', 'MaxMP'), quality) for text, quality in out]
+    stats = {s['name']: s['value'] for s in hover(frame('hat'), reader, 'hat')['stats']}
+    assert stats['Max MP'] == 2700

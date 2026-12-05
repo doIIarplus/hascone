@@ -54,6 +54,29 @@ def test_changing_tooltip_is_not_ready():
         ready(image, changed, ["hat"], (HAT, HAT))
 
 
+def test_border_at_screen_bottom_found_in_one_frame_only_is_ready():
+    # A tall tooltip whose bottom border lands on the 1080p HUD and EXP bar: the
+    # border is found in one frame and hidden in the next. Neither may stall the scan.
+    image = frame("hat")
+    bottom = tooltip_bounds(image)[2]
+    shift = 1080 - 2 - bottom
+    low = np.zeros_like(image)
+    low[shift:] = image[:-shift]
+    assert tooltip_bounds(low)[2] == 1078
+    hidden = low.copy()
+    hidden[1072:] = hidden[1071]
+    with pytest.raises(ReadError, match="bottom edge"):
+        tooltip_bounds(hidden)
+    assert tooltip_bounds(hidden, allow_clipped_footer=True)[2] == 1080
+    pointer = (HAT[0], HAT[1] + shift)
+    assert ready(low, hidden, ["hat"], (pointer, pointer)) == "hat"
+    assert ready(hidden, low, ["hat"], (pointer, pointer)) == "hat"
+    # Mid-screen tooltips still need matching heights.
+    with pytest.raises(ReadError, match="finish drawing"):
+        hover_capture_ready(image, image.copy(), "hat", hover_target(image, HAT, ["hat"])[1],
+                            (*tooltip_bounds(image)[:2], bottom - 30), HAT)
+
+
 def _wait(character):
     for _ in range(200):
         if not hover_queue.status(character)["pending"]:

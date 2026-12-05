@@ -48,7 +48,8 @@ AUTO_STATS = [
     "authenticForce",
     "maple_combatPower",
 ]
-FIXED = {"stat.myClass", "special.isReboot", "special.genesis", "isGMS", "isTMS", "isJMS", "isMSEA"}
+# Region and server are set by the app, not the form. Reboot follows the character's world.
+FIXED = {"stat.myClass", "special.isReboot", "isGMS", "isTMS", "isJMS", "isMSEA"}
 HEXA_INPUTS = (
     "masteryCore1",
     "masteryCore2",
@@ -160,14 +161,18 @@ def class_info(name):
     raise ValueError(f"MapleScouter does not have a class mapping for {name}")
 
 
-def identity(identifier):
+def _source(identifier):
     from flaming import characters
 
     characters.portrait_path(identifier)
     path = characters.PROFILE_DIR / f"{identifier}.json"
     if not path.exists():
         raise ValueError("Select an existing character profile")
-    source = json.loads(path.read_text(encoding="utf-8"))
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def identity(identifier):
+    source = _source(identifier)
     character = {"id": identifier, "name": source["name"], "class": source["class"]}
     return character
 
@@ -189,7 +194,17 @@ def defaults(info):
 
 
 def load(identifier):
-    character = identity(identifier)
+    from bossing import tracker
+
+    source = _source(identifier)
+    character = {
+        "id": identifier,
+        "name": source["name"],
+        "class": source["class"],
+        "level": source["level"] if isinstance(source.get("level"), int) else None,
+        "world": tracker.world_of({**source, "id": identifier}),
+    }
+    character["reboot"] = tracker.is_reboot(character["world"])
     info = class_info(character["class"])
     path = DIRECTORY / f"{identifier}.json"
     with lock:
@@ -241,6 +256,11 @@ def effective(data):
     for path, item in data["inputs"].items():
         if path in allowed and path not in FIXED:
             assign(value, path, item)
+    character = data.get("character") or {}
+    value["special"]["isReboot"] = character.get("reboot", True)
+    if value["stat"]["level"] is None and character.get("level"):
+        # A new profile starts from the level Nexon reported or the user entered.
+        value["stat"]["level"] = str(character["level"])
     # Legacy editors could clear internal API values. Retain saved records, but
     # don't require an invisible field to calculate from the website's form.
     visible = input_paths(data["class_info"])
@@ -299,8 +319,8 @@ def _validate_numeric_range(path, number):
         raise ValueError("HEXA levels must be whole numbers")
     if path == "stat.ignoreDef" and number >= 100:
         raise ValueError("Ignore defense must be below 100%")
-    if path == "stat.level" and not 1 <= number <= 300:
-        raise ValueError("Character level must be 1–300")
+    if path == "stat.level" and not (1 <= number <= 300 and number.is_integer()):
+        raise ValueError("Character level must be a whole number from 1 to 300")
 
 
 def _clean_input_value(path, value, allowed, class_info):
@@ -343,7 +363,21 @@ def save_inputs(identifier, body):
             data.setdefault("manual_versions", {})[path] = data["revision"] + 1
         data["revision"] += 1
         write(identifier, data)
+    _sync_level(identifier, cleaned.get("stat.level"))
     return snapshot(identifier)
+
+
+def _sync_level(identifier, level):
+    """Copy a Scouter level onto the character profile.
+
+    Takes `characters.lock`, so callers must not hold `lock` unless they took
+    `characters.lock` first (the app-wide order is characters, then profiles).
+    """
+    if level is None:
+        return
+    from flaming import characters
+
+    characters.set_level(identifier, int(float(level)))
 
 
 def save_scan(identifier, readings, errors, started, *, links=None, shine=None):
@@ -359,6 +393,12 @@ def save_scan(identifier, readings, errors, started, *, links=None, shine=None):
             data["shine_levels"] = shine
         data["revision"] += 1
         write(identifier, data)
+        level = data["scanned"].get("stat.level", {}).get("value")
+    try:
+        if level is not None and 1 <= float(level) <= 300:
+            _sync_level(identifier, level)
+    except ValueError:
+        pass  # An unreadable scanned level stays in Scouter for the user to review.
 
 
 def payload(data):

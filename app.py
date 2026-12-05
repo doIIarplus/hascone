@@ -103,6 +103,24 @@ def registry():
     return jsonify(profiles=rows, default_character=rows[0]["id"] if rows else None, layout=LAYOUT)
 
 
+@app.post("/api/characters/custom")
+def custom_character():
+    body = request.get_json(silent=True) or {}
+    return jsonify(characters.add_custom(body.get("name", ""), body.get("class"), body.get("level"), body.get("world_id")))
+
+
+@app.get("/api/classes")
+def class_list():
+    return jsonify(classes=characters.class_choices())
+
+
+@app.get("/api/worlds")
+def world_list():
+    from bossing import tracker
+
+    return jsonify(worlds=[{"id": i, "name": n, "heroic": n in tracker.HEROIC} for i, n in tracker.WORLDS.items()])
+
+
 @app.post("/api/characters/order")
 def character_order():
     with characters.lock:
@@ -846,7 +864,7 @@ def summary():
         result=current or latest
         calculated=(result or {}).get("damage",{}).get("calculatedData",{})
         equipment=character.get("equipment",{})
-        rows.append({"id":character["id"],"name":character["name"],"class":character["class"],"level":character.get("level"),
+        rows.append({"id":character["id"],"name":character["name"],"class":character["class"],"level":character.get("level"),"custom":bool(character.get("custom")),
             "hexa":calculated.get("boss380_hexaStat"),"result_created":(result or {}).get("created"),"stale":bool(result and not current),
             "scanned":sum(bool(item.get("hover_scanned")) for item in equipment.values()),"equipped":len(equipment),
             "stars":sum(item.get("starforce",{}).get("stars",0) for item in equipment.values() if item.get("starforce",{}).get("status")=="scanned"),
@@ -1047,11 +1065,7 @@ def start_scan():
     if not 0 <= delay <= 15:
         raise ValueError("Countdown must be between 0 and 15 seconds")
     # Bind the preview to the selected profile and its current revision.
-    stamp = profiles.fingerprint(
-        characters.load(identifier)
-        if (mode == "equipment" or mode.startswith("hover:"))
-        else profiles.load(identifier)["inputs"]
-    )
+    stamp = _preview_stamp(identifier, mode == "equipment" or mode.startswith("hover:"))
     with job_lock:
         characters.load(identifier)
         if job.get("active"):
@@ -1188,7 +1202,8 @@ def _process_character_capture(body, image, baseline, result=None):
 
 
 def _save_character_result(body, result, baseline=None):
-    with profiles.lock:
+    # Same order as /api/scan/save: a scanned level is also copied onto the character profile.
+    with characters.lock, profiles.lock:
         current = profiles.load(body["character"])
         if baseline is None:
             baseline = copy.deepcopy(current.get("manual_versions", {}))
@@ -1231,6 +1246,16 @@ def _character_watch(body, token):
             if fatal:
                 return
             time.sleep(0.2)
+
+
+def _preview_stamp(identifier, gear, current=None):
+    """What a reviewed scan must still match when saved. A gear scan ignores the
+    character's level, which Scouter scans and edits now update independently."""
+    if current is None:
+        current = characters.load(identifier) if gear else profiles.load(identifier)["inputs"]
+    if gear:
+        current = {k: v for k, v in current.items() if k != "level"}
+    return profiles.fingerprint(current)
 
 
 def perform(body, token, stamp, delay):
@@ -1399,7 +1424,7 @@ def save_scan():
         identifier, mode = body["character"], body["mode"]
         gear = mode == "equipment" or mode.startswith("hover:")
         current = characters.load(identifier) if gear else profiles.load(identifier)["inputs"]
-        if profiles.fingerprint(current) != preview["stamp"]:
+        if _preview_stamp(identifier, gear, current) != preview["stamp"]:
             raise ValueError("Profile changed after capture. Capture again before saving.")
         if gear:
             from equipment_save import save
