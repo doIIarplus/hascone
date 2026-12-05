@@ -2,6 +2,7 @@ import {downloadScouterPreset} from '../scouter_export.js';
 import {revealSection} from '../sections.js';
 import {renderEfficiencies} from './scouter-efficiencies.js';
 import { api } from '../api.js';
+import { noteEdits, staleEdits } from '../scouter_drafts.js';
 import { refreshButton } from '../portrait.js';
 import { escapeHtml as esc, toast } from '../ui.js';
 import { efficiencySummary } from './scouter-efficiency.js';
@@ -39,10 +40,31 @@ export async function mountScouter(view,{resultId=null}={}) {
   const urls = new Map();
   let saveTimer=null, saveFlight=null, editSerial=0;
   const edits=new Map();
+  // When each unsaved edit was typed (Unix ms), and the value it was stamped for. A scan
+  // read after an edit wins: an edit kept from earlier must never overwrite a newer scan.
+  let editTimes={};
+  const stamped=new Map();
   const cacheKey = target => `hascone.scouter.pending.${target}`;
+  const timeKey = target => `hascone.scouter.pending-time.${target}`;
   function cacheDraft() {
-    if(dirty) localStorage.setItem(cacheKey(profile.character.id),JSON.stringify(draft));
-    else localStorage.removeItem(cacheKey(profile.character.id));
+    for(const path of Object.keys(editTimes)) if(!Object.hasOwn(draft,path)) {delete editTimes[path];stamped.delete(path);}
+    if(dirty) {
+      localStorage.setItem(cacheKey(profile.character.id),JSON.stringify(draft));
+      localStorage.setItem(timeKey(profile.character.id),JSON.stringify(editTimes));
+    } else {
+      localStorage.removeItem(cacheKey(profile.character.id));
+      localStorage.removeItem(timeKey(profile.character.id));
+    }
+  }
+  // Drop unsaved edits to fields DATA (a profile snapshot) scanned after they were typed.
+  function dropEditsOlderThanScans(data) {
+    const dropped=staleEdits(draft,editTimes,data.scan_times);
+    for(const path of dropped){delete draft[path];delete editTimes[path];stamped.delete(path);edits.delete(path);}
+    if(dropped.length){
+      dirty=Object.keys(draft).length>0;cacheDraft();
+      if(!disposed)toast(`A newer scan replaced ${dropped.length===1?'an unsaved edit':dropped.length+' unsaved edits'} to the same field${dropped.length===1?'':'s'}.`);
+    }
+    return dropped;
   }
   view.beforeLeave=async()=>{
     try { await save();return true; }
@@ -247,8 +269,12 @@ export async function mountScouter(view,{resultId=null}={}) {
     if(profile?.character.id===target && data.revision<profile.revision)return;
     profile=data;
     try { draft=JSON.parse(localStorage.getItem(cacheKey(target))||'{}'); } catch { draft={}; }
+    try { editTimes=JSON.parse(localStorage.getItem(timeKey(target))||'{}'); } catch { editTimes={}; }
+    stamped.clear();
+    for(const path of Object.keys(editTimes)) if(Object.hasOwn(draft,path)) stamped.set(path,draft[path]);
     dirty=Object.keys(draft).length>0;
     for(const path of Object.keys(draft)) edits.set(path,++editSerial);
+    dropEditsOlderThanScans(data);
     q('#sc-scan-date').textContent=data.scan?`Scanned ${new Date(data.scan.finished).toLocaleString()}`:'No scan yet';
     renderFields();renderResults();
     if(dirty) scheduleSave();
@@ -275,6 +301,21 @@ export async function mountScouter(view,{resultId=null}={}) {
       if(!e.status || e.status>=500) scheduleSave(2000);
     }),delay);
   }
+  // Show the saved profile in every field without an unsaved edit, keeping the focused
+  // numeric control and in-progress typing intact.
+  function showSaved() {
+    if(disposed)return;
+    refreshMissing();renderResults();
+    const savedValues=flat(profile.values);
+    for(const el of q('#sc-fields').querySelectorAll('[data-path]')) if(!Object.hasOwn(draft,el.dataset.path)) {
+      if(!el.closest('[data-sc-tooltip]'))el.title=(el.getAttribute('aria-label')||'')+' · Saved';
+      if(el!==document.activeElement) {
+        if(el.type==='checkbox')el.checked=!!savedValues[el.dataset.path];
+        else el.value=savedValues[el.dataset.path]??'';
+      }
+    }
+    updateDisplayStats(q('#sc-fields'),currentValues(),profile.class_info);
+  }
   async function save() {
     clearTimeout(saveTimer);
     if(saveFlight) { await saveFlight; if(dirty)return save(); return; }
@@ -283,13 +324,18 @@ export async function mountScouter(view,{resultId=null}={}) {
     const url=`/api/scouter/characters/${encodeURIComponent(target)}`;
     saveFlight=(async()=>{
       while(dirty) {
-        const changes={...draft}, versions=new Map(edits);
+        let changes={...draft}, versions=new Map(edits);
         let result;
         try { result=await api.post(url,{revision:profile.revision,changes}); }
         catch(e) {
           if(e.status!==409)throw e;
-          // Rebase only changed fields, never send a stale copy of the whole form.
+          // Rebase only changed fields, never send a stale copy of the whole form,
+          // and let readings scanned since an edit replace it.
           const fresh=await api.get(url);
+          dropEditsOlderThanScans(fresh);
+          changes=Object.fromEntries(Object.entries(changes).filter(([path])=>Object.hasOwn(draft,path)));
+          // Nothing left to send: show the scanned values in place of the dropped edits.
+          if(!Object.keys(changes).length){profile=fresh;showSaved();continue;}
           result=await api.post(url,{revision:fresh.revision,changes});
         }
         profile=result;
@@ -297,19 +343,7 @@ export async function mountScouter(view,{resultId=null}={}) {
           delete draft[path];edits.delete(path);
         }
         dirty=Object.keys(draft).length>0;cacheDraft();
-        if(!disposed) {
-          refreshMissing();renderResults();
-          // Keep the focused numeric control and in-progress typing intact.
-          const savedValues=flat(result.values);
-          for(const el of q('#sc-fields').querySelectorAll('[data-path]')) if(!Object.hasOwn(draft,el.dataset.path)) {
-            if(!el.closest('[data-sc-tooltip]'))el.title=(el.getAttribute('aria-label')||'')+' · Saved';
-            if(el!==document.activeElement) {
-              if(el.type==='checkbox')el.checked=!!savedValues[el.dataset.path];
-              else el.value=savedValues[el.dataset.path]??'';
-            }
-          }
-          updateDisplayStats(q('#sc-fields'),currentValues(),profile.class_info);
-        }
+        showSaved();
       }
     })();
     try { await saveFlight; } finally { saveFlight=null; }
@@ -325,6 +359,7 @@ export async function mountScouter(view,{resultId=null}={}) {
   function markEdited() {
     dirty=Object.keys(draft).length>0;
     for(const path of Object.keys(draft)) edits.set(path,++editSerial);
+    noteEdits(draft,editTimes,stamped,Date.now());
     cacheDraft();refreshMissing();scheduleSave();suggestions.update(profile,dirty);
     updateDisplayStats(q('#sc-fields'),currentValues(),profile.class_info);
     if (profile.history.length && !q('#sc-output .sc-warning')) q('#sc-output').insertAdjacentHTML('afterbegin','<p class="sc-warning">Inputs changed. Calculate again to refresh.</p>');

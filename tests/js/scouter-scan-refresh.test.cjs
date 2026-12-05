@@ -38,3 +38,36 @@ test('an unreadable queue holds nothing and lets the rest of the poll run',()=>{
 test('the reload waits while an input is being typed in, keeping the reading unseen',()=>{
  assert.match(source,/if\(landed&&q\('#sc-fields'\)\.contains\(active\)&&active\.matches\('input,select,textarea'\)\)\{\s*scanReads=\{\.\.\.now,finished:before\.finished,failures:before\.failures\};/);
 });
+
+test('an unsaved edit typed before a scan is dropped; one typed after it is kept',async()=>{
+ const {staleEdits}=await import('../../web/scouter_drafts.js');
+ const draft={'stat.bossDmg':'512','stat.critical':'100','stat.dmg':'120','stat.level':'293'};
+ // Boss % was typed before the scan and dmg is a legacy edit with no time; crit was typed after it.
+ const editTimes={'stat.bossDmg':1000,'stat.critical':3000,'stat.level':1000};
+ const scanTimes={'stat.bossDmg':2000,'stat.critical':2000,'stat.dmg':2000};
+ assert.deepEqual(staleEdits(draft,editTimes,scanTimes),['stat.bossDmg','stat.dmg']);
+ assert.deepEqual(staleEdits(draft,editTimes,undefined),[]);
+});
+
+test('editing a field again moves its time forward; untouched fields keep theirs',async()=>{
+ const {noteEdits}=await import('../../web/scouter_drafts.js');
+ const draft={'stat.bossDmg':'512'},times={},stamped=new Map();
+ noteEdits(draft,times,stamped,1000);
+ assert.deepEqual(times,{'stat.bossDmg':1000});
+ draft['stat.critical']='100';
+ noteEdits(draft,times,stamped,2000);
+ assert.deepEqual(times,{'stat.bossDmg':1000,'stat.critical':2000});
+ draft['stat.bossDmg']='540';
+ noteEdits(draft,times,stamped,3000);
+ assert.deepEqual(times,{'stat.bossDmg':3000,'stat.critical':2000});
+});
+
+test('drafts are checked against scans on load and before a rebased save, which then shows the scan',()=>{
+ assert.match(source,/editTimes=JSON\.parse\(localStorage\.getItem\(timeKey\(target\)\)[\s\S]*?dropEditsOlderThanScans\(data\);/);
+ assert.match(source,/const fresh=await api\.get\(url\);\s*dropEditsOlderThanScans\(fresh\);/);
+ assert.ok(source.includes('if(!Object.keys(changes).length){profile=fresh;showSaved();continue;}'));
+ assert.ok(source.includes('noteEdits(draft,editTimes,stamped,Date.now());'));
+ assert.ok(source.includes('localStorage.setItem(timeKey(profile.character.id),JSON.stringify(editTimes));'));
+ // The notice is a toast, which later status lines can't overwrite.
+ assert.match(source,/toast\(`A newer scan replaced/);
+});
