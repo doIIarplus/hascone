@@ -35,6 +35,10 @@ def get(client, path):
     return client.get(path, base_url=BASE)
 
 
+def delete(client, path):
+    return client.delete(path, base_url=BASE, headers={"X-Hascone-Token": app.TOKEN})
+
+
 def test_registry_and_scouter_form(client):
     assert get(client, "/api/characters").json["profiles"][0]["name"] == "Example"
     p = get(client, f"/api/scouter/characters/{ID}").json

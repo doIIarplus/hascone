@@ -1,14 +1,7 @@
 """Hyper stats tab data: defaults, saved settings and the no-network suggestion."""
 
 from hyperstats import optimizer
-from scouter import profiles
-
-
-def record(data, result_id):
-    found = next((r for r in data["history"] if r["id"] == result_id), None)
-    if found is None or "input" not in found or "damage" not in found:
-        raise ValueError("Choose an existing saved calculation")
-    return found
+from scouter import checks, profiles
 
 
 def stored(settings):
@@ -46,8 +39,9 @@ def payload(identifier):
     }
 
 
-def parse(request):
-    """(result id, normalized settings) from a suggestion or verify request body."""
+def parse(request, info=None):
+    """(result id, normalized settings) from a suggestion or verify request body. `info` is unused:
+    hyper messages don't depend on the class; it's accepted so both tabs parse alike."""
     if not isinstance(request, dict) or set(request) != {"result_id", "settings"} or not isinstance(
         request["settings"], dict
     ):
@@ -55,15 +49,11 @@ def parse(request):
     return request["result_id"], stored(request["settings"])
 
 
+def apply(info, user, result):
+    """Scouter input with a suggestion's hyper stats in place of the current ones."""
+    return optimizer.apply(info, user, result["current"]["levels"], result["suggested"]["levels"])
+
+
 def optimize(identifier, request):
     """The suggestion for one saved calculation; valid settings are kept for the character."""
-    result_id, settings = parse(request)
-    data = profiles.load(identifier)
-    result = evaluate(data["class_info"], record(data, result_id), settings)
-    if data.get("hyper_stats") != settings:
-        # The search runs on a snapshot; only the save holds the profile lock.
-        with profiles.lock:
-            data = profiles.load(identifier)
-            data["hyper_stats"] = settings
-            profiles.write(identifier, data)
-    return result
+    return checks.suggest(identifier, request, "hyper_stats", parse, evaluate)

@@ -3,9 +3,8 @@ import json
 from pathlib import Path
 
 import pytest
-from test_app import BASE, ID, client, get, post  # noqa: F401  (client is a fixture)
+from test_app import ID, client, delete, get, post  # noqa: F401  (client is a fixture)
 
-import app
 from hyperstats import optimizer
 from scouter import client as scouter_client
 from scouter import profiles, service
@@ -27,24 +26,6 @@ def saved(client):
               "input": copy.deepcopy(CASE["user"]), "damage": {"calculatedData": copy.deepcopy(CASE["calculated"])}}
     profiles.write(ID, {"version": 2, "scanned": {}, "inputs": {}, "scan": None, "history": [record], "revision": 0})
     return client
-
-
-class InlineThread:
-    def __init__(self, target, args, **_):
-        self.target, self.args = target, args
-
-    def start(self):
-        self.target(*self.args)
-
-
-@pytest.fixture
-def inline(monkeypatch):
-    monkeypatch.setattr(service.threading, "Thread", InlineThread)
-    monkeypatch.setattr(service, "_job", {"active": False})
-
-
-def delete(client, path):
-    return client.delete(path, base_url=BASE, headers={"X-Hascone-Token": app.TOKEN})
 
 
 def test_payload_has_the_table_defaults_and_no_saved_settings(saved):
@@ -81,6 +62,18 @@ def test_an_entered_crit_rate_overrides_the_scan(saved):
 def test_both_endpoints_reject_malformed_requests(saved, endpoint, body):
     response = post(saved, f"/api/scouter/characters/{ID}/hyper/{endpoint}", body)
     assert response.status_code == 400 and "saved calculation" in response.json["error"]
+
+
+def test_a_request_the_search_rejects_saves_nothing(saved):
+    # No scanned Critical Rate and none entered: the search refuses, so the settings aren't kept.
+    with profiles.lock:
+        data = profiles.load(ID)
+        data["history"][0]["input"]["stat"]["critical"] = ""
+        profiles.write(ID, data)
+    free = settings(keep=[k for k in optimizer.default_keep(SHADOWER) if k != "crit_rate"])
+    response = post(saved, f"/api/scouter/characters/{ID}/hyper/optimize", {"result_id": "base", "settings": free})
+    assert response.status_code == 400 and "Critical Rate" in response.json["error"]
+    assert "hyper_stats" not in profiles.load(ID)
 
 
 def test_invalid_settings_are_rejected_and_not_saved(saved):

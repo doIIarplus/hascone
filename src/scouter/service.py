@@ -74,6 +74,11 @@ def delete_hyper_run(identifier, record, run):
     _delete_run(identifier, record, run, "hyper_runs", "Saved hyper stat check not found")
 
 
+def delete_hexa_stat_run(identifier, record, run):
+    """Remove one saved HEXA Stat check from a calculation."""
+    _delete_run(identifier, record, run, "hexa_stat_runs", "Saved HEXA Stat check not found")
+
+
 def _delete_run(identifier, record, run, bucket, missing):
     with profiles.lock:
         data = profiles.load(identifier)
@@ -244,19 +249,33 @@ def start_swap_simulation(identifier, request):
 
 def start_hyper_verification(identifier, request):
     """One full MapleScouter calculation with the suggested hyper stats, saved as a hyper run."""
-    from hyperstats import optimizer
     from hyperstats import service as hyper
 
-    result_id, settings = hyper.parse(request)
+    return _start_check(identifier, request, hyper, "hyper_runs", "allocation",
+                        "Checking hyper stats with MapleScouter…")
+
+
+def start_hexa_stat_verification(identifier, request):
+    """One full MapleScouter calculation with the suggested HEXA Stat lines, saved as a HEXA Stat run."""
+    from hexastat import service as hexa
+
+    return _start_check(identifier, request, hexa, "hexa_stat_runs", "layout",
+                        "Checking HEXA Stat layout with MapleScouter…")
+
+
+def _start_check(identifier, request, tab, bucket, noun, message):
+    """Verify an optimizer tab's suggestion. `tab` is its service module (parse, evaluate, apply)."""
+    from scouter import checks
+
     data = profiles.load(identifier)
-    record = hyper.record(data, result_id)
-    result = hyper.evaluate(data["class_info"], record, settings)
+    result_id, settings = tab.parse(request, data["class_info"])
+    record = checks.record(data, result_id)
+    result = tab.evaluate(data["class_info"], record, settings)
     if result["blockers"]:
         raise ValueError(result["blockers"][0])
     if result["already_optimized"]:
-        raise ValueError("Already optimized: there's no other allocation to check.")
-    current, suggested = result["current"]["levels"], result["suggested"]["levels"]
-    user = optimizer.apply(data["class_info"], record["input"], current, suggested)
+        raise ValueError(f"Already optimized: there's no other {noun} to check.")
+    user = tab.apply(data["class_info"], record["input"], result)
     changes = {k: v for k, v in user["stat"].items() if v != record["input"]["stat"][k]}
     extra = {
         "settings": settings,
@@ -270,8 +289,7 @@ def start_hyper_verification(identifier, request):
         client.validate_score(calculated)
         return calculated
 
-    return _start_simulation(identifier, result_id, changes, "hyper_runs", extra,
-                             "Checking hyper stats with MapleScouter…", fetch)
+    return _start_simulation(identifier, result_id, changes, bucket, extra, message, fetch)
 
 
 def _start_simulation(identifier, result_id, changes, bucket, extra, message, fetch=None):

@@ -99,14 +99,19 @@ def test_queue_saves_clean_reads_and_reports_failures(monkeypatch):
 
     monkeypatch.setattr(reader, "read", read)
     hover_queue.reset("c1")
+    start = hover_queue.status("c1")
     for slot in ("hat", "top", "shoes"):
         hover_queue.submit("c1", slot, None, lambda c, r: saved.append((c, r["item"], r["slot_verified"])))
     state = _wait("c1")
     assert saved == [("c1", "Hat", True)]
     assert state["done"] == ["hat"]
     assert state["failed"] == {"top": "unclear", "shoes": "Tooltip is clipped"}
+    # Every ended read is counted, failures too, and a reset doesn't rewind the counters.
+    assert (state["finished"] - start["finished"], state["failures"] - start["failures"]) == (3, 2)
     hover_queue.reset("c1")
-    assert hover_queue.status("c1") == {"pending": [], "done": [], "failed": {}}
+    after = hover_queue.status("c1")
+    assert (after["pending"], after["done"], after["failed"]) == ([], [], {})
+    assert (after["finished"], after["failures"]) == (state["finished"], state["failures"])
 
 
 def test_hover_watch_captures_and_queues(monkeypatch):

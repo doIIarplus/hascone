@@ -1,0 +1,25 @@
+{
+  "source": "User-supplied HEXA Stat table (HEXA Stat I, II and III share it)",
+  "retrieved_at": "2026-12-04",
+  "note": "A line's value is per_unit x units[level - 1]. The main line's units grow faster than an additional line's. Main stat is a flat bonus unaffected by %: Xenon gets 48 STR, DEX and LUK per unit, Demon Avenger 2100 Max HP per unit.",
+  "max_level": 10,
+  "max_points": 20,
+  "max_cores": 3,
+  "max_additional_uses": 2,
+  "units": {
+    "main": [1, 2, 3, 4, 6, 8, 10, 13, 16, 20],
+    "additional": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  },
+  "stats": [
+    {"key": "crit_damage", "label": "Critical Damage", "unit": "%", "per_unit": 0.35},
+    {"key": "boss_damage", "label": "Boss Damage", "unit": "%", "per_unit": 1},
+    {"key": "ied", "label": "Ignore Defense", "unit": "%", "per_unit": 1},
+    {"key": "damage", "label": "Damage", "unit": "%", "per_unit": 0.75},
+    {"key": "attack", "label": "Attack Power / Magic ATT", "unit": "", "per_unit": 5},
+    {"key": "main_stat", "label": "Main Stat", "unit": "", "per_unit": 100}
+  ],
+  "main_stat": {
+    "Xenon": {"label": "All Stats (STR, DEX, LUK)", "per_unit": 48},
+    "Demon Avenger": {"label": "Max HP", "per_unit": 2100}
+  }
+}
