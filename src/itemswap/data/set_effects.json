@@ -1,0 +1,181 @@
+{
+ "version": 1,
+ "basis": "Set effects counted automatically by Item swap. Tier values are each tier's own bonus (not cumulative) from maplestorywiki.net set pages, fetched 2026-12-05; job pages win where a parent page differs. Only damage stats are kept: HP, MP and Defense are dropped. IED tiers are separate sources and multiply. Lucky items (Genesis and Destiny weapons) count as +1 piece toward each armor set with 3 or more real pieces; this rule was confirmed by the player, the wiki does not state it.",
+ "lucky_weapon_prefixes": ["Genesis ", "Destiny "],
+ "sets": [
+  {
+   "id": "boss_accessory", "label": "Boss Accessory", "kind": "boss", "catalog_label": "Boss Accessory",
+   "wiki": "https://maplestorywiki.net/w/Boss_Accessory_Set",
+   "members": ["Condensed Power Crystal", "Aquatic Letter Eye Accessory", "Black Bean Mark", "Papulatus Mark", "Dea Sidus Earring",
+               "Will o' the Wisps", "Silver Blossom Ring", "Noble Ifia's Ring", "Guardian Angel Ring", "Horntail Necklace",
+               "Chaos Horntail Necklace", "Mechanator Pendant", "Dominator Pendant", "Golden Clover Belt", "Enraged Zakum Belt",
+               "Royal Black Metal Shoulder", "Stone of Eternal Life", "Pink Holy Cup", "Crystal Ventus Badge"],
+   "tiers": {
+    "3": {"allStat": 10, "att": 5},
+    "5": {"allStat": 10, "att": 5},
+    "7": {"allStat": 10, "att": 10, "ignoreGuard": 10},
+    "9": {"allStat": 15, "att": 10, "bossDmg": 10}
+   }
+  },
+  {
+   "id": "pitched_boss", "label": "Pitched Boss", "kind": "boss", "catalog_label": "Pitched Boss",
+   "wiki": "https://maplestorywiki.net/w/Pitched_Boss_Set",
+   "members": ["Black Heart", "Berserked", "Magic Eyepatch", "Source of Suffering", "Cursed Red Spellbook", "Cursed Blue Spellbook",
+               "Cursed Green Spellbook", "Cursed Yellow Spellbook", "Commanding Force Earring", "Endless Terror", "Giant Fear",
+               "Dreamy Belt", "Genesis Badge", "Mitra's Rage: Warrior", "Mitra's Rage: Bowman", "Mitra's Rage: Archer",
+               "Mitra's Rage: Pirate", "Mitra's Rage: Magician", "Mitra's Rage: Thief", "Total Control"],
+   "tiers": {
+    "2": {"allStat": 10, "att": 10, "bossDmg": 10},
+    "3": {"allStat": 10, "att": 10, "ignoreGuard": 10},
+    "4": {"allStat": 15, "att": 15, "criDmg": 5},
+    "5": {"allStat": 15, "att": 15, "bossDmg": 10},
+    "6": {"allStat": 15, "att": 15, "ignoreGuard": 10},
+    "7": {"allStat": 15, "att": 15, "criDmg": 5},
+    "8": {"allStat": 15, "att": 15, "bossDmg": 10},
+    "9": {"allStat": 15, "att": 15, "criDmg": 5},
+    "10": {"allStat": 20, "att": 20, "bossDmg": 10}
+   }
+  },
+  {
+   "id": "dawn_boss", "label": "Dawn Boss", "kind": "boss", "catalog_label": "Dawn Boss",
+   "wiki": "https://maplestorywiki.net/w/Dawn_Boss_Set",
+   "members": ["Daybreak Pendant", "Twilight Mark", "Estella Earrings", "Dawn Guardian Angel Ring"],
+   "tiers": {
+    "2": {"allStat": 10, "att": 10, "bossDmg": 10},
+    "3": {"allStat": 10, "att": 10},
+    "4": {"allStat": 10, "att": 10, "ignoreGuard": 10}
+   }
+  },
+  {
+   "id": "brilliant_boss", "label": "Brilliant Boss", "kind": "boss", "catalog_label": "Brilliant Boss",
+   "wiki": "https://maplestorywiki.net/w/Brilliant_Boss_Set",
+   "members": ["Original Sin of Pride", "Sanguinary Spirit", "Whisper of the Source", "Blissful Nightmare", "Entrancing Nightmare",
+               "Oath of Death", "Immortal Legacy"],
+   "tiers": {
+    "2": {"allStat": 20, "att": 20, "bossDmg": 15},
+    "3": {"allStat": 20, "att": 20, "ignoreGuard": 15},
+    "4": {"allStat": 20, "att": 20, "criDmg": 5},
+    "5": {"allStat": 20, "att": 20, "bossDmg": 15},
+    "6": {"allStat": 20, "att": 20, "criDmg": 7.5}
+   }
+  },
+  {
+   "id": "superior_gollux", "label": "Superior Gollux", "kind": "gollux", "catalog_label": "Superior Gollux",
+   "wiki": "https://maplestorywiki.net/w/Superior_Gollux_Set",
+   "members": ["Superior Gollux Earrings", "Superior Gollux Ring", "Superior Engraved Gollux Pendant", "Superior Engraved Gollux Belt"],
+   "tiers": {
+    "2": {"allStat": 20},
+    "3": {"att": 35},
+    "4": {"bossDmg": 30, "ignoreGuard": 30}
+   }
+  },
+  {
+   "id": "reinforced_gollux", "label": "Reinforced Gollux", "kind": "gollux", "catalog_label": "Reinforced Gollux",
+   "wiki": "https://maplestorywiki.net/w/Reinforced_Gollux_Set",
+   "members": ["Reinforced Gollux Earrings", "Reinforced Gollux Ring", "Reinforced Engraved Gollux Pendant", "Reinforced Engraved Gollux Belt"],
+   "tiers": {
+    "2": {"allStat": 15},
+    "3": {"att": 30},
+    "4": {"bossDmg": 30, "ignoreGuard": 15}
+   }
+  },
+  {
+   "id": "root_abyss", "label": "Root Abyss", "kind": "armor", "catalog_label": "Root Abyss",
+   "wiki": "https://maplestorywiki.net/w/Root_Abyss_Set",
+   "members": ["Royal Warrior Helm", "Eagle Eye Warrior Armor", "Trixter Warrior Pants", "Royal Dunwitch Hat", "Eagle Eye Dunwitch Robe",
+               "Trixter Dunwitch Pants", "Royal Ranger Beret", "Eagle Eye Ranger Cowl", "Trixter Ranger Pants", "Royal Assassin Hood",
+               "Eagle Eye Assassin Shirt", "Trixter Assassin Pants", "Royal Wanderer Hat", "Eagle Eye Wanderer Coat",
+               "Trixter Wanderer Pants"],
+   "weapon_prefixes": ["Fafnir "],
+   "tiers": {
+    "2": {"job_stats": {"warrior": {"str": 20, "dex": 20}, "archer": {"str": 20, "dex": 20}, "pirate": {"str": 20, "dex": 20},
+                        "magician": {"int": 20, "luk": 20}, "thief": {"dex": 20, "luk": 20}}},
+    "3": {"att": 50},
+    "4": {"bossDmg": 30}
+   }
+  },
+  {
+   "id": "absolab", "label": "AbsoLab", "kind": "armor", "catalog_label": "AbsoLab",
+   "wiki": "https://maplestorywiki.net/w/AbsoLab_Set",
+   "prefixes": ["AbsoLab "],
+   "tiers": {
+    "2": {"att": 20, "bossDmg": 10},
+    "3": {"allStat": 30, "att": 20, "bossDmg": 10},
+    "4": {"att": 25, "ignoreGuard": 10},
+    "5": {"att": 30, "bossDmg": 10},
+    "6": {"att": 20},
+    "7": {"att": 20, "ignoreGuard": 10}
+   }
+  },
+  {
+   "id": "arcane_umbra", "label": "Arcane Umbra", "kind": "armor", "catalog_label": "Arcane Umbra",
+   "wiki": "https://maplestorywiki.net/w/Arcane_Umbra_Set",
+   "prefixes": ["Arcane Umbra "],
+   "tiers": {
+    "2": {"att": 30, "bossDmg": 10},
+    "3": {"att": 30, "ignoreGuard": 10},
+    "4": {"allStat": 50, "att": 35, "bossDmg": 10},
+    "5": {"att": 40, "bossDmg": 10},
+    "6": {"att": 30},
+    "7": {"att": 30, "ignoreGuard": 10}
+   }
+  },
+  {
+   "id": "eternal", "label": "Eternal", "kind": "armor", "catalog_label": "Eternal",
+   "wiki": "https://maplestorywiki.net/w/Eternal_Set",
+   "prefixes": ["Eternal "],
+   "weapon_prefixes": ["Genesis ", "Destiny "],
+   "tiers": {
+    "2": {"att": 40, "bossDmg": 10},
+    "3": {"allStat": 50, "att": 40, "bossDmg": 10},
+    "4": {"att": 40, "bossDmg": 10},
+    "5": {"att": 40, "ignoreGuard": 20},
+    "6": {"att": 40, "bossDmg": 15},
+    "7": {"allStat": 50, "att": 40, "bossDmg": 15},
+    "8": {"att": 40, "bossDmg": 15}
+   }
+  },
+  {
+   "id": "red_beryl", "label": "Red Beryl", "kind": "rental", "catalog_label": "Red Beryl",
+   "members": ["Red Beryl Face Accessory", "Red Beryl Eye Accessory", "Red Beryl Earrings", "Red Beryl Pendant", "Red Beryl Belt"],
+   "tiers": {
+    "2": {"allStat": 10, "att": 10, "bossDmg": 10},
+    "3": {"allStat": 10, "att": 10},
+    "4": {"allStat": 10, "att": 10, "bossDmg": 10},
+    "5": {"allStat": 15, "att": 15}
+   }
+  },
+  {
+   "id": "red_beryl_totem", "label": "Red Beryl Totem", "kind": "rental", "catalog_label": "Red Beryl Totem",
+   "members": ["Arthur Totem", "Flash Totem", "Red Beryl Totem"],
+   "tiers": {
+    "3": {"att": 15}
+   }
+  },
+  {
+   "id": "afterlands_souvenir", "label": "Afterlands Souvenir", "kind": "totem", "catalog_label": "Afterlands Souvenir",
+   "wiki": "https://maplestorywiki.net/w/Afterlands_Souvenir",
+   "members": ["Beodog Figurine", "Billy Figurine", "Adler Figurine", "Mansa Figurine"],
+   "tiers": {
+    "3": {"att": 10}
+   }
+  },
+  {
+   "id": "guild_castle_brooch", "label": "Guild Castle Brooch", "kind": "totem", "catalog_label": "Guild Castle Brooch",
+   "wiki": "https://maplestorywiki.net/w/Guild_Castle_Brooch_Set",
+   "members": ["Guild Castle Blue Brooch", "Guild Castle Red Brooch", "Guild Castle Green Brooch"],
+   "tiers": {
+    "2": {"att": 5},
+    "3": {"att": 10}
+   }
+  },
+  {
+   "id": "antique_totem", "label": "Antique Totem", "kind": "totem", "catalog_label": "Antique Totem",
+   "wiki": "https://maplestorywiki.net/w/Antique_Totem_Set",
+   "members": ["Horseback Riding Doll Totem", "Jade Kettle Totem", "Bronze Incense Burner Totem"],
+   "tiers": {
+    "3": {"att": 15}
+   }
+  }
+ ]
+}

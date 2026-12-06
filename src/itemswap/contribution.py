@@ -14,6 +14,8 @@ STATS = ("str", "dex", "int", "luk")
 ROLES = (("main", "mainStat"), ("sub", "subStat"), ("sub2", "ssubStat"))
 # Each IED or final damage value is one source; sources multiply instead of adding up.
 STACKED = ("ignoreGuard", "finalDmg")
+# Totems are not Star Force slots either.
+NO_STARFORCE = starforce.EXCLUDED_SLOTS | {"totem"}
 
 
 def number(value, label):
@@ -99,7 +101,7 @@ def resolve(side, slot):
         level = int(number(level, "Custom item level")) if level not in (None, "") else None
         if level is not None and not 1 <= level <= 300:
             raise ValueError("Custom item level must be 1-300")
-        cap = _level_cap(level) if level and part not in starforce.EXCLUDED_SLOTS else 0
+        cap = _level_cap(level) if level and part not in NO_STARFORCE else 0
         return None, base, level, cap, False
     if not item_id:
         return None, {}, None, 0, False
@@ -175,6 +177,8 @@ def contribution(class_info, slot, side, parts=None):
     _add_stats(parts["base"], flat, class_info)
     for key in ("bossDmg", "ignoreGuard", "criDmg", "finalDmg"):
         _add(parts["base"], key, base.get(key, 0))
+    if record and record.get("rental"):
+        _rental(parts, record["rental"], class_info)
     if not (record and record.get("unmodifiable")):
         _upgrades(parts, record, base, level, cap, weapon_like, class_info, slot, side)
     result = {}
@@ -183,6 +187,25 @@ def contribution(class_info, slot, side, parts=None):
         for key, value in values.items():
             _add(result, key, value)
     return _clean(result)
+
+
+def _rental(parts, rental, class_info):
+    """Fixed flame and potential of a rental item. Bonus potential exists on Interactive worlds only."""
+
+    def group(block):
+        return block.get("xenon") if class_info.get("slug") == "xenon" and "xenon" in block else block["default"]
+
+    flame = group(rental.get("flame") or {"default": {}})
+    _add_stats(parts["flame"], {k: v for k, v in flame.items() if k in STATS + ("att", "matt")}, class_info)
+    _add(parts["flame"], "mainStat", flame.get("main", 0))
+    _add(parts["flame"], "subStat", flame.get("sub", 0))
+    _add(parts["flame"], "allStatPer", flame.get("allStatPer", 0))
+    blocks = [rental.get("potential")]
+    if class_info.get("interactive"):
+        blocks.append(rental.get("bonus_potential"))
+    for block in blocks:
+        for key, value in group(block or {"default": {}}).items():
+            _add(parts["potential"], key, value)
 
 
 def _upgrades(parts, record, base, level, cap, weapon_like, class_info, slot, side):

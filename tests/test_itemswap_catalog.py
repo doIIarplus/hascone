@@ -53,8 +53,21 @@ def test_xenon_sees_thief_and_pirate_class_items_and_its_own_secondaries():
     assert {"Eternal Thief Bandana", "Eternal Pirate Hat"} <= set(hats)
     assert "Eternal Knight Helm" not in hats
     assert names("Xenon", "secondary") == [
-        "Astra Deca Core Controller", "Evolving Octo Core Controller", "Princess Nou's Controller",
+        "Astra Deca Core Controller", "Evolving Octo Core Controller", "Princess No's Controller",
     ]
+
+
+def test_scanned_gms_names_match_princess_no_items_and_class_emblems():
+    xenon = profiles.class_info("Xenon")
+    # GMS spells it "Princess No's"; the API's "Princess Nou's" stays an alias.
+    assert catalog.match("Princess No's Controller", "secondary", xenon)["id"] == "pirate:pnou-controller"
+    assert catalog.match("Princess Nou's Controller", "secondary", xenon)["id"] == "pirate:pnou-controller"
+    assert catalog.match("Hybrid Heart", "emblem", xenon)["id"] == "pirate:hybrid-heart"
+    # Each class sees its own Lv. 100 class emblem, not another's.
+    assert names("Xenon", "emblem") == ["Hybrid Heart", "Mitra's Rage: Pirate", "Mitra's Rage: Thief"]
+    assert names("Night Lord", "emblem") == ["Gold Maple Leaf Emblem", "Mitra's Rage: Thief"]
+    assert "Gold Cygnus Emblem" in names("Dawn Warrior", "emblem")
+    assert "Gold Resistance Emblem" in names("Mechanic", "emblem")
 
 
 def test_class_items_stay_with_their_class():
@@ -65,12 +78,23 @@ def test_class_items_stay_with_their_class():
     assert "Astra Talisman" in names("Kanna", "secondary")
 
 
-def test_ren_and_erel_light_get_common_items_and_their_own_secondaries_only():
-    assert names("Ren", "hat") == []
+def test_newer_classes_get_their_job_items_secondaries_and_emblems():
+    # Ren and Erel Light are warriors, Lethe a magician: their job's armor and Mitra's Rage come with it.
+    assert "Arcane Umbra Knight Hat" in names("Ren", "hat") and "Arcane Umbra Knight Hat" in names("Erel Light", "hat")
+    assert "Arcane Umbra Mage Hat" in names("Lethe", "hat") and "Arcane Umbra Knight Hat" not in names("Lethe", "hat")
     assert "Superior Gollux Ring" in names("Ren", "ring")
     assert "Astra Imugi Gem" in names("Ren", "secondary")
     assert "Astra Keir" not in names("Ren", "secondary")
-    assert "Princess Nou's Keir" in names("Erel Light", "secondary")
+    assert "Princess No's Keir" in names("Erel Light", "secondary")
+    # Ren is the API's "len"; its KMS-named Lv. 140 secondary duplicates the hand-kept Princess No's Imugi Gem.
+    assert "The Immortal Dragon Crystal" not in names("Ren", "secondary")
+    assert names("Ren", "emblem") == ["Gold Sword Emblem", "Mitra's Rage: Warrior"]
+    assert names("Erel Light", "emblem") == ["Gold Knight Emblem", "Mitra's Rage: Warrior"]
+    assert names("Lethe", "emblem") == ["Gold Summoner Emblem", "Mitra's Rage: Magician"]
+    ren = info("Ren")
+    assert catalog.match("Gold Swordmaster Emblem", "emblem", ren)["id"] == "warrior:gold-swordmaster-emblem"
+    assert catalog.match("Princess Nou's Imugi Gem", "secondary", ren)["id"] == "ren:princess-nou-imugi-gem"
+    assert catalog.match("Arcane Umbra Knight Cape", "cape", ren)["id"] == "warrior:acs-cape"
 
 
 @pytest.mark.parametrize(
@@ -88,7 +112,8 @@ def test_ren_and_erel_light_get_common_items_and_their_own_secondaries_only():
         ("Bishop", "ETERNAL  mage hat", "hat", "magician:eternal-mage-hat"),
         ("Hero", "Eternal Knight Helm", "top", None),
         ("Hero", "Eternal Mage Hat", "hat", None),
-        ("Hero", "Ring of Restraint", "ring_1", None),
+        ("Hero", "Ring of Restraint", "ring_1", "ring-of-restraint"),
+        ("Hero", "Weapon Jump S Ring", "ring_3", "weapon-jump-ring"),
         ("Hero", "", "ring_1", None),
     ],
 )
