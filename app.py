@@ -709,6 +709,12 @@ def simulate(identifier):
     return jsonify(service.start_simulation(identifier, request.json))
 
 
+@app.delete("/api/scouter/characters/<identifier>/history/<record>/simulations/<run>")
+def delete_simulation(identifier, record, run):
+    service.delete_simulation(identifier, record, run)
+    return jsonify(deleted=run)
+
+
 @app.post("/api/scouter/characters/<identifier>/hexa-order")
 def hexa_order(identifier):
     return jsonify(service.start_hexa_order(identifier, request.json))

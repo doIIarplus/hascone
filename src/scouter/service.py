@@ -64,6 +64,11 @@ def delete_result(identifier, record):
             profiles.write(identifier, data)
 
 
+def delete_simulation(identifier, record, run):
+    """Remove one saved simulation from a calculation; its other simulations and saved checks stay."""
+    _delete_run(identifier, record, run, "simulations", "Saved simulation not found")
+
+
 def delete_swap_run(identifier, record, run):
     """Remove one saved item swap from a calculation; its other swaps and simulations stay."""
     _delete_run(identifier, record, run, "swap_runs", "Saved item swap not found")
@@ -220,11 +225,24 @@ def _run_hexa_order(identifier, baseline, resource, cancelled):
 def start_simulation(identifier, request):
     from scouter import simulator
 
-    if not isinstance(request, dict) or set(request) != {"result_id", "changes"}:
+    if not isinstance(request, dict) or not {"result_id", "changes"} <= set(request) <= {"result_id", "changes",
+                                                                                       "settings"}:
         raise ValueError("Choose a saved calculation and enter stat changes")
     changes = simulator.validate(request["changes"])
-    return _start_simulation(identifier, request["result_id"], changes, "simulations", {},
-                             "Simulating stat changes…")
+    # Level, force, ring skills and buffs that differ from the saved calculation's own inputs.
+    settings = request.get("settings") or {}
+    if settings:
+        settings = simulator.clean_settings(settings, _baseline_input(identifier, request["result_id"]))
+    return _start_simulation(identifier, request["result_id"], changes, "simulations",
+                             {"settings": settings} if settings else {}, "Simulating stat changes…",
+                             scenario={"settings": settings})
+
+
+def _baseline_input(identifier, result_id):
+    record = next((r for r in profiles.load(identifier)["history"] if r["id"] == result_id), None)
+    if record is None or "input" not in record:
+        raise ValueError("Choose an existing saved calculation")
+    return record["input"]
 
 
 def start_swap_simulation(identifier, request):
@@ -292,7 +310,7 @@ def _start_check(identifier, request, tab, bucket, noun, message):
     return _start_simulation(identifier, result_id, changes, bucket, extra, message, fetch)
 
 
-def _start_simulation(identifier, result_id, changes, bucket, extra, message, fetch=None):
+def _start_simulation(identifier, result_id, changes, bucket, extra, message, fetch=None, scenario=None):
     global _cancelled, _job
     from scouter import simulator
 
@@ -304,7 +322,7 @@ def _start_simulation(identifier, result_id, changes, bucket, extra, message, fe
         if record is None or "input" not in record:
             raise ValueError("Choose an existing saved calculation")
         baseline = {k: copy.deepcopy(record[k]) for k in ("id", "input", "damage")}
-        payload = None if fetch else simulator.body(baseline["input"], changes)
+        payload = None if fetch else simulator.body(baseline["input"], changes, **(scenario or {}))
         _cancelled = threading.Event()
         _job = {
             "active": True,
@@ -336,7 +354,7 @@ def _run_simulation(identifier, baseline, changes, payload, cancelled, bucket="s
             "baseline_id": baseline["id"],
             "calculatedData": calculated,
             **(extra or {}),
-            **simulator.comparison(baseline, calculated),
+            **simulator.comparison(baseline, calculated, payload["userStat"] if payload else None),
         }
         if cancelled.is_set():
             raise ValueError("Simulation cancelled")

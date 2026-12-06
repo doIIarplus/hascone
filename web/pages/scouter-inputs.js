@@ -5,6 +5,35 @@ import { buffs, guildSkills, champions, links, rings, hexaOrder } from './scoute
 const fmt = v => v == null || !Number.isFinite(v) ? '—' : v.toLocaleString(undefined,{maximumFractionDigits:2});
 const icon = name => `<img data-icon="${esc(name)}" alt="" width="32" height="32">`;
 
+// One tile as on MapleScouter's form. On/off buffs toggle by clicking the tile; number tiles are on above 0.
+// `attr` names the data attribute the page listens to and `prefix` keeps ids unique when two tabs show tiles;
+// `title` adds a native tooltip where the page has no tooltip handler of its own.
+export function siteTile(values,path,label,image,{max=30,checkOnly=false,attr='path',prefix='sc-',note='',changed=false,title=false}={}) {
+  const on = checkOnly ? values[path] : Number(values[path])>0, id = `${prefix}${path}`, tip = note ? `${label} · ${note}` : label;
+  return `<div class="sc-field sc-site-tile ${on?'is-on':''} ${values[path]==null?'sc-missing':''} ${changed?'sc-sim-changed':''}" data-sc-tooltip="${esc(tip)}"${title?` title="${esc(tip)}"`:''}>
+    ${checkOnly?`<label class="sc-site-tile-image" for="${esc(id)}">${icon(image)}</label>`:icon(image)}
+    ${checkOnly?`<input class="sc-checkbox" id="${esc(id)}" type="checkbox" role="switch" data-${attr}="${esc(path)}" aria-label="${esc(label)}" ${values[path]?'checked':''}>`
+      :`<input class="input" type="number" id="${esc(id)}" data-${attr}="${esc(path)}" aria-label="${esc(label)}" min="0" max="${max}" step="1" value="${esc(values[path]??'')}" placeholder="—" inputmode="numeric">`}</div>`;
+}
+
+// The Oz rings section's tiles (special skill ring levels 0-6). `options` work as for `buffTiles`.
+export function ringTiles(values, options={}) {
+  const {note=()=>'',changed=()=>false,...rest} = options;
+  return rings.map(([key,label,img])=>siteTile(values,`special.${key}`,label,`seedring_${img}.png`,
+    {...rest,max:6,note:note(`special.${key}`),changed:changed(`special.${key}`)})).join('');
+}
+
+// The Buffs section's tiles, in the website's order. `options` go to every tile; `options.note(path)` and
+// `options.changed(path)` mark single tiles.
+export function buffTiles(values, demonAvenger, options={}) {
+  const {note=()=>'',changed=()=>false,...rest} = options;
+  const tile = (path,label,image,extra) => siteTile(values,path,label,image,{...rest,...extra,note:note(path),changed:changed(path)});
+  return `${guildSkills.map(([,l,img,i])=>tile(`doping.nobless.${i}`,l,`doping_v2_${img}.png`,{max:15})).join('')}
+    ${tile('doping.stat','Stat potion amount','doping_v2_statpotion.png',{max:30})}
+    ${buffs.map(([key,label,img])=>tile(`doping.${demonAvenger&&key==='legendHero'?'legendHp':key}`,demonAvenger&&key==='legendHero'?'Legendary HP Potion':label,`doping_v2_${img}.png`,{checkOnly:true})).join('')}
+    ${champions.map(([key,label])=>tile(`doping.${key}`,`Legion Champion · ${label}`,'doping_v2_champion.png',{max:5})).join('')}`;
+}
+
 // Values displayed beside the form. These are the website's baseline
 // display formulas, not the HEXA / efficiency calculation (which still uses API).
 export function displayStats(values, info) {
@@ -47,12 +76,7 @@ export function renderInputs(profile, values, draft) {
     return `<label class="sc-site-check" title="${esc(label)}${disabled?' · '+esc(reason):''}"><input class="sc-checkbox" type="checkbox" role="switch" ${disabled?'disabled':`data-path="${esc(path)}"`} ${values[path]?'checked':''}><span>${esc(label)}</span></label>`;
   }
   // On/off buffs are toggled by clicking the tile; number tiles are on above 0.
-  function tile(path,label,image,{max=30,checkOnly=false}={}) {
-    const on = checkOnly ? values[path] : Number(values[path])>0;
-    return `<div class="sc-field sc-site-tile ${on?'is-on':''} ${values[path]==null?'sc-missing':''}" data-sc-tooltip="${esc(label)}">
-      ${checkOnly?`<label class="sc-site-tile-image" for="sc-${esc(path)}">${icon(image)}</label>`:icon(image)}
-      ${checkOnly?`<input class="sc-checkbox" id="sc-${esc(path)}" type="checkbox" role="switch" data-path="${esc(path)}" aria-label="${esc(label)}" ${values[path]?'checked':''}>`:input(path,label,{max,step:1,compact:true})}</div>`;
-  }
+  const tile = (path,label,image,options) => siteTile(values,path,label,image,options);
   const readonly = (label,key,unit='') => `<div class="sc-site-stat sc-site-readonly"><span>${esc(label)}</span><output data-display="${key}" data-unit="${unit}"></output></div>`;
   const row = (prefix,name) => `<div class="sc-site-stat-row"><span>${esc(name)}</span>${['Base','Per','Abs'].map((suffix,i)=>`<div class="sc-field ${values[`stat.${prefix}${suffix}`]==null?'sc-missing':''}">${input(`stat.${prefix}${suffix}`,`${name} · ${['base value','% value','% not applied'][i]}`)}</div>`).join('')}</div>`;
   const cycle = (path,label,choices) => `<button class="btn btn-sm sc-site-cycle ${String(values[path])!=='0'?'is-on':''}" data-cycle="${esc(path)}" data-choices="${esc(choices.join(','))}" aria-label="${esc(label)}" title="Click to cycle ${esc(choices.join(' / '))}">${esc(label)} <strong>${String(values[path])==='0'?'Off':esc(values[path])}</strong></button>`;
@@ -82,10 +106,7 @@ export function renderInputs(profile, values, draft) {
     </section>
     <aside class="card sc-site-sidebar" aria-label="Buffs and skills">
       <section class="sc-site-section" data-group="Buffs"><div class="sc-site-heading"><h3>Buffs</h3><label class="sc-site-check"><input class="sc-checkbox" type="checkbox" role="switch" id="sc-all-buffs">Select all</label></div>
-        <div class="sc-site-tiles">${guildSkills.map(([,l,img,i])=>tile(`doping.nobless.${i}`,l,`doping_v2_${img}.png`,{max:15})).join('')}
-        ${tile('doping.stat','Stat potion amount','doping_v2_statpotion.png',{max:30})}
-        ${buffs.map(([key,label,img])=>tile(`doping.${da&&key==='legendHero'?'legendHp':key}`,da&&key==='legendHero'?'Legendary HP Potion':label,`doping_v2_${img}.png`,{checkOnly:true})).join('')}
-        ${champions.map(([key,label])=>tile(`doping.${key}`,`Legion Champion · ${label}`,'doping_v2_champion.png',{max:5})).join('')}</div>
+        <div class="sc-site-tiles">${buffTiles(values,da)}</div>
       </section>
       <section class="sc-site-section" data-group="Links and HEXA"><div class="sc-site-heading"><h3>Links / Legion</h3></div>
         <div class="sc-site-tiles">${links.filter(([,,,only])=>!only||only===c.name).map(([key,label,max])=>tile(`linkSkill.${key}`,`${label} link`, `linkskill_${key}.png`,{max})).join('')}</div>
@@ -95,7 +116,7 @@ export function renderInputs(profile, values, draft) {
       </section>
       <div class="sc-site-bottom"><div><section class="sc-site-section"><h3>Artifact</h3>${check('stat.artifact_increaseTarget','Additional EXP (+1 target)')}${field('stat.artifact_finalAttack','Final attack')}</section>
         <section class="sc-site-section"><h3>Special Inner Ability</h3><div class="sc-site-ability" role="radiogroup" aria-label="Special Inner Ability">${[['none','None'],['passiveSkillLevelUp','Passive skill level +1'],['increaseTarget','Targets hit +1']].map(([key,label])=>`<label><input type="radio" class="sc-checkbox" name="sc-ability" data-ability="${key}" ${ability===key?'checked':''} ${key!=='none'&&Number(values['stat.resetCoolDown'])>17.5?'disabled':''}>${label}</label>`).join('')}</div></section></div>
-        <section class="sc-site-section"><h3>Oz rings</h3><div class="sc-site-tiles">${rings.map(([key,label,img])=>tile(`special.${key}`,label,`seedring_${img}.png`,{max:6})).join('')}</div></section>
+        <section class="sc-site-section"><h3>Oz rings</h3><div class="sc-site-tiles">${ringTiles(values)}</div></section>
       </div>
     </aside>
   </div>`;

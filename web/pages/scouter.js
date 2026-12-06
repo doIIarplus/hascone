@@ -118,8 +118,12 @@ export async function mountScouter(view,{resultId=null}={}) {
   const simulator=createSimulator(q('#sc-panel-simulator'),{
     loadIcons,
     onBaseline:resultId=>{selectedResult=resultId;renderResults();},
-    onRun:async(resultId,changes)=>{
-      const state=await api.post(`${endpoint()}/simulate`,{result_id:resultId,changes});
+    onDeleteRun:async(resultId,runId)=>{
+      await api.delete(`${endpoint()}/history/${encodeURIComponent(resultId)}/simulations/${encodeURIComponent(runId)}`);
+      await load();
+    },
+    onRun:async(resultId,changes,settings={})=>{
+      const state=await api.post(`${endpoint()}/simulate`,{result_id:resultId,changes,settings});
       lastSimulation=state.active;status(state.message);
     },
   });

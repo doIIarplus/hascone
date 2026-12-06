@@ -287,11 +287,13 @@ def snapshot(identifier):
     data["starforce_options"] = options(data.get("starforce_options"))
     data["values"] = values
     data["defaults"] = defaults(data["class_info"])
-    from scouter.simulator import fields
+    from scouter.simulator import fields, settings_of
 
     data["simulator_fields"] = fields()
     data["missing"] = sorted(p for p in input_paths(data["class_info"]) if flatten(values)[p] is None)
-    data["history"] = [{k: v for k, v in with_boss_cuts(r).items() if k != "input"} for r in data["history"]]
+    # The inputs stay on the server; the Simulator only needs the values it can change, to prefill them.
+    data["history"] = [{**{k: v for k, v in with_boss_cuts(r).items() if k != "input"},
+                        **({"settings": settings_of(r["input"])} if "input" in r else {})} for r in data["history"]]
     data["fingerprint"] = fingerprint(values)
     from flaming import characters
     from scouter.suggestions import MODEL_VERSION, signature
