@@ -94,7 +94,7 @@ def section_preferences():
 
 @app.get("/api/health")
 def health():
-    return jsonify(application="hascone", version="1.2.24")
+    return jsonify(application="hascone", version="1.3.0")
 
 
 @app.route("/api/characters", methods=["GET", "POST"])
