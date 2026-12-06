@@ -50,11 +50,24 @@ test('Calculate stays held while a finished result first reloads; a failed reloa
  assert.ok(source.includes('if(lastSuggestions&&!suggesting){lastSuggestions=false;await holding(async()=>{'));
  // A finished calculation's first reload holds Calculate; a failed one is retried on later polls without holding.
  assert.ok(source.includes('if(lastCalculation&&!calculating){lastCalculation=false;finishedRun={state:calc,tries:0};}'));
- assert.ok(source.includes('if(++run.tries>=RELOAD_TRIES&&finishedRun===run)finishedRun=null;'));
- assert.ok(source.includes('await (run.tries===1?holding(reload):reload());'));
+ // The last try gives up after it has run, so it still gets its chance.
+ assert.match(source,/try\{await \(run\.tries===1\?holding\(reload\):reload\(\)\);\}\s*finally\{if\(run\.tries>=RELOAD_TRIES&&finishedRun===run\)finishedRun=null;\}/);
  // A character switch during the reload ends the poll, and a poll that leaves early never leaves Calculate held.
- assert.match(source,/await \(run\.tries===1\?holding\(reload\):reload\(\)\);\s*\}\s*if\(disposed\|\|generation!==pollGeneration\)return;/);
+ assert.match(source,/finally\{if\(run\.tries>=RELOAD_TRIES&&finishedRun===run\)finishedRun=null;\}\s*\}\s*if\(disposed\|\|generation!==pollGeneration\)return;/);
  assert.ok(source.includes('if(reloading){reloading=false;if(!disposed)setCalculate();}'));
+});
+
+test('a result that never loaded is dropped by a new Calculate or a character switch',()=>{
+ assert.match(source,/q\('#sc-calculate'\)\.onclick=\(\)=>action\(async\(\)=>\{\s*(\/\/[^\n]*\n\s*)*finishedRun=null;/);
+ assert.ok(source.includes('lastSuggestions=false;lastCalculation=false;finishedRun=null;readsPending=0;'));
+ // A reload already in flight checks again after its save, so it can't select its result over the new one.
+ assert.ok(source.includes('if(disposed||target!==id()||finishedRun!==run)return;'));
+});
+
+test('the form\'s preparation link opens the guide without sending focus to ⋯',()=>{
+ assert.ok(source.includes("if(e.target.closest('#sc-form-prep')){e.preventDefault();openPrep();return;}"));
+ assert.ok(source.includes('q(\'#sc-prep\').onclick=openPrep;'));
+ assert.doesNotMatch(source,/q\('#sc-prep'\)\.click\(\)/);
 });
 
 test('focus follows Calculate and Stop as they swap, and returns to ⋯ after a menu pick',()=>{
@@ -64,13 +77,15 @@ test('focus follows Calculate and Stop as they swap, and returns to ⋯ after a 
  assert.ok(source.includes("if(!shown.disabled){parked=null;moveFocus(shown);}"));
  assert.ok(source.includes('focusWatch.abort();window.removeEventListener'));
  assert.ok(source.includes('const cleanup=()=>{disposed=true;focusWatch.abort();'));
- assert.ok(source.includes("if(e.target.closest('[role=menuitem]')){setMenu(false);more.focus();}"));
+ assert.ok(source.includes("if(!menu.hidden&&e.target.closest('[role=menuitem]')){setMenu(false);more.focus();}"));
 });
 
 test('the header row wraps as a whole, never leaving the divider at the start of a line',()=>{
  const css=fs.readFileSync(path.join(__dirname,'../../web/styles/app.css'),'utf8');
  assert.ok(source.includes('<div class="sc-actions sc-head-actions">'));
  assert.ok(css.includes('.sc-head-actions { flex-wrap: nowrap; }'));
+ // Only when even a row of its own is too narrow does it wrap, and then without the divider.
+ assert.match(css,/@media \(max-width: 560px\) \{\s*\.sc-head-actions \{ flex-wrap: wrap;[^}]*\}\s*\.sc-head-actions \.sc-divider \{ display: none; \}/);
 });
 
 test('Export and the preparation guide sit in the ⋯ menu',()=>{

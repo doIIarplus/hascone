@@ -475,7 +475,8 @@ export async function mountScouter(view,{resultId=null}={}) {
     markEdited();
   });
   q('#sc-fields').addEventListener('click',e=>{
-    if(e.target.closest('#sc-form-prep')){e.preventDefault();q('#sc-prep').click();return;}
+    // Straight to the guide: clicking the ⋯ menu's item would send focus up to the ⋯ button.
+    if(e.target.closest('#sc-form-prep')){e.preventDefault();openPrep();return;}
     const cycle=e.target.closest('[data-cycle]');
     if(cycle){
       const choices=cycle.dataset.choices.split(','),path=cycle.dataset.cycle;
@@ -487,10 +488,12 @@ export async function mountScouter(view,{resultId=null}={}) {
   q('#sc-character').onchange=()=>action(async()=>{
     const next=id();q('#sc-character').value=profile.character.id;
     await save();q('#sc-character').value=next;
-    localStorage.setItem('hascone.scouter.character',next);window.dispatchEvent(new CustomEvent('character-selected',{detail:next}));selectedResult='';lastSimulation=false;lastSuggestions=false;readsPending=0;scanReads=await readQueue(next).catch(()=>null);await load();
+    localStorage.setItem('hascone.scouter.character',next);window.dispatchEvent(new CustomEvent('character-selected',{detail:next}));selectedResult='';lastSimulation=false;lastSuggestions=false;lastCalculation=false;finishedRun=null;readsPending=0;scanReads=await readQueue(next).catch(()=>null);await load();
   });
   q('#sc-scan').onclick=()=>action(async()=>{await save();window.dispatchEvent(new CustomEvent('scouter-guide',{detail:id()}));});
   q('#sc-calculate').onclick=()=>action(async()=>{
+    // A new calculation replaces an older one whose result never loaded: that one is no longer the one to show.
+    finishedRun=null;
     await save();showTab('results');
     const target=id(), s=await api.post(`${endpoint()}/calculate`,{});
     window.dispatchEvent(new CustomEvent('scouter-calculated',{detail:s}));
@@ -508,7 +511,7 @@ export async function mountScouter(view,{resultId=null}={}) {
   function setMenu(open){menu.hidden=!open;more.setAttribute('aria-expanded',String(open));if(open)menuItems()[0].focus();}
   more.onclick=()=>setMenu(menu.hidden);
   // Picking an item hides it, so focus goes back to the ⋯ button.
-  menu.addEventListener('click',e=>{if(e.target.closest('[role=menuitem]')){setMenu(false);more.focus();}});
+  menu.addEventListener('click',e=>{if(!menu.hidden&&e.target.closest('[role=menuitem]')){setMenu(false);more.focus();}});
   menu.addEventListener('keydown',e=>{
     const items=menuItems(), at=items.indexOf(document.activeElement);
     if(e.key==='Escape'){e.preventDefault();setMenu(false);more.focus();}
@@ -517,7 +520,8 @@ export async function mountScouter(view,{resultId=null}={}) {
     else if(e.key==='Tab')setMenu(false);
   });
   q('.sc-more').addEventListener('focusout',e=>{if(!menu.hidden&&!e.currentTarget.contains(e.relatedTarget))setMenu(false);});
-  q('#sc-prep').onclick=()=>window.open('https://maplescouter.com/en/input','_blank','noopener,noreferrer');
+  function openPrep(){window.open('https://maplescouter.com/en/input','_blank','noopener,noreferrer');}
+  q('#sc-prep').onclick=openPrep;
   function verifyConnection(){return action(async()=>{
     await save();const state=await api.post('/api/scouter/connect',{});
     lastConnection=state.active;status(state.message);
@@ -618,15 +622,18 @@ export async function mountScouter(view,{resultId=null}={}) {
         const run=finishedRun, done=run.state, reload=async()=>{
           const target=id();
           await save();
-          if(disposed||target!==id())return;
+          // Calculate or a character switch meanwhile drops this run, so its result isn't shown over theirs.
+          if(disposed||target!==id()||finishedRun!==run)return;
           if(done.profile===target&&done.status==='complete'&&done.result_id){
             selectedResult=done.result_id;showTab('results');
           }
           await load();status(done.message);
           if(finishedRun===run)finishedRun=null;
         };
-        if(++run.tries>=RELOAD_TRIES&&finishedRun===run)finishedRun=null;
-        await (run.tries===1?holding(reload):reload());
+        run.tries++;
+        // The last try gives up afterwards, whether or not it worked.
+        try{await (run.tries===1?holding(reload):reload());}
+        finally{if(run.tries>=RELOAD_TRIES&&finishedRun===run)finishedRun=null;}
       }
       if(disposed||generation!==pollGeneration)return;
       lastCalculation=calculating;

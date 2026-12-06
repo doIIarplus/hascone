@@ -319,6 +319,12 @@ input[type="checkbox"][role="switch"]:disabled { opacity: .4; cursor: not-allowe
 .sc-head-actions { flex-wrap: nowrap; }
 .sc-head-actions .sc-calc-reason { flex: 0 1 auto; min-width: 0; max-width: 240px; text-align: right; }
 .sc-head-actions .btn { flex: none; white-space: nowrap; }
+/* Too narrow even on a row of its own: the row wraps after all, without the divider, so nothing spills off the card.
+   (A container query here would contain the ⋯ menu inside the card, under the tabs.) */
+@media (max-width: 560px) {
+  .sc-head-actions { flex-wrap: wrap; justify-content: flex-end; }
+  .sc-head-actions .sc-divider { display: none; }
+}
 .sc-actions .sc-run { min-width: 96px; justify-content: center; }
 .sc-divider { width: 1px; height: 24px; background: var(--border-strong); margin: 0 4px; }
 .sc-more { position: relative; }
