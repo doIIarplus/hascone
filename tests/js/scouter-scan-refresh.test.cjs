@@ -133,3 +133,17 @@ test('drafts are checked against scans on load and before a rebased save, which 
  // The notice is a toast, which later status lines can't overwrite.
  assert.match(source,/toast\(`A newer scan replaced/);
 });
+
+test('the Inputs form is locked while scan readings are processed, and unlocks for a stuck one',()=>{
+ // One rule: an action running or a reading pending. readsPending leaves out a read past READ_HOLD.
+ assert.ok(source.includes('fields.inert=pending||reading;'));
+ assert.ok(source.includes("const reading=readsPending>0, note=q('#sc-inputs-locked'), fields=q('#sc-fields');"));
+ // Every place that changes readsPending or pending ends in refreshMissing, which applies the lock first.
+ assert.match(source,/function refreshMissing\(\) \{\s*lockInputs\(\);/);
+ assert.ok(!source.includes("q('#sc-fields').inert=true"));
+ assert.ok(!source.includes("q('#sc-fields').inert=false"));
+ // The reason is shown, and only the reading lock dims the form (an action's brief lock does not).
+ assert.ok(source.includes('<p class="sc-warning" id="sc-inputs-locked" role="status" hidden></p><div id="sc-fields"></div>'));
+ assert.ok(source.includes("note.hidden=!reading;"));
+ assert.ok(source.includes("fields.classList.toggle('sc-reading-lock',reading);"));
+});
