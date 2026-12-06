@@ -64,8 +64,20 @@ test('saved simulations can be deleted like saved swaps and checks',()=>{
  const sim=fs.readFileSync(path.join(__dirname,'../../web/pages/scouter-simulator.js'),'utf8');
  const scouter=fs.readFileSync(path.join(__dirname,'../../web/pages/scouter.js'),'utf8');
  // Beside the saved list, shown only while a saved run is picked.
- assert.match(sim,/id="sc-sim-history"[^>]*><\/select><button class="btn sc-delete-snapshot" id="sc-sim-delete"/);
+ assert.match(sim,/id="sc-sim-history"[^]*?<\/label><button class="btn sc-delete-snapshot" id="sc-sim-delete"/);
  assert.match(sim,/q\('#sc-sim-delete'\)\.hidden=!records\.some\(r=>r\.id===selected\);/);
  assert.match(sim,/await onDeleteRun\(baselineId,run\.id\)/);
  assert.match(scouter,/api\.delete\(`\$\{endpoint\(\)\}\/history\/\$\{encodeURIComponent\(resultId\)\}\/simulations\/\$\{encodeURIComponent\(runId\)\}`\)/);
+});
+
+test('each saved list and its Delete button wrap together and stay on the right',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ for(const name of ['scouter-simulator.js','scouter-swap.js','scouter-optimizer.js']){
+  const page=fs.readFileSync(path.join(__dirname,'../../web/pages',name),'utf8');
+  assert.match(page,/<div class="sc-saved"><label>Saved [^<]*<select[^>]*><\/select><\/label><button class="btn sc-delete-snapshot"[^>]*>[^<]*<\/button><\/div>/,name);
+ }
+ const css=fs.readFileSync(path.join(__dirname,'../../web/styles/app.css'),'utf8');
+ assert.match(css,/\.sc-saved \{ display:flex;[^}]*margin-left:auto;[^}]*max-width:100%; \}/);
+ // A fixed cap inside the group: a percentage would let the group size itself from the whole run name.
+ assert.match(css,/\.sc-saved > label \{ max-width:420px; \}/);
 });

@@ -25,10 +25,57 @@ test('the queue is read before the profile, on opening and on switching characte
 });
 
 test('Calculate waits while readings are processing, but not for a read that seems stuck',()=>{
- assert.ok(source.includes("q('#sc-calculate').disabled = pending || count>0 || readsPending>0;"));
- assert.ok(source.includes("q('#sc-calculate').disabled=!!calc.active||missingCount()>0||readsPending>0;"));
- assert.ok(source.includes('Waiting for ${readsPending} scan reading'));
+ // One rule holds Calculate: an action or calculation running, readings pending, or inputs missing.
+ assert.ok(source.includes('busy=pending||calcActive||reloading;'));
+ assert.match(source,/:readsPending\?`Waiting for \$\{readsPending\} scan reading.*:count\?`\$\{count\} missing or invalid`:'';/);
+ assert.ok(source.includes('button.disabled=!!reason;'));
+ // The poll records the job before anything else it does, so a later failure can't leave Calculate held.
+ assert.match(source,/const calc=await api\.get\('\/api\/scouter\/state'\);\s*if\(disposed\|\|generation!==pollGeneration\)return;[\s\S]*?const calculating=[^\n]*\n(\s*\/\/[^\n]*\n)*\s*calcActive=!!calc\.active;calcKind=calc\.kind\|\|'';\s*reloading=\(lastCalculation&&!calculating\)\|\|\(lastSuggestions&&!suggesting\);setCalculate\(\);\s*suggestions\.setBusy/);
+ // Starting a calculation holds Calculate at once, before the next poll sees the job.
+ assert.ok(source.includes("lastCalculation=s.active;calcActive=!!s.active;calcKind=s.kind||'';setCalculate();"));
  assert.ok(source.includes('readsPending=now.pending&&now.elapsed<READ_HOLD?now.pending:0;'));
+});
+
+test('Stop takes Calculate\'s place only while a Scouter job runs, with the job named beside it',()=>{
+ assert.ok(source.includes('id="sc-stop" hidden>Stop</button>'));
+ assert.ok(source.includes('button.hidden=calcActive;stop.hidden=!calcActive;'));
+ assert.ok(source.includes("calcActive?(JOB_LABELS[calcKind]||'Working…'):''"));
+ // Calculate and Stop come before the divider, so Scan and the menu after it never move.
+ assert.match(source,/id="sc-calculate"[^>]*>Calculate<\/button><button[^>]*id="sc-stop"[^>]*>Stop<\/button><span class="sc-divider"[^>]*><\/span><button class="btn" id="sc-scan"/);
+});
+
+test('Calculate stays held while a finished result first reloads; a failed reload retries without holding',()=>{
+ assert.ok(source.includes('reloading=true;setCalculate();'));
+ assert.ok(source.includes('try{await fn();}finally{reloading=false;if(!disposed)setCalculate();}'));
+ assert.ok(source.includes('if(lastSuggestions&&!suggesting){lastSuggestions=false;await holding(async()=>{'));
+ // A finished calculation's first reload holds Calculate; a failed one is retried on later polls without holding.
+ assert.ok(source.includes('if(lastCalculation&&!calculating){lastCalculation=false;finishedRun={state:calc,tries:0};}'));
+ assert.ok(source.includes('if(++run.tries>=RELOAD_TRIES&&finishedRun===run)finishedRun=null;'));
+ assert.ok(source.includes('await (run.tries===1?holding(reload):reload());'));
+ // A character switch during the reload ends the poll, and a poll that leaves early never leaves Calculate held.
+ assert.match(source,/await \(run\.tries===1\?holding\(reload\):reload\(\)\);\s*\}\s*if\(disposed\|\|generation!==pollGeneration\)return;/);
+ assert.ok(source.includes('if(reloading){reloading=false;if(!disposed)setCalculate();}'));
+});
+
+test('focus follows Calculate and Stop as they swap, and returns to ⋯ after a menu pick',()=>{
+ // Pressing Calculate disables it (dropping focus) before Stop appears, so the place remembers it had focus.
+ assert.ok(source.includes("slotFocus=!!e.target.closest?.('#sc-calculate,#sc-stop');parked=null;"));
+ assert.ok(source.includes("if(!at||at===document.body||at===parked||at.hidden||at.disabled){"));
+ assert.ok(source.includes("if(!shown.disabled){parked=null;moveFocus(shown);}"));
+ assert.ok(source.includes('focusWatch.abort();window.removeEventListener'));
+ assert.ok(source.includes('const cleanup=()=>{disposed=true;focusWatch.abort();'));
+ assert.ok(source.includes("if(e.target.closest('[role=menuitem]')){setMenu(false);more.focus();}"));
+});
+
+test('the header row wraps as a whole, never leaving the divider at the start of a line',()=>{
+ const css=fs.readFileSync(path.join(__dirname,'../../web/styles/app.css'),'utf8');
+ assert.ok(source.includes('<div class="sc-actions sc-head-actions">'));
+ assert.ok(css.includes('.sc-head-actions { flex-wrap: nowrap; }'));
+});
+
+test('Export and the preparation guide sit in the ⋯ menu',()=>{
+ assert.match(source,/<div class="sc-more-menu" id="sc-more-menu" role="menu"[^>]*hidden><button type="button" role="menuitem" id="sc-preset-export">Export to MapleScouter<\/button><button type="button" role="menuitem" id="sc-prep"/);
+ assert.ok(source.includes("more.setAttribute('aria-expanded',String(open))"));
 });
 
 test('an unreadable queue holds nothing and lets the rest of the poll run',()=>{
