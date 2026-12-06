@@ -64,6 +64,11 @@ def delete_result(identifier, record):
             profiles.write(identifier, data)
 
 
+def delete_simulation(identifier, record, run):
+    """Remove one saved simulation from a calculation; its other simulations and saved checks stay."""
+    _delete_run(identifier, record, run, "simulations", "Saved simulation not found")
+
+
 def delete_swap_run(identifier, record, run):
     """Remove one saved item swap from a calculation; its other swaps and simulations stay."""
     _delete_run(identifier, record, run, "swap_runs", "Saved item swap not found")
@@ -133,6 +138,10 @@ def _run(identifier, user, digest, cancelled):
             _job["message"] = message
 
     try:
+        from itemswap.service import _gear, weapon_name
+
+        # The weapon worn for these stats, so Item swap counts its sets with it even after a newer gear scan.
+        weapon = weapon_name(_gear(identifier))
         response = client.calculate(user, cancelled, progress)
         with profiles.lock:
             data = profiles.load(identifier)
@@ -141,6 +150,7 @@ def _run(identifier, user, digest, cancelled):
                 "created": profiles.now(),
                 "fingerprint": digest,
                 "input": user,
+                "weapon": weapon,
                 **response,
             }
             record = with_boss_cuts(record)
@@ -220,31 +230,57 @@ def _run_hexa_order(identifier, baseline, resource, cancelled):
 def start_simulation(identifier, request):
     from scouter import simulator
 
-    if not isinstance(request, dict) or set(request) != {"result_id", "changes"}:
+    if not isinstance(request, dict) or not {"result_id", "changes"} <= set(request) <= {"result_id", "changes",
+                                                                                       "settings"}:
         raise ValueError("Choose a saved calculation and enter stat changes")
     changes = simulator.validate(request["changes"])
-    return _start_simulation(identifier, request["result_id"], changes, "simulations", {},
-                             "Simulating stat changes…")
+    # Level, force, ring skills and buffs that differ from the saved calculation's own inputs.
+    settings = request.get("settings") or {}
+    if settings:
+        settings = simulator.clean_settings(settings, _baseline_input(identifier, request["result_id"]))
+    return _start_simulation(identifier, request["result_id"], changes, "simulations",
+                             {"settings": settings} if settings else {}, "Simulating stat changes…",
+                             scenario={"settings": settings})
+
+
+def _baseline_record(identifier, result_id):
+    record = next((r for r in profiles.load(identifier)["history"] if r["id"] == result_id), None)
+    if record is None or "input" not in record:
+        raise ValueError("Choose an existing saved calculation")
+    return record
+
+
+def _baseline_input(identifier, result_id):
+    return _baseline_record(identifier, result_id)["input"]
 
 
 def start_swap_simulation(identifier, request):
     """One MapleScouter call for all enabled slot swaps and custom stat groups, saved as a swap run."""
+    from itemswap import service as swap_service
     from itemswap import swap
 
     if not isinstance(request, dict) or set(request) != {"result_id", "config"}:
         raise ValueError("Choose a saved calculation and set up the item swap")
     config = copy.deepcopy(request["config"])
-    computed = swap.compute(profiles.load(identifier)["class_info"], config)
+    data = profiles.load(identifier)
+    record = _baseline_record(identifier, request["result_id"])
+    user = record["input"]
+    # Ring skills the baseline already had come from that calculation's own inputs, and its weapon from the record.
+    context = swap_service.context(swap_service._gear(identifier), user, record)
+    computed = swap.compute(data["class_info"], config, context)
+    computed["blockers"].extend(swap.scenario_blockers(user, computed))
     if computed["blockers"]:
         raise ValueError(computed["blockers"][0])
     extra = {
         "config": config,
         "enabled_slots": swap.enabled_slots(config),
         "breakdown": {"slots": {k: v["delta"] for k, v in computed["slots"].items() if v["enabled"]},
-                      "groups": [g for g in computed["groups"] if g["enabled"]]},
+                      "groups": [g for g in computed["groups"] if g["enabled"]],
+                      "sets": computed["sets"], "rings": computed["rings"], "force": computed["force"]},
     }
+    scenario = {"settings": swap.scenario(user, computed)}
     return _start_simulation(identifier, request["result_id"], computed["changes"], "swap_runs", extra,
-                             "Simulating item swap…")
+                             "Simulating item swap…", scenario=scenario)
 
 
 def start_hyper_verification(identifier, request):
@@ -292,7 +328,7 @@ def _start_check(identifier, request, tab, bucket, noun, message):
     return _start_simulation(identifier, result_id, changes, bucket, extra, message, fetch)
 
 
-def _start_simulation(identifier, result_id, changes, bucket, extra, message, fetch=None):
+def _start_simulation(identifier, result_id, changes, bucket, extra, message, fetch=None, scenario=None):
     global _cancelled, _job
     from scouter import simulator
 
@@ -304,7 +340,7 @@ def _start_simulation(identifier, result_id, changes, bucket, extra, message, fe
         if record is None or "input" not in record:
             raise ValueError("Choose an existing saved calculation")
         baseline = {k: copy.deepcopy(record[k]) for k in ("id", "input", "damage")}
-        payload = None if fetch else simulator.body(baseline["input"], changes)
+        payload = None if fetch else simulator.body(baseline["input"], changes, **(scenario or {}))
         _cancelled = threading.Event()
         _job = {
             "active": True,
@@ -336,7 +372,7 @@ def _run_simulation(identifier, baseline, changes, payload, cancelled, bucket="s
             "baseline_id": baseline["id"],
             "calculatedData": calculated,
             **(extra or {}),
-            **simulator.comparison(baseline, calculated),
+            **simulator.comparison(baseline, calculated, payload["userStat"] if payload else None),
         }
         if cancelled.is_set():
             raise ValueError("Simulation cancelled")

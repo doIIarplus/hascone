@@ -1,6 +1,6 @@
 import {api} from './api.js';
 import {toast} from './ui.js';
-const selector='.analysis-panel,.detail-panel,.profile-costs,.sc-site-stats,.sc-site-section,.sc-boss-section,#sc-output > .card:not(details),#sc-panel-efficiencies,[data-collapsible]';
+const selector='.analysis-panel,.detail-panel,.profile-costs,.sc-site-stats,.sc-site-section:not(.sc-sim-section),.sc-boss-section,#sc-output > .card:not(details),#sc-panel-efficiencies,[data-collapsible]';
 const controllers=new WeakMap();
 let saved={},writes=Promise.resolve();
 function read(){return saved;}

@@ -1,5 +1,6 @@
 """Hascone: MapleStory equipment scanning and Scouter."""
 
+import contextlib
 import copy
 import io
 import os
@@ -11,6 +12,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
+from stat import FILE_ATTRIBUTE_READONLY, S_IWRITE
 
 ROOT = Path(__file__).resolve().parent
 DATA_ROOT = Path(os.environ.get("HASCONE_DATA_DIR", str(ROOT))).resolve()
@@ -92,7 +94,7 @@ def section_preferences():
 
 @app.get("/api/health")
 def health():
-    return jsonify(application="hascone", version="1.2.24")
+    return jsonify(application="hascone", version="1.3.0")
 
 
 @app.route("/api/characters", methods=["GET", "POST"])
@@ -142,6 +144,53 @@ def refresh_portrait(identifier):
     return jsonify(level=data.get("level"))
 
 
+def _clear_readonly(function, path, error):
+    # Windows refuses to remove read-only files and folders, e.g. ones restored from a backup.
+    # Anything else, such as a file another program holds open, still fails.
+    if function not in (os.unlink, os.rmdir) or not getattr(os.lstat(path), "st_file_attributes", 0) & FILE_ATTRIBUTE_READONLY:
+        raise error
+    os.chmod(path, os.lstat(path).st_mode | S_IWRITE)
+    function(path)
+
+
+def _remove(path):
+    if path.is_dir() and not path.is_symlink():
+        shutil.rmtree(path, onexc=_clear_readonly)
+        return
+    try:
+        os.unlink(path)
+    except PermissionError as error:
+        _clear_readonly(os.unlink, path, error)
+
+
+# Written into a trash folder before anything moves into it, and removed only once its delete is done (or undone).
+# A folder that still has it holds files of a character that still exists, or of a delete that stopped partway.
+KEEP_MARKER = "NOT-DELETED.txt"
+
+
+def _empty_trash(trash):
+    """Best effort: a deleted character's files that could not be removed last time. Folders marked with
+    KEEP_MARKER are never removed: their delete did not finish, so their files may still be needed."""
+    for leftover in trash.iterdir() if trash.is_dir() else ():
+        if (leftover / KEEP_MARKER).exists():
+            continue
+        try:
+            _remove(leftover)
+        except OSError as error:
+            app.logger.info("Could not remove %s: %s", leftover, error)
+
+
+def _unmark(aside, remove=False):
+    """Clear a trash folder's KEEP_MARKER (and with `remove`, the empty folder). If that fails, the folder is only
+    kept, never lost."""
+    try:
+        (aside / KEEP_MARKER).unlink(missing_ok=True)
+        if remove:
+            aside.rmdir()
+    except OSError as error:
+        app.logger.info("Could not clear %s: %s", aside, error)
+
+
 @app.delete("/api/characters/<identifier>")
 def delete_character(identifier):
     import hover_queue
@@ -157,13 +206,56 @@ def delete_character(identifier):
         parent = characters.PROFILE_DIR.resolve()
         if folder.is_symlink() or folder.resolve() != parent / identifier:
             raise ValueError("Invalid character data folder")
-        if folder.exists():
-            shutil.rmtree(folder)
-        (profiles.DIRECTORY / f"{identifier}.json").unlink(missing_ok=True)
-        characters.portrait_path(identifier).unlink(missing_ok=True)
-        (characters.PROFILE_DIR / f"{identifier}.json").unlink()
+        trash = characters.PROFILE_DIR.parent / ".deleted"
+        _empty_trash(trash)
+        # Move everything aside first, so a file that cannot be moved leaves the character whole.
+        aside = trash / f"{identifier}-{secrets.token_hex(4)}"
+        aside.mkdir(parents=True)
+        # Marked first, so that whatever fails below, the trash is never emptied of this character's files.
+        try:
+            (aside / KEEP_MARKER).write_text("A delete of this character is in progress, or stopped partway.\n",
+                                             encoding="utf-8")
+        except OSError as error:
+            with contextlib.suppress(OSError):
+                aside.rmdir()
+            app.logger.info("Could not start deleting %s: %s", identifier, error)
+            return jsonify(error=f"Could not start deleting this character. Nothing was changed. ({error})"), 409
+        moved = []
+        try:
+            for name, path in (
+                ("scans", folder),
+                ("character.json", characters.PROFILE_DIR / f"{identifier}.json"),
+                ("scouter.json", profiles.DIRECTORY / f"{identifier}.json"),
+                ("portrait.png", characters.portrait_path(identifier)),
+            ):
+                if os.path.lexists(path):
+                    os.replace(path, aside / name)
+                    moved.append((path, aside / name))
+        except OSError as error:
+            app.logger.info("Could not delete %s: %s", identifier, error)
+            # Put back every file that can be, even if one cannot.
+            stuck = []
+            for path, target in reversed(moved):
+                try:
+                    os.replace(target, path)
+                except OSError as restore_error:
+                    stuck.append((path, target))
+                    app.logger.warning("Could not restore %s to %s: %s", target, path, restore_error)
+            if not stuck:
+                _unmark(aside, remove=True)
+                return jsonify(error=f"Close any program using this character's files, then try again. ({error})"), 409
+            # The marker stays, so the trash is never emptied of them; say where each file belongs if possible.
+            with contextlib.suppress(OSError):
+                (aside / KEEP_MARKER).write_text(
+                    "A delete of this character failed and these files could not be moved back.\n"
+                    + "".join(f"{target.name} belongs at {path}\n" for path, target in stuck), encoding="utf-8")
+            return jsonify(error=f"Some of this character's files could not be moved back. Close any program using "
+                                 f"them, then move them from {aside} to where {aside / KEEP_MARKER} says. ({error})"), 409
+        # Everything is aside: the delete is done, so these files may go with the trash.
+        _unmark(aside)
         characters.save_order([row["id"] for row in characters.listing()])
         hover_queue.reset(identifier)
+        _empty_trash(trash)
     from bossing import tracker
 
     tracker.forget(identifier)
@@ -662,6 +754,12 @@ def simulate(identifier):
     return jsonify(service.start_simulation(identifier, request.json))
 
 
+@app.delete("/api/scouter/characters/<identifier>/history/<record>/simulations/<run>")
+def delete_simulation(identifier, record, run):
+    service.delete_simulation(identifier, record, run)
+    return jsonify(deleted=run)
+
+
 @app.post("/api/scouter/characters/<identifier>/hexa-order")
 def hexa_order(identifier):
     return jsonify(service.start_hexa_order(identifier, request.json))
@@ -679,6 +777,16 @@ def swap_preview(identifier):
     from itemswap.service import preview
 
     return jsonify(preview(identifier, request.json))
+
+
+@app.post("/api/scouter/characters/<identifier>/swap/rentals")
+def swap_rentals(identifier):
+    from itemswap.service import rentals_for
+
+    request_body = request.json
+    if not isinstance(request_body, dict) or not isinstance(request_body.get("config"), dict):
+        raise ValueError("Send the item swap setup")
+    return jsonify(rentals_for(request_body["config"]))
 
 
 @app.post("/api/scouter/characters/<identifier>/swap/simulate")

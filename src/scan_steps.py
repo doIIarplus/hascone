@@ -24,13 +24,24 @@ def _pointer(body, scale):
     return scan_point(capture.pointer(body["window"]), scale)
 
 
+# How long a finished tooltip may wait for the cursor to leave its text. Where the tooltip
+# opens over the cursor at every spot on the item, the capture then goes ahead, and the
+# reader's covered-stat check decides; the wait must never block an item for good.
+CURSOR_GRACE = 4.0
+# (slot, first, latest) monotonic times of captures refused only for the cursor over
+# text. A gap of over a second (the cursor moved away) starts the wait again.
+_cursor_wait = None
+
+
 def hover_step(body):
     """Look once for a hovered item's finished tooltip: (slot, frame, icons).
 
     "hover:any" accepts whichever of body["slots"] is hovered, in any order.
     """
+    global _cursor_wait
     import capture
-    from equipment_scan import hover_capture_ready, hover_icon, hover_target
+    from equipment_scan import CURSOR_OVER_TEXT, hover_capture_ready, hover_icon, hover_target
+    from flaming.stats import ReadError
     from game_resolution import scan_point
 
     requested = body["mode"].split(":")[1]
@@ -40,7 +51,18 @@ def hover_step(body):
     first, scale = _frame(body)
     slot, origin, bounds = hover_target(first, scan_point(raw_pointer, scale), slots)
     second, scale = _frame(body)
-    hover_capture_ready(first, second, slot, origin, bounds, _pointer(body, scale))
+    pointer = _pointer(body, scale)
+    now = time.monotonic()
+    if _cursor_wait is not None and (_cursor_wait[0] != slot or now - _cursor_wait[2] > 1.0):
+        _cursor_wait = None
+    waited = _cursor_wait is not None and now - _cursor_wait[1] >= CURSOR_GRACE
+    try:
+        hover_capture_ready(first, second, slot, origin, bounds, pointer, allow_cursor_over_text=waited)
+    except ReadError as exc:
+        if str(exc) == CURSOR_OVER_TEXT:
+            _cursor_wait = (slot, _cursor_wait[1] if _cursor_wait else now, now)
+        raise
+    _cursor_wait = None
     return slot, second, {slot: hover_icon(second)}
 
 

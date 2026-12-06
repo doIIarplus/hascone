@@ -35,7 +35,100 @@ def validate(changes):
     return cleaned
 
 
-def body(user, changes):
+# Saved inputs a scenario may replace, as whole numbers in (min, max). Every on/off buff may change too, and the
+# buff amounts DOPING_RANGES names (by key prefix).
+SETTINGS = {
+    "stat.level": (1, 300),
+    "stat.arcaneForce": (0, 100000),
+    "stat.authenticForce": (0, 100000),
+    "special.restraintRing": (0, 6),
+    "special.continuosRing": (0, 6),
+    "special.weaponRing": (0, 6),
+    "special.ringOfSum": (0, 6),
+    "special.riskTaker": (0, 6),
+}
+DOPING_RANGES = {"stat": (0, 30), "nobless": (0, 15), "champion": (0, 5)}
+# Follows the stat potion amount, as in the saved calculation, so it is not a setting of its own.
+DERIVED = {"doping.statPotion"}
+
+
+def _set(user, path, value):
+    *parents, last = path.split(".")
+    target = user
+    for part in parents:
+        target = target[int(part)] if isinstance(target, list) else target[part]
+    if isinstance(target, list):
+        target[int(last)] = value
+    else:
+        target[last] = value
+
+
+def _range(path):
+    if path in SETTINGS:
+        return SETTINGS[path]
+    key = path.split(".")[1] if path.startswith("doping.") else ""
+    return next((r for prefix, r in DOPING_RANGES.items() if key.startswith(prefix)), None)
+
+
+def settings_of(user):
+    """The saved values a scenario may replace: level, Arcane/Sacred Force, ring skills, every on/off buff and
+    the buff amounts with a known range."""
+    from scouter.profiles import flatten
+
+    values = flatten(user)
+    return {p: v for p, v in values.items() if p in SETTINGS or (
+        p.startswith("doping.") and p not in DERIVED and (isinstance(v, bool) or _range(p) is not None))}
+
+
+def clean_settings(settings, user):
+    """Validated settings that differ from the saved inputs, as {input path: value}."""
+    if settings is None:
+        return {}
+    if not isinstance(settings, dict):
+        raise ValueError("Send character settings as an object")
+    saved, cleaned = settings_of(user), {}
+    for path, value in settings.items():
+        if path not in saved:
+            raise ValueError(f"Unsupported character setting: {path}")
+        if isinstance(saved[path], bool):
+            if type(value) is not bool:
+                raise ValueError(f"{path} must be on or off")
+        else:
+            low, high = _range(path)
+            try:
+                number = float(value)
+            except (TypeError, ValueError) as exc:
+                raise ValueError(f"{path} must be a number") from exc
+            if isinstance(value, bool) or not number.is_integer() or not low <= number <= high:
+                raise ValueError(f"{path} must be a whole number from {low} to {high}")
+            value = str(int(number))
+            if float(saved[path] or 0) == number:
+                continue
+        if value != saved[path]:
+            cleaned[path] = value
+    return cleaned
+
+
+def apply_settings(user, settings):
+    """A copy of the saved inputs with `settings` (already cleaned) in place, and the values that follow them kept
+    in step as `profiles.payload` does for a saved calculation."""
+    from scouter.profiles import SEED_RINGS
+
+    user = copy.deepcopy(user)
+    for path, value in (settings or {}).items():
+        _set(user, path, value)
+    for source, target in SEED_RINGS.items():
+        if f"special.{source}" in (settings or {}) and target in (user.get("seedRing") or {}):
+            user["seedRing"][target]["level"] = user["special"][source]
+    if "stat" in (user.get("doping") or {}):
+        user["doping"]["statPotion"] = float(user["doping"]["stat"] or 0) > 0
+    return user
+
+
+def body(user, changes, settings=None):
+    """`settings` ({input path: value}, see `clean_settings`) replaces saved inputs first: level, Arcane/Sacred
+    Force, ring skill levels and buffs. Both the inputs and the Simulator selections copied from them change."""
+    user = apply_settings(user, clean_settings(settings, user))
     sim = read_payload_json("src/scouter/data/simulator.json")["defaults"]
     # These fields are absolute selections, not deltas. Preserve rings, links,
     # buffs, liberation state, and HEXA levels so only requested stats change.
@@ -57,10 +150,11 @@ def body(user, changes):
     sim["solJanus"] = user["huntSkill"]["solJanus"]
     sim["erda"] = user["huntSkill"]["erdaShower"]
     sim.update(validate(changes))
-    return {"userStat": copy.deepcopy(user), "simulator": sim}
+    return {"userStat": user, "simulator": sim}
 
 
-def comparison(baseline, calculated):
+def comparison(baseline, calculated, user=None):
+    """`user` replaces the saved inputs for the boss estimates (a scenario that changes level or force)."""
     before = baseline["damage"]["calculatedData"]
     scores = {}
     for defense in (300, 380):
@@ -75,5 +169,5 @@ def comparison(baseline, calculated):
             "before": before[f"boss{defense}_hexaStat"],
             "after": calculated[f"boss{defense}_hexaStat"],
         }
-    boss = with_boss_cuts({"input": baseline["input"], "damage": {"calculatedData": calculated}})["boss_cuts"]
+    boss = with_boss_cuts({"input": user or baseline["input"], "damage": {"calculatedData": calculated}})["boss_cuts"]
     return {"scores": scores, "boss_cuts": boss}

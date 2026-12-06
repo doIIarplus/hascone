@@ -38,7 +38,7 @@ def test_matches_public_client(case):
     destiny = [b for b in actual["bosses"] if b["difficulty"] == "Destiny"]
     assert len(destiny) == 6
     assert all(b["reference"] == "solo" and b["party_limit"] == 1 for b in destiny)
-    assert all(Path("src/scouter/data/icons", b["icon"]).is_file() for b in actual["bosses"])
+    assert all((Path(__file__).parents[1] / "src/scouter/data/icons" / b["icon"]).is_file() for b in actual["bosses"])
 
 
 @pytest.mark.parametrize("case", FIXTURE["cases"], ids=lambda c: c["name"])

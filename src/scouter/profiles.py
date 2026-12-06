@@ -287,11 +287,13 @@ def snapshot(identifier):
     data["starforce_options"] = options(data.get("starforce_options"))
     data["values"] = values
     data["defaults"] = defaults(data["class_info"])
-    from scouter.simulator import fields
+    from scouter.simulator import fields, settings_of
 
     data["simulator_fields"] = fields()
     data["missing"] = sorted(p for p in input_paths(data["class_info"]) if flatten(values)[p] is None)
-    data["history"] = [{k: v for k, v in with_boss_cuts(r).items() if k != "input"} for r in data["history"]]
+    # The inputs stay on the server; the Simulator only needs the values it can change, to prefill them.
+    data["history"] = [{**{k: v for k, v in with_boss_cuts(r).items() if k != "input"},
+                        **({"settings": settings_of(r["input"])} if "input" in r else {})} for r in data["history"]]
     data["fingerprint"] = fingerprint(values)
     from flaming import characters
     from scouter.suggestions import MODEL_VERSION, signature
@@ -388,6 +390,13 @@ def save_scan(identifier, readings, errors, started, *, links=None, shine=None):
         allowed = flatten(defaults(data["class_info"]))
         data["scanned"] = {p: r for p, r in readings.items() if p in allowed and p not in FIXED}
         data["inputs"].update({p: r["value"] for p, r in data["scanned"].items()})
+        # When each field was last scanned (Unix ms): the page drops an unsaved edit typed
+        # before it, so an older draft never overwrites a newer scan. Browser and server
+        # share the machine's clock.
+        times = data.setdefault("scan_times", {})
+        stamp = int(datetime.now(UTC).timestamp() * 1000)
+        for path in data["scanned"]:
+            times[path] = stamp
         data["scan"] = {"started": started, "finished": now(), "errors": errors, "links": links or []}
         if shine is not None:
             data["shine_levels"] = shine
@@ -401,6 +410,16 @@ def save_scan(identifier, readings, errors, started, *, links=None, shine=None):
         pass  # An unreadable scanned level stays in Scouter for the user to review.
 
 
+# Special skill ring input -> its calculated ring record, which the public input form keeps at the same level.
+SEED_RINGS = {
+    "restraintRing": "restraintRing",
+    "weaponRing": "weaponRing",
+    "continuosRing": "continuosRing",
+    "ringOfSum": "ringOfSum",
+    "riskTaker": "riskTakerRing",
+}
+
+
 def payload(data):
     user = effective(data)
     missing = [p for p, v in flatten(user).items() if v is None]
@@ -411,13 +430,7 @@ def payload(data):
     if float(user["stat"]["ignoreDef"]) >= 100:
         raise ValueError("Ignore defense must be below 100%")
     # Mirror the public input form's ring levels in its calculated ring records.
-    for source, target in {
-        "restraintRing": "restraintRing",
-        "weaponRing": "weaponRing",
-        "continuosRing": "continuosRing",
-        "ringOfSum": "ringOfSum",
-        "riskTaker": "riskTakerRing",
-    }.items():
+    for source, target in SEED_RINGS.items():
         user["seedRing"][target]["level"] = user["special"][source]
     # The stat potion has one control, its amount; older saves could disagree.
     user["doping"]["statPotion"] = float(user["doping"]["stat"]) > 0
