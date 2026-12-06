@@ -138,6 +138,10 @@ def _run(identifier, user, digest, cancelled):
             _job["message"] = message
 
     try:
+        from itemswap.service import _gear, weapon_name
+
+        # The weapon worn for these stats, so Item swap counts its sets with it even after a newer gear scan.
+        weapon = weapon_name(_gear(identifier))
         response = client.calculate(user, cancelled, progress)
         with profiles.lock:
             data = profiles.load(identifier)
@@ -146,6 +150,7 @@ def _run(identifier, user, digest, cancelled):
                 "created": profiles.now(),
                 "fingerprint": digest,
                 "input": user,
+                "weapon": weapon,
                 **response,
             }
             record = with_boss_cuts(record)
@@ -238,11 +243,15 @@ def start_simulation(identifier, request):
                              scenario={"settings": settings})
 
 
-def _baseline_input(identifier, result_id):
+def _baseline_record(identifier, result_id):
     record = next((r for r in profiles.load(identifier)["history"] if r["id"] == result_id), None)
     if record is None or "input" not in record:
         raise ValueError("Choose an existing saved calculation")
-    return record["input"]
+    return record
+
+
+def _baseline_input(identifier, result_id):
+    return _baseline_record(identifier, result_id)["input"]
 
 
 def start_swap_simulation(identifier, request):
@@ -254,9 +263,10 @@ def start_swap_simulation(identifier, request):
         raise ValueError("Choose a saved calculation and set up the item swap")
     config = copy.deepcopy(request["config"])
     data = profiles.load(identifier)
-    user = _baseline_input(identifier, request["result_id"])
-    # Ring skills the baseline already had come from that calculation's own inputs.
-    context = swap_service.context(swap_service._gear(identifier), user)
+    record = _baseline_record(identifier, request["result_id"])
+    user = record["input"]
+    # Ring skills the baseline already had come from that calculation's own inputs, and its weapon from the record.
+    context = swap_service.context(swap_service._gear(identifier), user, record)
     computed = swap.compute(data["class_info"], config, context)
     if computed["blockers"]:
         raise ValueError(computed["blockers"][0])

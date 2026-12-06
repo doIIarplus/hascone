@@ -167,7 +167,7 @@ export function createSwap(view,{onRun,onBaseline,onDeleteRun,loadIcons}) {
       }
       if(record.special_ring&&!record.special_ring.level&&which==='candidate'){const own=ownRingLevel(record.special_ring.type);html+=`<label class="sc-swap-pick"><span>Skill level</span><select class="input" data-side="${which}" data-ring-level><option value="">${own?`Your level (Lv. ${own})`:'Choose…'}</option>${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${Number(side.ring_level)===n?'selected':''}>Lv. ${n}</option>`).join('')}</select></label>`;}
       if(record.special_ring&&which==='current')html+=`<p class="sub">Its skill level comes from your Scouter inputs.</p>`;
-      html+=`<div class="sc-swap-base"><strong>${esc(baseText(variant?.base||record.base))}</strong><small>${[record.level?`Lv ${record.level}`:'',record.set_label||'',cap?`Max ${cap}★`:'No Star Force'].filter(Boolean).map(esc).join(' · ')}</small>${record.note?`<small>${esc(record.note)}</small>`:''}${record.rental&&Object.keys(record.rental).length?`<small>${esc(rentalText(record.rental))}</small>`:''}</div>`;
+      html+=`<div class="sc-swap-base"><strong>${esc(baseText(variant?.base||record.base))}</strong><small>${[record.level?`Lv ${record.level}`:'',record.set_label||'',cap?`Max ${cap}★`:'No Star Force'].filter(Boolean).map(esc).join(' · ')}</small>${record.note?`<small>${esc(record.note)}</small>`:''}${record.rental&&Object.keys(record.rental).length?`<small data-rental-note="${esc(record.id)}">${esc(rentalText(record.rental))}</small>`:''}</div>`;
       if(record.rental)return html+totalLine(slot,which)+'</section>';
       if(record.unmodifiable)return html+`<p class="sub">This item cannot be flamed, cubed, Star Forced or scrolled.</p>${totalLine(slot,which)}</section>`;
     } else if(custom){
@@ -185,6 +185,10 @@ export function createSwap(view,{onRun,onBaseline,onDeleteRun,loadIcons}) {
     html+=`<details class="sc-swap-other" data-other="${esc(key)}" ${openOther.has(key)?'open':''}><summary>Other bonuses <small>scrolls, spell trace, enchants: anything the scan cannot see</small></summary><div class="sc-sim-fields">${simFields().map(f=>box(which,`other.${f.key}`,`${fieldLabel(f)} (${f.unit})`,side.other?.[f.key],`step="${f.step}"`)).join('')}</div></details>`;
     return html+totalLine(slot,which)+'</section>';
   }
+  // The world type and weapon of the baseline calculation, as the preview computed with them; the item list's
+  // (current inputs, latest scan) until the first preview arrives.
+  const interactive = () => preview?.interactive ?? data.interactive;
+  const setWeapon = () => preview ? preview.weapon : data.weapon;
   function rentalText(rental){
     const xenon=!!cls().xenon;
     const pick=b=>b?(xenon&&b.xenon?b.xenon:b.default):{};
@@ -192,7 +196,7 @@ export function createSwap(view,{onRun,onBaseline,onDeleteRun,loadIcons}) {
     const flameText=[flame.main?`${cls().main} +${flame.main}`:'',flame.sub?`${cls().sub} +${flame.sub}`:'',
       ...STATS.filter(k=>flame[k]).map(k=>`${k.toUpperCase()} +${flame[k]}`),flame.allStatPer?`All stat +${flame.allStatPer}%`:'',flame.att?`${att()} +${flame.att}`:''].filter(Boolean).join(', ');
     const potText=b=>Object.entries(b).map(([k,v])=>`${short(k)} +${v}`).join(', ');
-    return `Fixed flame: ${flameText}. Potential: ${potText(pot)}.${data.interactive?` Bonus potential: ${potText(bonus)}.`:' No bonus potential on Reboot worlds.'}`;
+    return `Fixed flame: ${flameText}. Potential: ${potText(pot)}.${interactive()?` Bonus potential: ${potText(bonus)}.`:' No bonus potential on Reboot worlds.'}`;
   }
   function totalLine(slot,which){
     const total=preview?.slots?.[slot]?.[which];
@@ -279,7 +283,7 @@ export function createSwap(view,{onRun,onBaseline,onDeleteRun,loadIcons}) {
     const blockers=p?.blockers||[];
     host.innerHTML=`<h3>Swap total</h3>${rows.length?`<ul class="sc-swap-rows">${rows.join('')}</ul>`:'<p class="sub">Turn on a slot swap or a custom stat group.</p>'}
       ${config.groups.some(g=>g.enabled)?`<p class="sub">Custom groups total: ${esc(describe(p?.group_total))}</p>`:''}
-      ${setRows.length?`<h4>Set effects <small class="sub">counted automatically${data.weapon?`, with your ${esc(data.weapon)}`:''}</small></h4><ul class="sc-swap-rows">${setRows.join('')}</ul>`:''}
+      ${setRows.length?`<h4>Set effects <small class="sub">counted automatically${setWeapon()?`, with your ${esc(setWeapon())}${preview?.weapon_saved===false?' (from your latest gear scan: this calculation was saved before weapons were kept with it)':''}`:''}</small></h4><ul class="sc-swap-rows">${setRows.join('')}</ul>`:''}
       ${ringRows.length?`<h4>Special skill rings</h4><ul class="sc-swap-rows">${ringRows.join('')}</ul>`:''}
       ${forceText?`<p class="sub">${esc(forceText)}: sent to MapleScouter as the new Arcane/Sacred Force (never below 0) and used for the boss estimates. Test whether it moves the score in Simulator → Character settings.</p>`:''}
       <p class="sc-swap-grand">Sent to MapleScouter: <strong>${p?esc(describe(p.delta)):'…'}</strong></p>
@@ -421,6 +425,7 @@ export function createSwap(view,{onRun,onBaseline,onDeleteRun,loadIcons}) {
         if(mine!==serial||target!==characterId())return;
         preview=result;previewing=false;
         renderSummary();
+        for(const note of view.querySelectorAll('[data-rental-note]')){const r=items()[note.dataset.rentalNote];if(r?.rental)note.textContent=rentalText(r.rental);}
         const delta=q('#sc-swap-slot-delta');if(delta)delta.innerHTML=slotDeltaText();
         for(const which of ['current','candidate']){
           const total=q(`[data-total="${which}"]`), row=preview.slots?.[focus];

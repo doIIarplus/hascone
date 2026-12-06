@@ -24,12 +24,21 @@ def _gear(identifier):
         return {}
 
 
-def context(gear, user):
-    """What the swap needs besides its own config: the weapon (sets), world type and ring skill levels."""
-    weapon = ((gear.get("equipment") or {}).get("weapon") or {}).get("name")
+def weapon_name(gear):
+    return ((gear.get("equipment") or {}).get("weapon") or {}).get("name")
+
+
+def context(gear, user, record=None):
+    """What the swap needs besides its own config: the weapon (sets), world type and ring skill levels.
+
+    The weapon is the one saved with `record`, the baseline calculation, so set counts match its stats.
+    Calculations saved before weapons were kept use the latest scanned weapon (`weapon_saved` is False)."""
+    saved = record is not None and "weapon" in record
+    weapon = record["weapon"] if saved else weapon_name(gear)
     special = (user or {}).get("special") or {}
     return {
         "fixed": [weapon] if weapon else [],
+        "weapon_saved": saved,
         "interactive": special.get("isReboot") is False,
         "rings": {kind: special.get(key) for kind, key in swap.RING_FIELDS.items()},
     }
@@ -164,7 +173,7 @@ def preview(identifier, request):
     from scouter import profiles
 
     data = profiles.load(identifier)
-    legacy = False
+    legacy, record = False, None
     if isinstance(request, dict) and set(request) == {"result_id", "config"}:
         record = next((r for r in data["history"] if r["id"] == request["result_id"]), None)
         if record is None:
@@ -173,7 +182,10 @@ def preview(identifier, request):
         user, config = record.get("input") or profiles.effective(data), request["config"]
     else:
         user, config = profiles.effective(data), request
-    result = swap.compute(data["class_info"], config, context(_gear(identifier), user))
+    ctx = context(_gear(identifier), user, record)
+    result = swap.compute(data["class_info"], config, ctx)
+    # What the editor shows about rentals and sets follows the same calculation as the totals.
+    result.update(interactive=ctx["interactive"], weapon=(ctx["fixed"] or [None])[0], weapon_saved=ctx["weapon_saved"])
     if legacy:
         result["blockers"].append(NO_INPUTS)
     return result

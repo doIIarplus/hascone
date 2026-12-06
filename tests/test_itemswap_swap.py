@@ -182,6 +182,8 @@ def test_preview_uses_the_chosen_calculations_inputs(monkeypatch):
     result = swap_service.preview("x", {"result_id": "new", "config": cfg})
     assert result["rings"] == [{"type": "restraint", "ring": "Ring of Restraint", "before": 6, "after": 4}]
     assert swap_service.NO_INPUTS not in result["blockers"]
+    # The editor's rental note and set summary follow the same calculation: its world type and weapon.
+    assert result["interactive"] is False and result["weapon_saved"] is False
     # A calculation saved without its inputs still previews from the current inputs, and says why Simulate will
     # refuse it instead of failing only once Simulate is pressed.
     legacy = swap_service.preview("x", {"result_id": "legacy", "config": cfg})
@@ -596,6 +598,13 @@ def test_slot_ring_swapped_for_the_other_type_becomes_the_paired_ring():
                          "candidate": {"item": "infinite-red-beryl-ring"}})
     result = swap.compute(HERO, cfg, {"rings": {"restraint": "4", "continuous": "3"}})
     assert result["ring_settings"] == {"special.continuosRing": "4"} and not result["blockers"]
+    # Your own Continuous Lv. 5 is displaced too, not kept as the higher level: you wear Restraint 4 + Continuous 4.
+    result = swap.compute(HERO, cfg, {"rings": {"restraint": "4", "continuous": "5"}})
+    assert result["ring_settings"] == {"special.continuosRing": "4"} and not result["blockers"]
+    # The same with a Restraint picked by hand as the paired ring.
+    picked = {**cfg, "paired": {"item": "finite-red-beryl-ring"}}
+    result = swap.compute(HERO, picked, {"rings": {"restraint": "6", "continuous": "5"}})
+    assert result["ring_settings"] == {"special.restraintRing": "4", "special.continuosRing": "4"}
     # A paired ring picked by hand still wins.
     cfg["paired"] = {"item": "finite-red-beryl-ring"}
     result = swap.compute(HERO, cfg, {"rings": {"restraint": "6", "continuous": "3"}})
@@ -662,6 +671,12 @@ def test_context_reads_weapon_world_and_ring_levels():
     ctx = swap_service.context(gear, user)
     assert ctx["fixed"] == ["Genesis Lapis"] and ctx["interactive"] is True and ctx["rings"]["restraint"] == "4"
     assert swap_service.context({}, {"special": {"isReboot": True}})["interactive"] is False
+    # The baseline calculation's own weapon wins over a newer scan; one saved before weapons were kept uses the scan.
+    ctx = swap_service.context(gear, user, {"weapon": "AbsoLab Saber"})
+    assert ctx["fixed"] == ["AbsoLab Saber"] and ctx["weapon_saved"] is True
+    assert swap_service.context(gear, user, {"weapon": None})["fixed"] == []
+    ctx = swap_service.context(gear, user, {})
+    assert ctx["fixed"] == ["Genesis Lapis"] and ctx["weapon_saved"] is False
 
 
 def test_swap_simulation_sends_ring_levels_and_force(monkeypatch, inline):

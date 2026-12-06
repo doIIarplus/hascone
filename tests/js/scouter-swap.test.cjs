@@ -187,3 +187,13 @@ test('the rent dialog warns when no current totem is set, and rentals say Reboot
  assert.match(page,/No bonus potential on Reboot worlds\./);
  assert.doesNotMatch(page,/Heroic/);
 });
+
+test('the rental note and set summary follow the baseline the preview used',()=>{
+ const page=fs.readFileSync(path.join(__dirname,'../../web/pages/scouter-swap.js'),'utf8');
+ assert.match(page,/const interactive = \(\) => preview\?\.interactive \?\? data\.interactive;/);
+ assert.match(page,/\$\{interactive\(\)\?` Bonus potential/);
+ assert.doesNotMatch(page,/data\.interactive\?/);
+ // A preview refreshes the rental notes already on screen.
+ assert.match(page,/preview=result;previewing=false;\s*renderSummary\(\);\s*for\(const note of view\.querySelectorAll\('\[data-rental-note\]'\)\)/);
+ assert.match(page,/preview\?\.weapon_saved===false\?' \(from your latest gear scan/);
+});
