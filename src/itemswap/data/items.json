@@ -4297,7 +4297,14 @@
    "set": null,
    "job": "common",
    "classes": [],
-   "base": {},
+   "base": {
+    "str": 4,
+    "dex": 4,
+    "int": 4,
+    "luk": 4,
+    "att": 4,
+    "matt": 4
+   },
    "flame": false,
    "potential": false,
    "starforce": false,
@@ -4308,7 +4315,7 @@
     "type": "restraint",
     "level": 4
    },
-   "note": "Rental from the Red Beryl event (2 days). No stats of its own; its skill is counted in the simulation."
+   "note": "Rental from the Red Beryl event (2 days). +4 all stats and +4 ATT/MATT; its skill is counted in the simulation."
   },
   {
    "id": "infinite-red-beryl-ring",
@@ -4322,7 +4329,14 @@
    "set": null,
    "job": "common",
    "classes": [],
-   "base": {},
+   "base": {
+    "str": 4,
+    "dex": 4,
+    "int": 4,
+    "luk": 4,
+    "att": 4,
+    "matt": 4
+   },
    "flame": false,
    "potential": false,
    "starforce": false,
@@ -4333,7 +4347,7 @@
     "type": "continuous",
     "level": 4
    },
-   "note": "Rental from the Red Beryl event (2 days). No stats of its own; its skill is counted in the simulation."
+   "note": "Rental from the Red Beryl event (2 days). +4 all stats and +4 ATT/MATT; its skill is counted in the simulation."
   },
   {
    "id": "continuous-ring",

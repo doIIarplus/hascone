@@ -432,7 +432,10 @@ def test_both_rental_rings_set_both_skills():
     assert result["ring_settings"] == {"special.restraintRing": "4", "special.continuosRing": "4"}
     # A Continuous Ring is the passive ring, so it runs with an active one.
     assert not any("Only one active" in w for w in result["warnings"])
-    assert result["slots"]["ring_1"]["delta"] == {"mainStat": -4, "subStat": -4, "atk": -4}
+    # The Finite ring has the same +4 all stats and +4 ATT/MATT as the Ring of Restraint it replaces.
+    assert result["slots"]["ring_1"]["delta"] == {}
+    # Over a Guardian Angel Ring, the Infinite ring's own stats count.
+    assert result["slots"]["ring_2"]["candidate"] == {"mainStat": 4, "subStat": 4, "atk": 4}
 
 
 def test_two_active_rings_warn_and_a_seed_ring_candidate_needs_a_level():
