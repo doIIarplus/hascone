@@ -287,6 +287,27 @@ def force_settings(user, force):
     return settings
 
 
+def scenario(user, computed):
+    """The Scouter inputs a swap changes (ring skill levels, Arcane/Sacred Force), as Simulator settings."""
+    return {**computed["ring_settings"], **force_settings(user, computed["force"])}
+
+
+SETTING_LABELS = {**{f"special.{field}": f"{RING_NAMES[kind]} level" for kind, field in RING_FIELDS.items()},
+                  "stat.arcaneForce": "Arcane Force", "stat.authenticForce": "Sacred Force"}
+
+
+def scenario_blockers(user, computed):
+    """The Simulator refuses a setting the baseline calculation's inputs do not have; say so before Simulate."""
+    from scouter.simulator import settings_of
+
+    allowed = settings_of(user)
+    missing = [SETTING_LABELS.get(p, p) for p in sorted(scenario(user, computed)) if p not in allowed]
+    if not missing:
+        return []
+    return [f"This calculation was saved without {', '.join(missing)}, which this swap changes. Calculate again, "
+            "then pick the new result as the baseline."]
+
+
 SET_WORDS = re.compile(r"\bsets?\b", re.IGNORECASE)
 
 

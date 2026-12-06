@@ -95,6 +95,32 @@ def test_delete_clears_leftovers_from_earlier_deletes(client, saved):
     assert list(trash().iterdir()) == []
 
 
+def test_files_that_cannot_be_moved_back_are_kept_out_of_the_trash(client, saved, monkeypatch):
+    # The Scouter profile cannot be moved aside, and the scan folder then cannot be moved back.
+    real = os.replace
+    folder, scouter = saved[0], saved[3]
+
+    def replace(src, dst):
+        if os.fspath(src) == os.fspath(scouter) or os.fspath(dst) == os.fspath(folder):
+            raise PermissionError(13, "in use", os.fspath(src))
+        return real(src, dst)
+
+    monkeypatch.setattr(app.os, "replace", replace)
+    response = remove(client)
+    assert response.status_code == 409 and "could not be moved back" in response.json["error"]
+    # Everything else is back; the scan folder waits in a marked trash folder.
+    assert characters.load(ID)["name"] == "Example" and scouter.exists()
+    (aside,) = trash().iterdir()
+    assert (aside / "scans" / "hat.png").read_bytes() == b"scan"
+    assert str(folder) in (aside / app.KEEP_MARKER).read_text(encoding="utf-8")
+    # A later delete of another character empties the trash but never that folder.
+    monkeypatch.setattr(app.os, "replace", real)
+    other = "b" * 32
+    characters.write({"id": other, "name": "Other", "class": "Shadower", "equipment": {}})
+    assert remove(client, other).status_code == 200
+    assert (aside / "scans" / "hat.png").exists()
+
+
 @pytest.mark.parametrize("busy", ["capture", "ocr", "scouter"])
 def test_cannot_delete_during_processing(client, monkeypatch, busy):
     monkeypatch.setattr(hover_queue, "_state", {ID: {"pending": ["overview"] if busy == "ocr" else [], "done": [], "failed": {}}})

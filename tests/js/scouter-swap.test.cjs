@@ -197,3 +197,9 @@ test('the rental note and set summary follow the baseline the preview used',()=>
  assert.match(page,/preview=result;previewing=false;\s*renderSummary\(\);\s*for\(const note of view\.querySelectorAll\('\[data-rental-note\]'\)\)/);
  assert.match(page,/preview\?\.weapon_saved===false\?' \(from your latest gear scan/);
 });
+
+test('Rent Red Beryl gear is held while a Scouter job runs, also after its request returns',()=>{
+ const source=fs.readFileSync(path.join(__dirname,'../../web/pages/scouter-swap.js'),'utf8');
+ assert.ok(source.includes("view.querySelectorAll('#sc-swap-history,#sc-swap-baseline,#sc-swap-reset,#sc-swap-delete,#sc-swap-rent')"));
+ assert.ok(source.includes("finally{if(q('#sc-swap-rent'))q('#sc-swap-rent').disabled=busy;}"));
+});

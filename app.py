@@ -162,9 +162,16 @@ def _remove(path):
         _clear_readonly(os.unlink, path, error)
 
 
+# Left in a trash folder whose files could not all be moved back: they belong to a character that still exists.
+KEEP_MARKER = "NOT-DELETED.txt"
+
+
 def _empty_trash(trash):
-    """Best effort: a deleted character's files that could not be removed last time."""
+    """Best effort: a deleted character's files that could not be removed last time. Folders marked with
+    KEEP_MARKER are never removed: a failed delete could not put their files back."""
     for leftover in trash.iterdir() if trash.is_dir() else ():
+        if (leftover / KEEP_MARKER).exists():
+            continue
         try:
             _remove(leftover)
         except OSError as error:
@@ -203,11 +210,24 @@ def delete_character(identifier):
                     os.replace(path, aside / name)
                     moved.append((path, aside / name))
         except OSError as error:
-            for path, target in reversed(moved):
-                os.replace(target, path)
-            aside.rmdir()
             app.logger.info("Could not delete %s: %s", identifier, error)
-            return jsonify(error=f"Close any program using this character's files, then try again. ({error})"), 409
+            # Put back every file that can be, even if one cannot.
+            stuck = []
+            for path, target in reversed(moved):
+                try:
+                    os.replace(target, path)
+                except OSError as restore_error:
+                    stuck.append((path, target))
+                    app.logger.warning("Could not restore %s to %s: %s", target, path, restore_error)
+            if not stuck:
+                aside.rmdir()
+                return jsonify(error=f"Close any program using this character's files, then try again. ({error})"), 409
+            # Never emptied with the trash, so nothing of a character that still exists is lost.
+            (aside / KEEP_MARKER).write_text(
+                "A delete of this character failed and these files could not be moved back.\n"
+                + "".join(f"{target.name} belongs at {path}\n" for path, target in stuck), encoding="utf-8")
+            return jsonify(error=f"Some of this character's files could not be moved back. Close any program using "
+                                 f"them, then move them from {aside} to where {aside / KEEP_MARKER} says. ({error})"), 409
         characters.save_order([row["id"] for row in characters.listing()])
         hover_queue.reset(identifier)
         _empty_trash(trash)

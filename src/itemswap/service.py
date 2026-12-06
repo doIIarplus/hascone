@@ -184,6 +184,8 @@ def preview(identifier, request):
         user, config = profiles.effective(data), request
     ctx = context(_gear(identifier), user, record)
     result = swap.compute(data["class_info"], config, ctx)
+    if not legacy:
+        result["blockers"].extend(swap.scenario_blockers(user, result))
     # What the editor shows about rentals and sets follows the same calculation as the totals.
     result.update(interactive=ctx["interactive"], weapon=(ctx["fixed"] or [None])[0], weapon_saved=ctx["weapon_saved"])
     if legacy:

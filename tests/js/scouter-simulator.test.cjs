@@ -26,15 +26,21 @@ test('only changed settings are kept, and buffs that cannot stack turn each othe
  settings=changeSetting(settings,saved,'stat.arcaneForce','1320');
  assert.deepEqual(settings,{});
  // Fish and Onyx Apple share a group: turning Fish on turns the apple off, and turning it off brings it back.
- const auto=new Set();
+ const auto=new Map();
  settings=changeSetting({},saved,'doping.fish',true,auto);
  assert.deepEqual(settings,{'doping.fish':true,'doping.apple':false});
  assert.deepEqual(changeSetting(settings,saved,'doping.fish',false,auto),{});
  // An apple the player turned off themselves stays off.
- const mine=new Set();
+ const mine=new Map();
  settings=changeSetting({},saved,'doping.apple',false,mine);
  settings=changeSetting(settings,saved,'doping.fish',true,mine);
  assert.deepEqual(changeSetting(settings,saved,'doping.fish',false,mine),{'doping.apple':false});
+ // An apple the player turned on comes back on, not to the saved value: here saved off, then on, then on again.
+ const savedOff={...saved,'doping.apple':false}, picked=new Map();
+ settings=changeSetting({},savedOff,'doping.apple',true,picked);
+ settings=changeSetting(settings,savedOff,'doping.fish',true,picked);
+ assert.deepEqual(settings,{'doping.fish':true});
+ assert.deepEqual(changeSetting(settings,savedOff,'doping.fish',false,picked),{'doping.apple':true});
  // A guild skill at level 0 turns its flag off too.
  assert.deepEqual(changeSetting({},saved,'doping.nobless.0','0'),{'doping.nobless.0':'0','doping.noblessBoss':false});
  // Back at the saved level, the flag is the saved one even where the save had it off at a level above 0.
