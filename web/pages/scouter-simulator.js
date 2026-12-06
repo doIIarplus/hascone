@@ -87,8 +87,8 @@ export function createSimulator(view, {onRun,onBaseline,onDeleteRun,loadIcons}) 
     const options={attr:'sim-setting',prefix:'sc-set-',title:true,changed:path=>Object.hasOwn(settings,path),
       note:path=>Object.hasOwn(settings,path)?`saved ${saved()[path]===true?'on':saved()[path]===false?'off':saved()[path]??0}`:''};
     return `<aside class="sc-site-form sc-site-sidebar sc-sim-settings-side" aria-label="Buffs and Oz rings">
-      <section class="sc-site-section" data-group="Buffs"><h3>Buffs</h3><div class="sc-site-tiles">${buffTiles(values,da(),options)}</div></section>
-      ${rows.some(r=>r.path.startsWith('special.'))?`<section class="sc-site-section"><h3>Oz rings</h3><div class="sc-site-tiles">${ringTiles(values,options)}</div></section>`:''}
+      <section class="sc-site-section sc-sim-section" data-group="Buffs"><h3>Buffs</h3><div class="sc-site-tiles">${buffTiles(values,da(),options)}</div></section>
+      ${rows.some(r=>r.path.startsWith('special.'))?`<section class="sc-site-section sc-sim-section"><h3>Oz rings</h3><div class="sc-site-tiles">${ringTiles(values,options)}</div></section>`:''}
     </aside>`;
   }
   const simFields = () => profile.simulator_fields.filter(f=>!f.key.startsWith('ssubStat')||profile.class_info.sub2);
@@ -105,14 +105,14 @@ export function createSimulator(view, {onRun,onBaseline,onDeleteRun,loadIcons}) 
     const baselineId=baseline.id;
     const dialog=document.createElement('dialog');dialog.className='delete-character-dialog';
     dialog.setAttribute('aria-label','Delete saved simulation');
-    dialog.innerHTML=`<h2>Delete this simulation?</h2><p>${esc(new Date(run.created).toLocaleString())} · ${esc(runText(run))}</p><p class="sub">Its result is removed. Your calculation, other simulations and the changes on screen stay. This cannot be undone.</p><p class="warn" role="alert"></p><footer><button class="btn" data-cancel autofocus>Cancel</button><button class="btn delete-confirm">Delete simulation</button></footer>`;
+    dialog.innerHTML=`<h2>Delete this simulation?</h2><p>${esc(new Date(run.created).toLocaleString())} · ${esc(runText(run))}</p><p class="sub">Its result is removed. Your calculation, other simulations and the changes on screen stay. This cannot be undone.</p><p class="warn" role="alert"></p><footer><button class="btn" data-cancel autofocus>Cancel</button><button class="btn delete-confirm">Delete</button></footer>`;
     document.body.append(dialog);dialog.showModal();
     dialog.addEventListener('close',()=>dialog.remove(),{once:true});
     dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();
     dialog.querySelector('.delete-confirm').onclick=async e=>{
       const button=e.currentTarget;button.disabled=true;button.textContent='Deleting…';
       try{await onDeleteRun(baselineId,run.id);dialog.close();toast('Simulation deleted.');}
-      catch(error){dialog.querySelector('[role="alert"]').textContent=error.message;button.disabled=false;button.textContent='Delete simulation';}
+      catch(error){dialog.querySelector('[role="alert"]').textContent=error.message;button.disabled=false;button.textContent='Delete';}
     };
   }
   function render() {
@@ -122,13 +122,13 @@ export function createSimulator(view, {onRun,onBaseline,onDeleteRun,loadIcons}) 
     }
     const fields=simFields();
     view.innerHTML=`<div class="sc-section-title"><h2>Simulator</h2></div>
-      <div class="card sc-sim-form" data-collapsible="simulator-inputs"><h3>Stat changes</h3><div class="sc-sim-toolbar"><label>Baseline calculation<select class="input" id="sc-sim-baseline">${[...profile.history].reverse().map(r=>`<option value="${esc(r.id)}" ${r.id===baseline.id?'selected':''}>${esc(new Date(r.created).toLocaleString())} · HEXA ${fmt(r.damage?.calculatedData?.boss380_hexaStat)}</option>`).join('')}</select></label><div class="sc-actions"><button class="btn btn-ghost" id="sc-sim-reset">Reset changes</button><button class="btn btn-primary" id="sc-sim-run">Simulate</button></div></div>
-      <p class="sub sc-note">Add or subtract stats from this saved baseline. +10 attack % adds 10 percentage points. Additional IED combines as an IED source. Final damage is a relative multiplier.</p>
-      <div class="sc-sim-fd"><label for="sc-sim-finalDmg">Custom final damage <small>Relative gain or loss (%)</small></label><input class="input" type="number" id="sc-sim-finalDmg" data-sim-field="finalDmg" min="-99.99" max="75" step="0.01" placeholder="e.g. 3" value="${esc(changes.finalDmg??'')}"><button class="btn" id="sc-sim-fd-only">Compare FD only</button><small>Simulate combines all fields; this button uses only the FD value.</small></div>
+      <div class="card sc-sim-form"><div class="sc-sim-toolbar"><label>Baseline calculation<select class="input" id="sc-sim-baseline">${[...profile.history].reverse().map(r=>`<option value="${esc(r.id)}" ${r.id===baseline.id?'selected':''}>${esc(new Date(r.created).toLocaleString())} · HEXA ${fmt(r.damage?.calculatedData?.boss380_hexaStat)}</option>`).join('')}</select></label><div class="sc-saved"><label>Saved simulations<select class="input" id="sc-sim-history" aria-label="Saved simulation"></select></label><button class="btn sc-delete-snapshot" id="sc-sim-delete" type="button" aria-label="Delete saved simulation">Delete</button></div></div>
+      <div class="sc-sim-subbar"><p class="sub sc-note">Add or subtract stats from this saved baseline. +10 attack % adds 10 percentage points. Additional IED combines as an IED source. Final damage is a relative multiplier.</p><div class="sc-actions"><button class="btn btn-ghost" id="sc-sim-reset">Reset changes</button><button class="btn btn-primary" id="sc-sim-run">Simulate</button></div></div></div>
+      <div class="card sc-sim-form sc-sim-changes"><h3>Stat changes</h3><div class="sc-sim-fd"><label for="sc-sim-finalDmg">Custom final damage <small>Relative gain or loss (%)</small></label><input class="input" type="number" id="sc-sim-finalDmg" data-sim-field="finalDmg" min="-99.99" max="75" step="0.01" placeholder="e.g. 3" value="${esc(changes.finalDmg??'')}"><button class="btn" id="sc-sim-fd-only">Compare FD only</button><small>Simulate combines all fields; this button uses only the FD value.</small></div>
       <div class="sc-sim-layout">${['Damage','Stats','Other'].map(group=>`<fieldset data-sim-group="${group}"><legend>${group}</legend><div class="sc-sim-fields">${fields.filter(f=>f.group===group&&f.key!=='finalDmg').map(f=>`<label for="sc-sim-${f.key}"><span>${esc(label(f))}<small>${esc(f.unit)}</small></span><input class="input" type="number" id="sc-sim-${f.key}" data-sim-field="${f.key}" min="${f.min}" max="${f.max}" step="${f.step}" placeholder="0" value="${esc(changes[f.key]??'')}"></label>`).join('')}${group==='Other'?settingFieldsHtml():''}</div></fieldset>`).join('')}
       ${settingsSideHtml()}</div>
       <p class="sub sc-note" id="sc-sim-message" role="status"></p></div>
-      <div class="sc-section-title"><h2>Comparison</h2><select class="input" id="sc-sim-history" aria-label="Saved simulation"></select><button class="btn sc-delete-snapshot" id="sc-sim-delete" type="button">Delete simulation</button></div><div id="sc-sim-output"></div>`;
+      <div class="sc-section-title"><h2>Comparison</h2></div><div id="sc-sim-output"></div>`;
     q('#sc-sim-baseline').onchange=e=>onBaseline(e.target.value);
     q('#sc-sim-fd-only').onclick=()=>{const input=q('#sc-sim-finalDmg');if(!input.checkValidity()){input.reportValidity();return;}compareFD(input.value||'0');};
     q('#sc-sim-reset').onclick=()=>{changes={};settings={};auto=new Set();render();};
@@ -169,6 +169,8 @@ export function createSimulator(view, {onRun,onBaseline,onDeleteRun,loadIcons}) 
   function setBusy(value) {
     busy=value;
     for(const el of view.querySelectorAll('input,button,#sc-sim-baseline'))el.disabled=busy;
+    // Like the saved checks: no switching to another simulation while one runs.
+    const history=q('#sc-sim-history');if(history)history.disabled=busy||!(baseline?.simulations||[]).length;
     if(busy&&q('#sc-sim-message'))q('#sc-sim-message').textContent='Calculating with MapleScouter…';
   }
   function update(p,id) {

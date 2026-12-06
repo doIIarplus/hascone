@@ -38,7 +38,7 @@ export function createOptimizerTab(view,{prefix:P,title,path,runsKey,words,hooks
     const blocked=hooks.blocked?.(state);
     if(blocked){view.innerHTML=`<div class="sc-section-title"><h2>${title}</h2></div><div class="card sc-swap-blocked" role="note">${esc(blocked)}</div>`;return;}
     view.innerHTML=`<div class="sc-section-title"><h2>${title}</h2></div>
-      <div class="card sc-sim-form"><div class="sc-sim-toolbar"><label>Baseline calculation<select class="input" id="${P}-baseline">${[...profile.history].reverse().map(r=>`<option value="${esc(r.id)}" ${r.id===baseline.id?'selected':''}>${esc(new Date(r.created).toLocaleString())} · HEXA ${fmt(r.damage?.calculatedData?.boss380_hexaStat)}</option>`).join('')}</select></label><label>Saved checks<select class="input" id="${P}-history" aria-label="Saved ${words.check}"></select></label><button class="btn sc-delete-snapshot" id="${P}-delete" type="button">Delete check</button></div>
+      <div class="card sc-sim-form"><div class="sc-sim-toolbar"><label>Baseline calculation<select class="input" id="${P}-baseline">${[...profile.history].reverse().map(r=>`<option value="${esc(r.id)}" ${r.id===baseline.id?'selected':''}>${esc(new Date(r.created).toLocaleString())} · HEXA ${fmt(r.damage?.calculatedData?.boss380_hexaStat)}</option>`).join('')}</select></label><div class="sc-saved"><label>Saved checks<select class="input" id="${P}-history" aria-label="Saved ${words.check}"></select></label><button class="btn sc-delete-snapshot" id="${P}-delete" type="button" aria-label="Delete saved ${words.check}">Delete</button></div></div>
       <div class="sc-hyper-options"><fieldset class="sc-hyper-defense"><legend>Optimize for</legend><div>${['380','300'].map(d=>`<label><input type="radio" name="${P}-defense" value="${d}" ${settings.defense===d?'checked':''}>${d} DEF</label>`).join('')}</div></fieldset>${hooks.options?.(state)||''}</div>
       ${hooks.intro(state)}</div>
       ${hooks.form(state)}
@@ -105,16 +105,18 @@ export function createOptimizerTab(view,{prefix:P,title,path,runsKey,words,hooks
   }
   function confirmDelete(){
     const run=runs().find(r=>r.id===selected);if(!run||state.busy)return;
+    // The calculation the dialog opened on, even if another one is picked meanwhile.
+    const baselineId=state.baseline.id;
     const dialog=document.createElement('dialog');dialog.className='delete-character-dialog';
     dialog.setAttribute('aria-label',`Delete saved ${words.check}`);
-    dialog.innerHTML=`<h2>Delete this ${words.check}?</h2><p>${esc(new Date(run.created).toLocaleString())}</p><p class="sub">Its result is removed. Your calculation, other checks and the ${words.onScreen} on screen stay. This cannot be undone.</p><p class="warn" role="alert"></p><footer><button class="btn" data-cancel autofocus>Cancel</button><button class="btn delete-confirm">Delete check</button></footer>`;
+    dialog.innerHTML=`<h2>Delete this ${words.check}?</h2><p>${esc(new Date(run.created).toLocaleString())}</p><p class="sub">Its result is removed. Your calculation, other checks and the ${words.onScreen} on screen stay. This cannot be undone.</p><p class="warn" role="alert"></p><footer><button class="btn" data-cancel autofocus>Cancel</button><button class="btn delete-confirm">Delete</button></footer>`;
     document.body.append(dialog);dialog.showModal();
     dialog.addEventListener('close',()=>dialog.remove(),{once:true});
     dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();
     dialog.querySelector('.delete-confirm').onclick=async e=>{
       const button=e.currentTarget;button.disabled=true;button.textContent='Deleting…';
-      try{await onDeleteRun(state.baseline.id,run.id);dialog.close();toast(`${words.Check} deleted.`);}
-      catch(error){dialog.querySelector('[role="alert"]').textContent=error.message;button.disabled=false;button.textContent='Delete check';}
+      try{await onDeleteRun(baselineId,run.id);dialog.close();toast(`${words.Check} deleted.`);}
+      catch(error){dialog.querySelector('[role="alert"]').textContent=error.message;button.disabled=false;button.textContent='Delete';}
     };
   }
   // Valid edits become the settings, previewed (and saved per character) by the next suggestion request.

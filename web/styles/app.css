@@ -314,7 +314,24 @@ input[type="checkbox"][role="switch"]:disabled { opacity: .4; cursor: not-allowe
 .sc-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; }
 .sc-identity { flex: 1; min-width: 210px; max-width: 440px; display: grid; gap: 6px; }
 .sc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
-.sc-help { border-radius: 50%; width: 30px; padding: 4px; cursor: help; }
+/* The header row never wraps: the note shrinks onto two lines instead, and the whole row drops below the name
+   when space runs out, so the divider can't start a line of its own. */
+.sc-head-actions { flex-wrap: nowrap; }
+.sc-head-actions .sc-calc-reason { flex: 0 1 auto; min-width: 0; max-width: 240px; text-align: right; }
+.sc-head-actions .btn { flex: none; white-space: nowrap; }
+/* Too narrow even on a row of its own: the row wraps after all, without the divider, so nothing spills off the card.
+   (A container query here would contain the ⋯ menu inside the card, under the tabs.) */
+@media (max-width: 560px) {
+  .sc-head-actions { flex-wrap: wrap; justify-content: flex-end; }
+  .sc-head-actions .sc-divider { display: none; }
+}
+.sc-actions .sc-run { min-width: 96px; justify-content: center; }
+.sc-divider { width: 1px; height: 24px; background: var(--border-strong); margin: 0 4px; }
+.sc-more { position: relative; }
+#sc-more { padding-inline: 10px; font-size: 16px; line-height: 1; }
+.sc-more-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; min-width: 220px; display: grid; gap: 2px; padding: 4px; background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-md); box-shadow: var(--shadow-2); }
+.sc-more-menu [role=menuitem] { appearance: none; border: 0; background: none; color: var(--text); font: inherit; font-size: var(--fs-sm); text-align: left; padding: 8px 10px; border-radius: var(--r-sm); cursor: pointer; white-space: nowrap; }
+.sc-more-menu [role=menuitem]:hover, .sc-more-menu [role=menuitem]:focus-visible { background: var(--surface-3); outline: none; }
 #sc-progress { padding: 0 18px 14px; color: var(--text-muted); font-size: 12px; overflow-wrap: anywhere; }
 .sc-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; margin-top: 20px; align-items: start; }
 .sc-layout > section { min-width: 0; }
@@ -499,8 +516,30 @@ input[type="checkbox"][role="switch"]:disabled { opacity: .4; cursor: not-allowe
 @container(max-width:460px) { .sc-destiny-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 
 .sc-sim-form { padding:18px; margin-bottom:22px; }
-.sc-sim-toolbar { display:flex; gap:16px; justify-content:space-between; align-items:end; flex-wrap:wrap; }
-.sc-sim-toolbar > label { display:grid; gap:6px; font-size:11px; color:var(--text-muted); min-width:0; }
+/* The Simulator's Stat changes card, under its baseline card: its heading starts at the card's padding. */
+.sc-sim-changes > h3:first-child { margin-top:0; }
+.sc-sim-toolbar { display:flex; gap:16px; align-items:end; flex-wrap:wrap; }
+/* Baseline on the left; the saved list and its Delete button stay together on the right, whether or not Delete shows,
+   and wrap as one group (still on the right) when the row is too narrow for both. */
+.sc-sim-toolbar > label:first-child { margin-right:auto; }
+.sc-sim-toolbar label { display:grid; gap:6px; font-size:11px; color:var(--text-muted); min-width:0; }
+.sc-saved { display:flex; gap:16px; align-items:end; margin-left:auto; min-width:0; max-width:100%; }
+.sc-saved > .btn { flex:none; }
+/* A long saved run name is capped on the label, not the select: a percentage cap on the select is ignored while the
+   row decides whether to wrap, so the list would drop below the baseline even when both fit side by side. */
+.sc-sim-toolbar > label { max-width:min(420px,100%); }
+/* In the group a fixed cap, or the group would size itself from the whole name; the group's own max-width keeps it
+   inside narrow rows, where the list shrinks. */
+.sc-saved > label { max-width:420px; }
+.sc-sim-toolbar label > select { width:100%; }
+/* The row under the toolbar: the card's note, then its actions on the right. */
+.sc-sim-subbar { display:flex; gap:8px 16px; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-top:12px; }
+.sc-sim-subbar > .sc-note { flex:1 1 420px; padding:0; margin:0; }
+.sc-sim-subbar > .sc-actions { margin-left:auto; }
+/* GMS / Reboot / Liberated pills sit above the profile card. */
+.sc-scope { margin-bottom:12px; }
+/* Why Calculate is held, beside it on every tab. */
+.sc-calc-reason { font-size:12px; color:var(--text-muted); }
 .sc-sim-groups { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr)); gap:20px; margin-top:20px; }
 .sc-sim-groups fieldset { border:0; min-width:0; padding:0; margin:0; }
 .sc-sim-groups legend { font-size:12px; font-weight:650; margin-bottom:14px; }
@@ -542,7 +581,6 @@ input[type="checkbox"][role="switch"]:disabled { opacity: .4; cursor: not-allowe
 .sc-sim-score small,.sc-sim-score > div > span { color:var(--text-muted); }
 .sc-gain { color:#78c8a0; }
 .sc-loss { color:#ea8b8d; }
-#sc-sim-history { max-width:min(420px,100%); }
 #sc-panel-simulator .sc-section-title { flex-wrap:wrap; }
 .sc-boss-before { display:block; margin-top:7px; }
 @media(max-width:520px) { .sc-sim-score-grid { grid-template-columns:minmax(0,1fr); } }

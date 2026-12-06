@@ -320,14 +320,14 @@ export function createSwap(view,{onRun,onBaseline,onDeleteRun,loadIcons}) {
     const baselineId=baseline.id;
     const dialog=document.createElement('dialog');dialog.className='delete-character-dialog';
     dialog.setAttribute('aria-label','Delete saved item swap');
-    dialog.innerHTML=`<h2>Delete this item swap?</h2><p>${esc(new Date(run.created).toLocaleString())} · ${esc(runLabel(run))}</p><p class="sub">Its result is removed. Your calculation, other swaps and the inputs on screen stay. This cannot be undone.</p><p class="warn" role="alert"></p><footer><button class="btn" data-cancel autofocus>Cancel</button><button class="btn delete-confirm">Delete item swap</button></footer>`;
+    dialog.innerHTML=`<h2>Delete this item swap?</h2><p>${esc(new Date(run.created).toLocaleString())} · ${esc(runLabel(run))}</p><p class="sub">Its result is removed. Your calculation, other swaps and the inputs on screen stay. This cannot be undone.</p><p class="warn" role="alert"></p><footer><button class="btn" data-cancel autofocus>Cancel</button><button class="btn delete-confirm">Delete</button></footer>`;
     document.body.append(dialog);dialog.showModal();
     dialog.addEventListener('close',()=>dialog.remove(),{once:true});
     dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();
     dialog.querySelector('.delete-confirm').onclick=async e=>{
       const button=e.currentTarget;button.disabled=true;button.textContent='Deleting…';
       try{await onDeleteRun(baselineId,run.id);dialog.close();toast('Item swap deleted.');}
-      catch(error){dialog.querySelector('[role="alert"]').textContent=error.message;button.disabled=false;button.textContent='Delete item swap';}
+      catch(error){dialog.querySelector('[role="alert"]').textContent=error.message;button.disabled=false;button.textContent='Delete';}
     };
   }
   // Pick which Red Beryl pieces to rent: any of them on their own. Nothing is ticked at first. Pieces are image tiles
@@ -394,8 +394,8 @@ export function createSwap(view,{onRun,onBaseline,onDeleteRun,loadIcons}) {
     if(!data){view.innerHTML=`<div class="card empty">${loading==='error'?'Could not load the item list.':'Loading the item list…'}</div>`;return;}
     if(data.blocked){view.innerHTML=`<div class="sc-section-title"><h2>Item swap</h2></div><div class="card sc-swap-blocked" role="note">${esc(data.blocked)}</div>`;return;}
     view.innerHTML=`<div class="sc-section-title"><h2>Item swap</h2></div>
-      <div class="card sc-sim-form"><div class="sc-sim-toolbar"><label>Baseline calculation<select class="input" id="sc-swap-baseline">${[...profile.history].reverse().map(r=>`<option value="${esc(r.id)}" ${r.id===baseline.id?'selected':''}>${esc(new Date(r.created).toLocaleString())} · HEXA ${fmt(r.damage?.calculatedData?.boss380_hexaStat)}</option>`).join('')}</select></label><label>Saved swaps<select class="input" id="sc-swap-history" aria-label="Saved item swap"></select></label><button class="btn sc-delete-snapshot" id="sc-swap-delete" type="button">Delete swap</button><div class="sc-actions"><button class="btn" id="sc-swap-rent" type="button">Rent Red Beryl gear</button><button class="btn btn-ghost" id="sc-swap-reset">Reset to scanned gear</button></div></div>
-      <p class="sub sc-note">Pick a slot, choose the item you would wear instead and fill in its stars, flames and potential. Your current item is filled from the scan; check it, since the scan cannot see scrolls, bonus potential or add-ons. Turn on every slot you want to swap; Simulate sends them together as one change.</p></div>
+      <div class="card sc-sim-form"><div class="sc-sim-toolbar"><label>Baseline calculation<select class="input" id="sc-swap-baseline">${[...profile.history].reverse().map(r=>`<option value="${esc(r.id)}" ${r.id===baseline.id?'selected':''}>${esc(new Date(r.created).toLocaleString())} · HEXA ${fmt(r.damage?.calculatedData?.boss380_hexaStat)}</option>`).join('')}</select></label><div class="sc-saved"><label>Saved swaps<select class="input" id="sc-swap-history" aria-label="Saved item swap"></select></label><button class="btn sc-delete-snapshot" id="sc-swap-delete" type="button" aria-label="Delete saved item swap">Delete</button></div></div>
+      <div class="sc-sim-subbar"><p class="sub sc-note">Pick a slot, choose the item you would wear instead and fill in its stars, flames and potential. Your current item is filled from the scan; check it, since the scan cannot see scrolls, bonus potential or add-ons. Turn on every slot you want to swap; Simulate sends them together as one change.</p><div class="sc-actions"><button class="btn" id="sc-swap-rent" type="button">Rent Red Beryl gear</button><button class="btn btn-ghost" id="sc-swap-reset">Reset to scanned gear</button></div></div></div>
       <div class="sc-swap-layout"><section class="card sc-swap-gear"><div id="sc-swap-grid"></div><div class="sc-swap-totems sc-actions" id="sc-swap-totems"></div><div class="sc-swap-totems sc-swap-paired sc-actions" id="sc-swap-paired"></div><p class="sub">⇄ marks slots that are swapped. Weapon and Android cannot be swapped.</p></section><section class="card sc-swap-editor" id="sc-swap-editor"></section></div>
       <div class="sc-section-title"><h2>Custom stat groups</h2><button class="btn" id="sc-swap-add-group">Add group</button></div><div id="sc-swap-groups"></div>
       <div class="card sc-swap-summary" id="sc-swap-summary"></div>

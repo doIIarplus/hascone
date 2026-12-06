@@ -165,7 +165,7 @@ test('the rent dialog asks for default slots from the gear on screen, and delete
  assert.match(tab,/rentals=await api\.post\(`\/api\/scouter\/characters\/\$\{encodeURIComponent\(target\)\}\/swap\/rentals`,\{config\}\)/);
  assert.match(tab,/function showRentals\(rentals\)/);
  assert.doesNotMatch(tab.slice(tab.indexOf('function showRentals')),/data\.rentals/);
- for(const name of ['scouter-swap.js','scouter-simulator.js']){
+ for(const name of ['scouter-swap.js','scouter-simulator.js','scouter-optimizer.js']){
   const page=fs.readFileSync(path.join(__dirname,'../../web/pages',name),'utf8');
   assert.match(page,/const baselineId=(state\.)?baseline\.id;/,name);
   assert.match(page,/await onDeleteRun\(baselineId,run\.id\)/,name);

@@ -15,6 +15,10 @@ import { renderBossPanels } from './scouter-bosses.js';
 import { buffPreset, exclusiveBuffs, guildSkills } from './scouter-fields.js';
 import { renderInputs, updateDisplayStats, attachInputTooltips } from './scouter-inputs.js';
 
+// How many polls try to reload a finished calculation's result before giving up (its error stays shown).
+const RELOAD_TRIES = 3;
+// The short note beside Stop, by the running job's kind ('' is a calculation).
+const JOB_LABELS = {'':'Calculating…',connection:'Connecting…',hexa_order:'Calculating HEXA order…',simulation:'Simulating…',suggestions:'Comparing upgrades…'};
 const PREP = 'Prepare your character using MapleScouter’s class instructions. Use a bossing preset with 100% critical rate for HEXA calculation. Let temporary buffs settle. The guided scanner asks you to open each panel and hover relevant values yourself. Use a 2560 × 1440 game client with Default Ratio (Filter Applied), 1920 × 1080 with Default or Ideal Ratio, or 1366 × 768 with Ideal Ratio. Review buffs, rings and Legion manually before calculating.';
 const human = s => s.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
 const fmt = v => typeof v === 'number' && Number.isFinite(v) ? v.toLocaleString(undefined, { maximumFractionDigits: 2 }) : '—';
@@ -37,6 +41,18 @@ export async function mountScouter(view,{resultId=null}={}) {
   // Scan readings are read and saved in a background queue, often after the scan guide has closed.
   // scanReads is the last queue state seen for this character; readsPending holds Calculate.
   let scanReads = null, readsPending = 0;
+  // A Scouter job is running (from the state poll): it holds Calculate and puts Stop in its place.
+  let calcActive = false, calcKind = '';
+  // A finished job's result is being saved and reloaded: Calculate stays held, but Stop has nothing left to stop.
+  // finishedRun is a finished calculation whose result hasn't loaded yet; a failed reload is retried on later polls.
+  let reloading = false, finishedRun = null;
+  // Focus in the Calculate/Stop place outlives its button being disabled or swapped: slotFocus remembers it,
+  // parked is where focus waits meanwhile, and focus goes back once the shown button can take it.
+  let slotFocus = false, parked = null, movingFocus = false;
+  const focusWatch = new AbortController();
+  const moveFocus = el => { movingFocus=true; try { el.focus(); } finally { movingFocus=false; } };
+  document.addEventListener('focusin',e=>{if(movingFocus)return;slotFocus=!!e.target.closest?.('#sc-calculate,#sc-stop');parked=null;},{signal:focusWatch.signal});
+  document.addEventListener('pointerdown',e=>{if(!e.target.closest?.('#sc-calculate,#sc-stop'))slotFocus=false;},{signal:focusWatch.signal});
   const urls = new Map();
   let saveTimer=null, saveFlight=null, editSerial=0;
   const edits=new Map();
@@ -76,13 +92,13 @@ export async function mountScouter(view,{resultId=null}={}) {
   view.innerHTML = `<div class="page-head"><h1>Scouter</h1><div class="sc-scope"><span>GMS</span><span id="sc-scope-server">Reboot</span><span class="sc-liberated" id="sc-scope-liberated">Liberated</span></div></div>
     <section class="card sc-profile"><div class="card-body sc-toolbar"><span class="sc-portrait"><img id="sc-portrait" alt="" hidden>${selected&&!characters.find(c=>c.id===selected)?.custom?refreshButton(selected,characters.find(c=>c.id===selected)?.name||''):''}</span>
       <div class="sc-identity"><strong>${esc(characters.find(c=>c.id===selected)?.name||'')}</strong><select class="input" id="sc-character" hidden>${characters.map(c => `<option value="${esc(c.id)}" ${c.id===selected?'selected':''}>${esc(c.name)} · ${esc(human(c.class))}</option>`).join('')}</select><div class="sub" id="sc-scan-date">No scan yet</div></div>
-      <div class="sc-actions"><button class="btn btn-primary" id="sc-scan" title="Use your bossing preset with 100% critical rate. Follow the panel and hover prompts, then review buffs, rings and Legion before calculating.">Scan stats from game</button><button class="btn" id="sc-preset-export">Export to MapleScouter</button><button class="btn btn-ghost sc-help" id="sc-prep" title="${esc(PREP)}" aria-label="How to prepare for scanning">?</button><button class="btn btn-danger" id="sc-stop">Stop</button></div>
+      <div class="sc-actions sc-head-actions"><span class="sub sc-calc-reason" id="sc-calc-reason" hidden></span><button class="btn btn-primary sc-run" id="sc-calculate" aria-describedby="sc-calc-reason">Calculate</button><button class="btn btn-danger sc-run" id="sc-stop" hidden>Stop</button><span class="sc-divider" aria-hidden="true"></span><button class="btn" id="sc-scan" title="${esc(PREP)}">Scan stats from game</button>
+        <div class="sc-more"><button class="btn btn-ghost" id="sc-more" aria-haspopup="menu" aria-expanded="false" aria-controls="sc-more-menu" aria-label="More Scouter actions" title="More Scouter actions">⋯</button><div class="sc-more-menu" id="sc-more-menu" role="menu" aria-labelledby="sc-more" hidden><button type="button" role="menuitem" id="sc-preset-export">Export to MapleScouter</button><button type="button" role="menuitem" id="sc-prep" title="MapleScouter’s input page, with each class’s preparation steps">Preparation guide ↗</button></div></div></div>
     </div><div id="sc-progress" role="status" aria-live="polite"></div></section>
     <div id="sc-problem" class="sc-problem" role="alert"></div><nav class="fl-subtabs sc-tabs" role="tablist" aria-label="Scouter view"><button class="btn" id="sc-tab-inputs" role="tab" aria-controls="sc-panel-inputs" data-sc-tab="inputs">Inputs</button><button class="btn" id="sc-tab-results" role="tab" aria-controls="sc-panel-results" data-sc-tab="results">Results</button><button class="btn" id="sc-tab-simulator" role="tab" aria-controls="sc-panel-simulator" data-sc-tab="simulator">Simulator</button><button class="btn" id="sc-tab-swap" role="tab" aria-controls="sc-panel-swap" data-sc-tab="swap">Item swap</button><button class="btn" id="sc-tab-hyper" role="tab" aria-controls="sc-panel-hyper" data-sc-tab="hyper">Hyper stats</button><button class="btn" id="sc-tab-hexastat" role="tab" aria-controls="sc-panel-hexastat" data-sc-tab="hexastat">HEXA Stat</button><button class="btn" id="sc-tab-suggestions" role="tab" aria-controls="sc-panel-suggestions" data-sc-tab="suggestions">Compare upgrades</button><button class="btn" id="sc-tab-efficiencies" role="tab" aria-controls="sc-panel-efficiencies" data-sc-tab="efficiencies">Efficiencies</button></nav><div class="sc-layout"><section class="sc-inputs" id="sc-panel-inputs" role="tabpanel" aria-labelledby="sc-tab-inputs"><div class="sc-section-title"><h2>Inputs</h2><span class="sub" id="sc-missing"></span><span class="sub sc-save-status" id="sc-save-status" role="status" aria-live="polite">Saved</span></div>
       <div id="sc-missing-links" class="sc-missing-links"></div><div id="sc-fields"></div></section><section class="sc-results" id="sc-panel-results" role="tabpanel" aria-labelledby="sc-tab-results"><div class="sc-section-title"><h2>Results</h2></div>
       <div class="sub sc-note">Scores come directly from MapleScouter. Calculations save a snapshot of these inputs.</div>
-      <div class="sc-snapshot-toolbar"><select class="input" id="sc-history" aria-label="Saved calculation"></select><form id="sc-name-form"><input class="input" id="sc-snapshot-name" aria-label="Snapshot name" maxlength="80" placeholder="Snapshot name (optional)"><button class="btn" type="submit">Save name</button></form><button class="btn sc-delete-snapshot" id="sc-delete-snapshot" type="button">Delete</button></div><div id="sc-output"></div></section><section id="sc-panel-simulator" role="tabpanel" aria-labelledby="sc-tab-simulator"></section><section id="sc-panel-swap" role="tabpanel" aria-labelledby="sc-tab-swap"></section><section id="sc-panel-hyper" role="tabpanel" aria-labelledby="sc-tab-hyper"></section><section id="sc-panel-hexastat" role="tabpanel" aria-labelledby="sc-tab-hexastat"></section><section id="sc-panel-suggestions" role="tabpanel" aria-labelledby="sc-tab-suggestions"></section><section id="sc-panel-efficiencies" role="tabpanel" aria-labelledby="sc-tab-efficiencies"></section></div>
-    <div class="page-footer" role="region" aria-label="Calculate"><span class="sub" id="sc-footer-status"></span><button class="btn btn-primary" id="sc-calculate">Calculate</button></div>`;
+      <div class="sc-snapshot-toolbar"><select class="input" id="sc-history" aria-label="Saved calculation"></select><form id="sc-name-form"><input class="input" id="sc-snapshot-name" aria-label="Snapshot name" maxlength="80" placeholder="Snapshot name (optional)"><button class="btn" type="submit">Save name</button></form><button class="btn sc-delete-snapshot" id="sc-delete-snapshot" type="button" aria-label="Delete saved calculation">Delete</button></div><div id="sc-output"></div></section><section id="sc-panel-simulator" role="tabpanel" aria-labelledby="sc-tab-simulator"></section><section id="sc-panel-swap" role="tabpanel" aria-labelledby="sc-tab-swap"></section><section id="sc-panel-hyper" role="tabpanel" aria-labelledby="sc-tab-hyper"></section><section id="sc-panel-hexastat" role="tabpanel" aria-labelledby="sc-tab-hexastat"></section><section id="sc-panel-suggestions" role="tabpanel" aria-labelledby="sc-tab-suggestions"></section><section id="sc-panel-efficiencies" role="tabpanel" aria-labelledby="sc-tab-efficiencies"></section></div>`;
   const q = s => view.querySelector(s);
   const disposeTooltips=attachInputTooltips(q('#sc-fields'));
   function showTab(name) {
@@ -204,10 +220,33 @@ export async function mountScouter(view,{resultId=null}={}) {
     q('#sc-missing-links').innerHTML=missing.slice(0,8).map(el=>`<button class="btn btn-sm" data-jump="${esc(el.dataset.path)}">${esc(el.getAttribute('aria-label')||human(el.dataset.path))}</button>`).join('');
     q('#sc-missing-links').querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{const el=q(`[data-path="${b.dataset.jump}"]`);revealSection(el);el?.scrollIntoView({block:'center'});el?.focus({preventScroll:true});});
     q('#sc-missing').textContent = count ? `${count} missing or invalid` : 'Ready to calculate';
-    // Calculating now would mix old inputs with readings that haven't been saved yet.
-    q('#sc-footer-status').textContent = readsPending ? `Waiting for ${readsPending} scan reading${readsPending===1?'':'s'}…` : q('#sc-missing').textContent;
     q('#sc-save-status').textContent = dirty ? 'Saving…' : 'Saved';
-    q('#sc-calculate').disabled = pending || count>0 || readsPending>0;
+    setCalculate();
+  }
+  // Calculate, its tooltip and the short note beside it, from one rule. The note shows on every tab. While a Scouter
+  // job runs (a calculation, simulation or check), Stop takes Calculate's place and the note names the job. While
+  // an action runs, or with no character, the status line already says why, so the note stays hidden.
+  function setCalculate() {
+    const count=characters.length?missingCount():0, busy=pending||calcActive||reloading;
+    // Calculating now would mix old inputs with readings that haven't been saved yet.
+    const reason=!characters.length?'Add a character profile first.':busy?'Wait for the current task to finish.'
+      :readsPending?`Waiting for ${readsPending} scan reading${readsPending===1?'':'s'}…`:count?`${count} missing or invalid`:'';
+    const button=q('#sc-calculate'), stop=q('#sc-stop'), note=q('#sc-calc-reason');
+    const running=calcActive?(JOB_LABELS[calcKind]||'Working…'):'', quiet=!running&&(busy||!characters.length);
+    button.disabled=!!reason;button.hidden=calcActive;stop.hidden=!calcActive;
+    // Calculate and Stop share one place. Pressing Calculate disables it, which drops focus, and the job then swaps
+    // in Stop. So while that place had focus, focus left on nothing (or on a disabled or hidden button) goes to the
+    // button shown there, or waits on the next control that can take it until that button can.
+    if(slotFocus){
+      const shown=calcActive?stop:button, at=document.activeElement;
+      if(!at||at===document.body||at===parked||at.hidden||at.disabled){
+        if(!shown.disabled){parked=null;moveFocus(shown);}
+        else if(at!==parked){parked=[q('#sc-scan'),q('#sc-more')].find(el=>!el.disabled)||null;if(parked)moveFocus(parked);}
+      }
+    }
+    button.title=reason||'Calculate with MapleScouter';
+    // The note keeps its text while hidden, so the button's description still gives the reason.
+    note.textContent=running||reason;note.hidden=quiet||!(running||reason);
   }
   async function loadIcons() {
     for (const img of view.querySelectorAll('img[data-icon]')) {
@@ -282,7 +321,7 @@ export async function mountScouter(view,{resultId=null}={}) {
     q('#sc-scan-date').textContent=data.scan?`Scanned ${new Date(data.scan.finished).toLocaleString()}`:'No scan yet';
     renderFields();renderResults();
     if(dirty) scheduleSave();
-    status(data.scan?.errors?.join(' · ')||'Hover the ? for preparation instructions.');
+    status(data.scan?.errors?.join(' · ')||'Hover Scan stats from game for preparation tips, or open ⋯ › Preparation guide.');
     await loadPortrait(target);
   }
   async function loadPortrait(target) {
@@ -436,7 +475,8 @@ export async function mountScouter(view,{resultId=null}={}) {
     markEdited();
   });
   q('#sc-fields').addEventListener('click',e=>{
-    if(e.target.closest('#sc-form-prep')){e.preventDefault();q('#sc-prep').click();return;}
+    // Straight to the guide: clicking the ⋯ menu's item would send focus up to the ⋯ button.
+    if(e.target.closest('#sc-form-prep')){e.preventDefault();openPrep();return;}
     const cycle=e.target.closest('[data-cycle]');
     if(cycle){
       const choices=cycle.dataset.choices.split(','),path=cycle.dataset.cycle;
@@ -448,15 +488,17 @@ export async function mountScouter(view,{resultId=null}={}) {
   q('#sc-character').onchange=()=>action(async()=>{
     const next=id();q('#sc-character').value=profile.character.id;
     await save();q('#sc-character').value=next;
-    localStorage.setItem('hascone.scouter.character',next);window.dispatchEvent(new CustomEvent('character-selected',{detail:next}));selectedResult='';lastSimulation=false;lastSuggestions=false;readsPending=0;scanReads=await readQueue(next).catch(()=>null);await load();
+    localStorage.setItem('hascone.scouter.character',next);window.dispatchEvent(new CustomEvent('character-selected',{detail:next}));selectedResult='';lastSimulation=false;lastSuggestions=false;lastCalculation=false;finishedRun=null;readsPending=0;scanReads=await readQueue(next).catch(()=>null);await load();
   });
   q('#sc-scan').onclick=()=>action(async()=>{await save();window.dispatchEvent(new CustomEvent('scouter-guide',{detail:id()}));});
   q('#sc-calculate').onclick=()=>action(async()=>{
+    // A new calculation replaces an older one whose result never loaded: that one is no longer the one to show.
+    finishedRun=null;
     await save();showTab('results');
     const target=id(), s=await api.post(`${endpoint()}/calculate`,{});
     window.dispatchEvent(new CustomEvent('scouter-calculated',{detail:s}));
     if(disposed||target!==id())return;
-    lastCalculation=s.active;status(s.message);
+    lastCalculation=s.active;calcActive=!!s.active;calcKind=s.kind||'';setCalculate();status(s.message);
     if(!s.active){
       if(s.status==='complete'&&s.result_id)selectedResult=s.result_id;
       await load();
@@ -464,7 +506,22 @@ export async function mountScouter(view,{resultId=null}={}) {
   });
   q('#sc-stop').onclick=async()=>{try {await api.post('/api/scouter/cancel',{});status('Stop requested.');}catch(e){toast(e.message,'danger');}};
   q('#sc-preset-export').onclick=exportPreset;
-  q('#sc-prep').onclick=()=>window.open('https://maplescouter.com/en/input','_blank','noopener,noreferrer');
+  // The ⋯ menu: opens on its first item; Escape, Tab, picking an item or focus leaving it closes it.
+  const more=q('#sc-more'), menu=q('#sc-more-menu'), menuItems=()=>[...menu.querySelectorAll('[role=menuitem]')];
+  function setMenu(open){menu.hidden=!open;more.setAttribute('aria-expanded',String(open));if(open)menuItems()[0].focus();}
+  more.onclick=()=>setMenu(menu.hidden);
+  // Picking an item hides it, so focus goes back to the ⋯ button.
+  menu.addEventListener('click',e=>{if(!menu.hidden&&e.target.closest('[role=menuitem]')){setMenu(false);more.focus();}});
+  menu.addEventListener('keydown',e=>{
+    const items=menuItems(), at=items.indexOf(document.activeElement);
+    if(e.key==='Escape'){e.preventDefault();setMenu(false);more.focus();}
+    else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();items[(at+(e.key==='ArrowDown'?1:-1)+items.length)%items.length].focus();}
+    else if(e.key==='Home'||e.key==='End'){e.preventDefault();items[e.key==='Home'?0:items.length-1].focus();}
+    else if(e.key==='Tab')setMenu(false);
+  });
+  q('.sc-more').addEventListener('focusout',e=>{if(!menu.hidden&&!e.currentTarget.contains(e.relatedTarget))setMenu(false);});
+  function openPrep(){window.open('https://maplescouter.com/en/input','_blank','noopener,noreferrer');}
+  q('#sc-prep').onclick=openPrep;
   function verifyConnection(){return action(async()=>{
     await save();const state=await api.post('/api/scouter/connect',{});
     lastConnection=state.active;status(state.message);
@@ -476,14 +533,14 @@ export async function mountScouter(view,{resultId=null}={}) {
     const record=profile.history.find(r=>r.id===selectedResult);if(!record)return;
     const dialog=document.createElement('dialog');dialog.className='delete-character-dialog';
     dialog.setAttribute('aria-label','Delete calculation');
-    dialog.innerHTML=`<h2>Delete this calculation?</h2><p>${esc(new Date(record.created).toLocaleString())}${record.name?' · '+esc(record.name):''}</p><p class="sub">Its results and simulations are removed. Your inputs and other calculations stay. This cannot be undone.</p><p class="warn" role="alert"></p><footer><button class="btn" data-cancel autofocus>Cancel</button><button class="btn delete-confirm">Delete calculation</button></footer>`;
+    dialog.innerHTML=`<h2>Delete this calculation?</h2><p>${esc(new Date(record.created).toLocaleString())}${record.name?' · '+esc(record.name):''}</p><p class="sub">Its results and simulations are removed. Your inputs and other calculations stay. This cannot be undone.</p><p class="warn" role="alert"></p><footer><button class="btn" data-cancel autofocus>Cancel</button><button class="btn delete-confirm">Delete</button></footer>`;
     document.body.append(dialog);dialog.showModal();
     dialog.addEventListener('close',()=>dialog.remove(),{once:true});
     dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();
     dialog.querySelector('.delete-confirm').onclick=async e=>{
       const button=e.currentTarget;button.disabled=true;button.textContent='Deleting…';
       try{await api.delete(`${endpoint()}/history/${encodeURIComponent(record.id)}`);dialog.close();selectedResult='';await load();toast('Calculation deleted.');}
-      catch(error){dialog.querySelector('[role="alert"]').textContent=error.message;button.disabled=false;button.textContent='Delete calculation';}
+      catch(error){dialog.querySelector('[role="alert"]').textContent=error.message;button.disabled=false;button.textContent='Delete';}
     };
   };
   // The queue's state for one character. `finished` and `failures` count every read that has ended,
@@ -519,6 +576,11 @@ export async function mountScouter(view,{resultId=null}={}) {
     }else if(now.pending)status(readsPending?`${now.pending} scan reading${now.pending===1?'':'s'} processing…`:'A scan reading is taking a long time · Calculate won’t wait for it.');
     refreshMissing();
   }
+  // Holds Calculate while a finished job's result is saved and reloaded, so a new run can't start under it.
+  async function holding(fn){
+    reloading=true;setCalculate();
+    try{await fn();}finally{reloading=false;if(!disposed)setCalculate();}
+  }
   async function tick() {
     if (disposed || polling || pending || saveFlight) return;polling=true;
     const generation=pollGeneration;
@@ -531,6 +593,11 @@ export async function mountScouter(view,{resultId=null}={}) {
       const simulating=calc.active&&calc.kind==='simulation'&&calc.profile===id();
       const suggesting=calc.active&&calc.kind==='suggestions'&&calc.profile===id();
       const calculating=calc.active&&!['simulation','suggestions'].includes(calc.kind)&&calc.profile===id();
+      // First, so Stop appears at once and nothing below that fails can leave Calculate held. A finished result
+      // about to be reloaded keeps it held from the same moment, so focus leaving Stop doesn't land on a button
+      // that is disabled a moment later.
+      calcActive=!!calc.active;calcKind=calc.kind||'';
+      reloading=(lastCalculation&&!calculating)||(lastSuggestions&&!suggesting);setCalculate();
       suggestions.setBusy(!!calc.active);
       simulator.setBusy(!!calc.active);
       swap.setBusy(!!calc.active);
@@ -538,7 +605,8 @@ export async function mountScouter(view,{resultId=null}={}) {
       hexaStat.setBusy(!!calc.active);
       if(q('#sc-quick-fd-run'))q('#sc-quick-fd-run').disabled=!!calc.active;
       if(simulating||suggesting)status(calc.message);
-      if(lastSuggestions&&!suggesting){await save();await load();status(calc.message);}
+      // Each reload runs once: if it fails, its error shows and Calculate isn't held by a retry on every poll.
+      if(lastSuggestions&&!suggesting){lastSuggestions=false;await holding(async()=>{await save();await load();status(calc.message);});}
       lastSuggestions=suggesting;
       if(lastSimulation&&!simulating){
         const target=id(), fresh=await api.get(endpoint());
@@ -547,29 +615,44 @@ export async function mountScouter(view,{resultId=null}={}) {
       }
       lastSimulation=simulating;
       if(calculating)status(calc.message);
-      if(lastCalculation&&!calculating){
-        const target=id();
-        await save();
-        if(disposed||target!==id())return;
-        if(calc.profile===target&&calc.status==='complete'&&calc.result_id){
-          selectedResult=calc.result_id;showTab('results');
-        }
-        await load();status(calc.message);
+      // The first reload of a finished calculation holds Calculate. If it fails, its error shows and later polls
+      // retry it (a few times) without holding Calculate.
+      if(lastCalculation&&!calculating){lastCalculation=false;finishedRun={state:calc,tries:0};}
+      if(finishedRun&&!calculating){
+        const run=finishedRun, done=run.state, reload=async()=>{
+          const target=id();
+          await save();
+          // Calculate or a character switch meanwhile drops this run, so its result isn't shown over theirs.
+          if(disposed||target!==id()||finishedRun!==run)return;
+          if(done.profile===target&&done.status==='complete'&&done.result_id){
+            selectedResult=done.result_id;showTab('results');
+          }
+          await load();status(done.message);
+          if(finishedRun===run)finishedRun=null;
+        };
+        run.tries++;
+        // The last try gives up afterwards, whether or not it worked.
+        try{await (run.tries===1?holding(reload):reload());}
+        finally{if(run.tries>=RELOAD_TRIES&&finishedRun===run)finishedRun=null;}
       }
+      if(disposed||generation!==pollGeneration)return;
       lastCalculation=calculating;
       await followScanReadings();
       if(disposed||generation!==pollGeneration)return;
-      q('#sc-calculate').disabled=!!calc.active||missingCount()>0||readsPending>0;
       if(!calc.active&&!dirty&&!pending)await api.post(`/api/characters/${id()}/progression`,{});
-    }catch(e){if(!disposed)status(e.message);}finally{polling=false;}
+    }catch(e){if(!disposed)status(e.message);}finally{
+      polling=false;
+      // A poll that left before its reload ran must not leave Calculate held.
+      if(reloading){reloading=false;if(!disposed)setCalculate();}
+    }
   }
-  if(!characters.length){status('Add a character profile first.');q('#sc-scan').disabled=true;q('#sc-calculate').disabled=true;return ()=>{disposed=true;window.removeEventListener('portrait-refreshed',onPortrait);suggestions.dispose();disposeTooltips();};}
+  if(!characters.length){status('Add a character profile first.');q('#sc-scan').disabled=true;setCalculate();return ()=>{disposed=true;focusWatch.abort();window.removeEventListener('portrait-refreshed',onPortrait);suggestions.dispose();disposeTooltips();};}
   // The queue is read before the profile, so a reading that lands in between is still reloaded.
   scanReads=await readQueue(id()).catch(()=>null);
   await load();
   showTab(activeTab);
   const timer=setInterval(tick,1200);tick();
-  const cleanup=()=>{disposed=true;swap.dispose();hyper.dispose();hexaStat.dispose();window.removeEventListener('portrait-refreshed',onPortrait);suggestions.dispose();disposeTooltips();clearInterval(timer);clearTimeout(saveTimer);if(dirty)void save().catch(()=>{});if(portrait)URL.revokeObjectURL(portrait);for(const u of urls.values())URL.revokeObjectURL(u);};
+  const cleanup=()=>{disposed=true;focusWatch.abort();swap.dispose();hyper.dispose();hexaStat.dispose();window.removeEventListener('portrait-refreshed',onPortrait);suggestions.dispose();disposeTooltips();clearInterval(timer);clearTimeout(saveTimer);if(dirty)void save().catch(()=>{});if(portrait)URL.revokeObjectURL(portrait);for(const u of urls.values())URL.revokeObjectURL(u);};
   cleanup.showResult=async result=>{
     await save();if(disposed)return false;
     selectedResult=result;await load();if(disposed)return false;
