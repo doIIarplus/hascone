@@ -734,6 +734,16 @@ def swap_preview(identifier):
     return jsonify(preview(identifier, request.json))
 
 
+@app.post("/api/scouter/characters/<identifier>/swap/rentals")
+def swap_rentals(identifier):
+    from itemswap.service import rentals_for
+
+    request_body = request.json
+    if not isinstance(request_body, dict) or not isinstance(request_body.get("config"), dict):
+        raise ValueError("Send the item swap setup")
+    return jsonify(rentals_for(request_body["config"]))
+
+
 @app.post("/api/scouter/characters/<identifier>/swap/simulate")
 def swap_simulate(identifier):
     return jsonify(service.start_swap_simulation(identifier, request.json))

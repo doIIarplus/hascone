@@ -247,22 +247,29 @@ def _baseline_input(identifier, result_id):
 
 def start_swap_simulation(identifier, request):
     """One MapleScouter call for all enabled slot swaps and custom stat groups, saved as a swap run."""
+    from itemswap import service as swap_service
     from itemswap import swap
 
     if not isinstance(request, dict) or set(request) != {"result_id", "config"}:
         raise ValueError("Choose a saved calculation and set up the item swap")
     config = copy.deepcopy(request["config"])
-    computed = swap.compute(profiles.load(identifier)["class_info"], config)
+    data = profiles.load(identifier)
+    user = _baseline_input(identifier, request["result_id"])
+    # Ring skills the baseline already had come from that calculation's own inputs.
+    context = swap_service.context(swap_service._gear(identifier), user)
+    computed = swap.compute(data["class_info"], config, context)
     if computed["blockers"]:
         raise ValueError(computed["blockers"][0])
     extra = {
         "config": config,
         "enabled_slots": swap.enabled_slots(config),
         "breakdown": {"slots": {k: v["delta"] for k, v in computed["slots"].items() if v["enabled"]},
-                      "groups": [g for g in computed["groups"] if g["enabled"]]},
+                      "groups": [g for g in computed["groups"] if g["enabled"]],
+                      "sets": computed["sets"], "rings": computed["rings"], "force": computed["force"]},
     }
+    scenario = {"settings": {**computed["ring_settings"], **swap.force_settings(user, computed["force"])}}
     return _start_simulation(identifier, request["result_id"], computed["changes"], "swap_runs", extra,
-                             "Simulating item swap…")
+                             "Simulating item swap…", scenario=scenario)
 
 
 def start_hyper_verification(identifier, request):

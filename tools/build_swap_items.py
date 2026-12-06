@@ -222,6 +222,9 @@ def _record(api_id, job, item, overlay, names, flames, layout):
     if rule and slot in rule.get("slots", []):
         generated = f"{rule['prefix']} {rule['jobs'][job]} {rule['slots'][slot]}"
     name = patch.get("name") or generated or (gms[0] if gms else item["name"])
+    # Spellings the API takes from another region ("Princess Nou's" is "Princess No's" in GMS); the API's stays an alias.
+    for api_spelling, gms_spelling in overlay.get("gms_name_replacements", {}).items():
+        name = name.replace(api_spelling, gms_spelling)
     aliases = [n for n in dict.fromkeys([item["name"], *gms, *patch.get("aliases", [])]) if n != name]
     item_set = item.get("setType") if item.get("setType") not in (None, "none") else None
     base = patch.get("base") or _api_base(item.get("stats") or {})
@@ -238,7 +241,7 @@ def _record(api_id, job, item, overlay, names, flames, layout):
         "level": patch.get("level", item["level"]),
         "set": item_set,
         "job": job,
-        "classes": sorted(item.get("charType") or []),
+        "classes": sorted(overlay.get("class_renames", {}).get(c, c) for c in item.get("charType") or []),
         "base": base,
         "flame": patch.get("flame", rule.get("flame", catalog.get("flameable", layout_flags.get("flameable", True)))),
         "potential": patch.get("potential", rule.get("potential", layout_flags.get("cubeable", True))),
@@ -253,9 +256,10 @@ def _record(api_id, job, item, overlay, names, flames, layout):
     return record
 
 
-def _included(api_id, item, overlay):
+def _included(api_id, item, overlay, job=None):
     slot = _slot(item)
-    if api_id in overlay["exclude"]:
+    # An id excludes it everywhere; "job:id" excludes one job group's copy.
+    if api_id in overlay["exclude"] or f"{job}:{api_id}" in overlay["exclude"]:
         return False
     if api_id in overlay["include"].get(slot, []):
         return True
@@ -344,7 +348,7 @@ def build(snapshot=None, overlay=None):
     for api_id, by_job in sorted(by_id.items()):
         merged = _merge_copies(api_id, by_job)
         for job, item in sorted(merged.items()):
-            if _included(api_id, item, overlay):
+            if _included(api_id, item, overlay, job):
                 records.append(_record(api_id, job, item, overlay, names, flames, layout))
     records.extend(astra_records(snapshot, overlay, by_id))
     for manual in overlay["manual"]:

@@ -113,3 +113,77 @@ test('copy from current brings over stars, flames and potential, and item extras
   {item:'warrior:ruin-force-shield',stars:18,flame:{str:1},potential:{atkPer:33}});
  assert.deepEqual(copiedCandidate({item:null},{}),{item:null});
 });
+
+test('renting sets only the ticked pieces and turns their slots on',async()=>{
+ const {freshConfig,applyRentals}=await import('../../web/pages/scouter-swap.js');
+ const config=freshConfig({slots:['face','ring_1','ring_2','totem_1'],current:{face:{item:'lotus-mark'},ring_1:{item:'giant-fear'}}});
+ assert.equal(applyRentals(config,[{id:'red-beryl-face',name:'Red Beryl Face Accessory',target:'face'},{id:'arthur-totem',name:'Arthur Totem',target:'totem_1'}]),'');
+ assert.deepEqual(config.slots.face,{enabled:true,current:{item:'lotus-mark'},candidate:{item:'red-beryl-face'}});
+ assert.deepEqual(config.slots.totem_1.candidate,{item:'arthur-totem'});
+ assert.equal(config.slots.ring_1.enabled,false);
+ assert.deepEqual(config.slots.ring_1.candidate,{});
+});
+
+test('renting two pieces into one slot changes nothing and names both',async()=>{
+ const {freshConfig,applyRentals}=await import('../../web/pages/scouter-swap.js');
+ const config=freshConfig({slots:['ring_1','ring_2'],current:{}});
+ const before=JSON.stringify(config);
+ const error=applyRentals(config,[{id:'finite-red-beryl-ring',name:'Finite Red Beryl Ring',target:'ring_1'},{id:'infinite-red-beryl-ring',name:'Infinite Red Beryl Ring',target:'ring_1'}]);
+ assert.match(error,/Finite Red Beryl Ring and Infinite Red Beryl Ring both go in the same slot/);
+ assert.equal(JSON.stringify(config),before);
+});
+
+test('rented totems keep a worn copy in place and fill empty slots before worn ones',async()=>{
+ const {totemTargets}=await import('../../web/pages/scouter-swap.js');
+ const rentals=[{id:'arthur-totem',slot:'totem'},{id:'flash-totem',slot:'totem'},{id:'red-beryl-totem',slot:'totem'},
+   {id:'red-beryl-face',slot:'face'}];
+ const slots=['totem_1','totem_2','totem_3'];
+ const config=current=>({slots:Object.fromEntries(slots.map((s,i)=>[s,{current:current[i]}]))});
+ // Arthur is worn in totem_2: it stays there, and the others take the empty slots.
+ assert.deepEqual(totemTargets(config([{item:null},{item:'arthur-totem'},{item:'jade-kettle-totem'}]),rentals,slots),
+   {'arthur-totem':'totem_2','flash-totem':'totem_1','red-beryl-totem':'totem_3'});
+ // An empty custom totem counts as an empty slot.
+ const typed={item:'custom',custom_base:{str:'20'},custom_force:{}}, blank={item:'custom',custom_base:{},custom_force:{}};
+ assert.deepEqual(totemTargets(config([typed,blank,typed]),rentals.slice(2),slots),{'red-beryl-totem':'totem_2'});
+});
+
+test('a rented ring can be the paired ring instead of taking a slot',async()=>{
+ const {applyRentals,PAIRED,restoreConfig}=await import('../../web/pages/scouter-swap.js');
+ const config={slots:{ring_4:{enabled:false,current:{item:'ring-of-restraint'},candidate:{}}},groups:[]};
+ assert.equal(applyRentals(config,[{id:'finite-red-beryl-ring',target:'ring_4'},{id:'infinite-red-beryl-ring',target:PAIRED}]),'');
+ assert.deepEqual(config.paired,{item:'infinite-red-beryl-ring'});
+ assert.equal(config.slots.ring_4.candidate.item,'finite-red-beryl-ring');
+ assert.match(applyRentals(config,[{id:'a',name:'A',target:PAIRED},{id:'b',name:'B',target:PAIRED}]),/same slot/);
+ // A saved swap keeps its paired ring.
+ const data={slots:['ring_4'],current:{ring_4:{item:'ring-of-restraint'}}};
+ assert.deepEqual(restoreConfig({slots:{},groups:[],paired:{item:'infinite-red-beryl-ring'}},data).paired,{item:'infinite-red-beryl-ring'});
+ assert.equal('paired' in restoreConfig({slots:{},groups:[]},data),false);
+});
+
+test('the rent dialog asks for default slots from the gear on screen, and delete dialogs keep their calculation',()=>{
+ const tab=fs.readFileSync(path.join(__dirname,'../../web/pages/scouter-swap.js'),'utf8');
+ assert.match(tab,/rentals=await api\.post\(`\/api\/scouter\/characters\/\$\{encodeURIComponent\(target\)\}\/swap\/rentals`,\{config\}\)/);
+ assert.match(tab,/function showRentals\(rentals\)/);
+ assert.doesNotMatch(tab.slice(tab.indexOf('function showRentals')),/data\.rentals/);
+ for(const name of ['scouter-swap.js','scouter-simulator.js','scouter-optimizer.js']){
+  const page=fs.readFileSync(path.join(__dirname,'../../web/pages',name),'utf8');
+  assert.match(page,/const baselineId=(state\.)?baseline\.id;/,name);
+  assert.match(page,/await onDeleteRun\(baselineId,run\.id\)/,name);
+ }
+});
+
+test('a current totem is worn when it is listed or a custom one has something typed in',async()=>{
+ const {totemWorn}=await import('../../web/pages/scouter-swap.js');
+ assert.equal(totemWorn({item:null}),false);
+ assert.equal(totemWorn(undefined),false);
+ assert.equal(totemWorn({item:'custom',custom_base:{},custom_force:{}}),false);
+ assert.equal(totemWorn({item:'custom',custom_base:{str:'0'},custom_force:{arcane:'10'}}),true);
+ assert.equal(totemWorn({item:'jade-kettle-totem'}),true);
+});
+
+test('the rent dialog warns when no current totem is set, and rentals say Reboot',()=>{
+ const page=fs.readFileSync(path.join(__dirname,'../../web/pages/scouter-swap.js'),'utf8');
+ assert.match(page,/data\.totems\.some\(s=>totemWorn\(config\.slots\[s\]\?\.current\)\)\?'':'<p class="sub" data-rent-totem-note>/);
+ assert.match(page,/No bonus potential on Reboot worlds\./);
+ assert.doesNotMatch(page,/Heroic/);
+});
