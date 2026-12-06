@@ -1,6 +1,7 @@
 import os
 import stat
 import subprocess
+from pathlib import Path
 
 import pytest
 from test_app import BASE, ID, client, get  # noqa: F401
@@ -119,6 +120,48 @@ def test_files_that_cannot_be_moved_back_are_kept_out_of_the_trash(client, saved
     characters.write({"id": other, "name": "Other", "class": "Shadower", "equipment": {}})
     assert remove(client, other).status_code == 200
     assert (aside / "scans" / "hat.png").exists()
+
+
+def test_stuck_files_are_kept_even_when_their_note_cannot_be_written(client, saved, monkeypatch):
+    # The marker is written before anything moves, so a failed write of the details afterwards changes nothing.
+    real_replace, real_write = os.replace, Path.write_text
+    folder, scouter = saved[0], saved[3]
+    writes = []
+
+    def replace(src, dst):
+        if os.fspath(src) == os.fspath(scouter) or os.fspath(dst) == os.fspath(folder):
+            raise PermissionError(13, "in use", os.fspath(src))
+        return real_replace(src, dst)
+
+    def write_text(self, *args, **kwargs):
+        if self.name == app.KEEP_MARKER:
+            writes.append(self)
+            if len(writes) > 1:
+                raise OSError(28, "No space left on device")
+        return real_write(self, *args, **kwargs)
+
+    monkeypatch.setattr(app.os, "replace", replace)
+    monkeypatch.setattr(Path, "write_text", write_text)
+    assert remove(client).status_code == 409
+    (aside,) = trash().iterdir()
+    assert (aside / app.KEEP_MARKER).exists() and (aside / "scans" / "hat.png").exists()
+    monkeypatch.setattr(app.os, "replace", real_replace)
+    monkeypatch.setattr(Path, "write_text", real_write)
+    other = "b" * 32
+    characters.write({"id": other, "name": "Other", "class": "Shadower", "equipment": {}})
+    assert remove(client, other).status_code == 200
+    assert (aside / "scans" / "hat.png").exists()
+
+
+def test_a_delete_that_cannot_be_marked_changes_nothing(client, saved, monkeypatch):
+    def write_text(self, *args, **kwargs):
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(Path, "write_text", write_text)
+    response = remove(client)
+    assert response.status_code == 409 and "Nothing was changed" in response.json["error"]
+    assert all(path.exists() for path in saved)
+    assert list(trash().iterdir()) == []
 
 
 @pytest.mark.parametrize("busy", ["capture", "ocr", "scouter"])

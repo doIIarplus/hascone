@@ -23,17 +23,18 @@ export function settingRows(saved, demonAvenger=false) {
   ];
 }
 // Only values that differ from the baseline are kept. Turning on a buff turns off the ones it cannot stack
-// with, as on the Inputs tab; `auto` (a Map) remembers each of those with the value it had before (undefined when it
-// was the saved one), so turning the buff off again restores what the player had. A changed guild skill level turns
-// its on/off flag on or off; back at the saved level, the flag is the saved one again.
+// with, as on the Inputs tab; `auto` (a Map) remembers each of those as {before, by}: the value it had (undefined when
+// it was the saved one) and the buff that turned it off. Turning that buff off again restores only what it displaced,
+// so two buffs that cannot stack never come back on together. A changed guild skill level turns its on/off flag on or
+// off; back at the saved level, the flag is the saved one again.
 export function changeSetting(settings, saved, path, value, auto=new Map()) {
   const next={...settings,[path]:value};
   auto.delete(path);
   const effective=key=>Object.hasOwn(next,key)?next[key]:saved[key];
   const group=path.startsWith('doping.')&&exclusiveBuffs.find(keys=>keys.includes(path.slice(7)));
   for(const key of (group||[]).map(k=>`doping.${k}`).filter(k=>k!==path&&Object.hasOwn(saved,k))){
-    if(value===true&&effective(key)){auto.set(key,Object.hasOwn(next,key)?next[key]:undefined);next[key]=false;}
-    else if(value===false&&auto.has(key)){const before=auto.get(key);if(before===undefined)delete next[key];else next[key]=before;auto.delete(key);}
+    if(value===true&&effective(key)){auto.set(key,{before:Object.hasOwn(next,key)?next[key]:undefined,by:path});next[key]=false;}
+    else if(value===false&&auto.get(key)?.by===path){const {before}=auto.get(key);if(before===undefined)delete next[key];else next[key]=before;auto.delete(key);}
   }
   const guild=guildSkills.find(([,,,index])=>path===`doping.nobless.${index}`);
   const flag=guild&&`doping.${guild[0]}`;
