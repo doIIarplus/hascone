@@ -96,7 +96,7 @@ export async function mountScouter(view,{resultId=null}={}) {
         <div class="sc-more"><button class="btn btn-ghost" id="sc-more" aria-haspopup="menu" aria-expanded="false" aria-controls="sc-more-menu" aria-label="More Scouter actions" title="More Scouter actions">⋯</button><div class="sc-more-menu" id="sc-more-menu" role="menu" aria-labelledby="sc-more" hidden><button type="button" role="menuitem" id="sc-preset-export">Export to MapleScouter</button><button type="button" role="menuitem" id="sc-prep" title="MapleScouter’s input page, with each class’s preparation steps">Preparation guide ↗</button></div></div></div>
     </div><div id="sc-progress" role="status" aria-live="polite"></div></section>
     <div id="sc-problem" class="sc-problem" role="alert"></div><nav class="fl-subtabs sc-tabs" role="tablist" aria-label="Scouter view"><button class="btn" id="sc-tab-inputs" role="tab" aria-controls="sc-panel-inputs" data-sc-tab="inputs">Inputs</button><button class="btn" id="sc-tab-results" role="tab" aria-controls="sc-panel-results" data-sc-tab="results">Results</button><button class="btn" id="sc-tab-simulator" role="tab" aria-controls="sc-panel-simulator" data-sc-tab="simulator">Simulator</button><button class="btn" id="sc-tab-swap" role="tab" aria-controls="sc-panel-swap" data-sc-tab="swap">Item swap</button><button class="btn" id="sc-tab-hyper" role="tab" aria-controls="sc-panel-hyper" data-sc-tab="hyper">Hyper stats</button><button class="btn" id="sc-tab-hexastat" role="tab" aria-controls="sc-panel-hexastat" data-sc-tab="hexastat">HEXA Stat</button><button class="btn" id="sc-tab-suggestions" role="tab" aria-controls="sc-panel-suggestions" data-sc-tab="suggestions">Compare upgrades</button><button class="btn" id="sc-tab-efficiencies" role="tab" aria-controls="sc-panel-efficiencies" data-sc-tab="efficiencies">Efficiencies</button></nav><div class="sc-layout"><section class="sc-inputs" id="sc-panel-inputs" role="tabpanel" aria-labelledby="sc-tab-inputs"><div class="sc-section-title"><h2>Inputs</h2><span class="sub" id="sc-missing"></span><span class="sub sc-save-status" id="sc-save-status" role="status" aria-live="polite">Saved</span></div>
-      <div id="sc-missing-links" class="sc-missing-links"></div><div id="sc-fields"></div></section><section class="sc-results" id="sc-panel-results" role="tabpanel" aria-labelledby="sc-tab-results"><div class="sc-section-title"><h2>Results</h2></div>
+      <div id="sc-missing-links" class="sc-missing-links"></div><p class="sc-warning" id="sc-inputs-locked" role="status" hidden></p><div id="sc-fields"></div></section><section class="sc-results" id="sc-panel-results" role="tabpanel" aria-labelledby="sc-tab-results"><div class="sc-section-title"><h2>Results</h2></div>
       <div class="sub sc-note">Scores come directly from MapleScouter. Calculations save a snapshot of these inputs.</div>
       <div class="sc-snapshot-toolbar"><select class="input" id="sc-history" aria-label="Saved calculation"></select><form id="sc-name-form"><input class="input" id="sc-snapshot-name" aria-label="Snapshot name" maxlength="80" placeholder="Snapshot name (optional)"><button class="btn" type="submit">Save name</button></form><button class="btn sc-delete-snapshot" id="sc-delete-snapshot" type="button" aria-label="Delete saved calculation">Delete</button></div><div id="sc-output"></div></section><section id="sc-panel-simulator" role="tabpanel" aria-labelledby="sc-tab-simulator"></section><section id="sc-panel-swap" role="tabpanel" aria-labelledby="sc-tab-swap"></section><section id="sc-panel-hyper" role="tabpanel" aria-labelledby="sc-tab-hyper"></section><section id="sc-panel-hexastat" role="tabpanel" aria-labelledby="sc-tab-hexastat"></section><section id="sc-panel-suggestions" role="tabpanel" aria-labelledby="sc-tab-suggestions"></section><section id="sc-panel-efficiencies" role="tabpanel" aria-labelledby="sc-tab-efficiencies"></section></div>`;
   const q = s => view.querySelector(s);
@@ -211,7 +211,16 @@ export async function mountScouter(view,{resultId=null}={}) {
     return [...q('#sc-fields').querySelectorAll('[data-path]')].filter(el=>el.value===''||!el.validity.valid).length
       + [...q('#sc-fields').querySelectorAll('[data-cycle]')].filter(el=>values[el.dataset.cycle]==null).length;
   }
+  // Background scan readings save into these inputs. While any are processing (and not stuck), the form is locked,
+  // so a change can't be typed between a capture and its save and then lost to the reading. An action locks it too.
+  function lockInputs() {
+    const reading=readsPending>0, note=q('#sc-inputs-locked'), fields=q('#sc-fields');
+    fields.inert=pending||reading;fields.classList.toggle('sc-reading-lock',reading);
+    note.hidden=!reading;
+    note.textContent=reading?`Inputs are locked while ${readsPending} scan reading${readsPending===1?' is':'s are'} processed, so a reading can't overwrite a change you make. They unlock when ${readsPending===1?'it is':'they are'} saved.`:'';
+  }
   function refreshMissing() {
+    lockInputs();
     q('#sc-fields').querySelectorAll('[data-path]').forEach(el=>{
       const invalid=el.type==='number'&&(el.value===''||!el.validity.valid);
       el.closest('.sc-field')?.classList.toggle('sc-missing',invalid);
@@ -396,10 +405,10 @@ export async function mountScouter(view,{resultId=null}={}) {
   async function action(fn) {
     if (pending) return;
     pollGeneration++;
-    pending=true;q('#sc-character').disabled=true;q('#sc-scan').disabled=true;q('#sc-fields').inert=true;
+    pending=true;q('#sc-character').disabled=true;q('#sc-scan').disabled=true;
     refreshMissing();
     try { await fn(); } catch(e) { status(e.message);toast(e.message,'danger'); }
-    finally { if (!disposed) {pending=false;q('#sc-character').disabled=false;q('#sc-scan').disabled=false;q('#sc-fields').inert=false;refreshMissing();} }
+    finally { if (!disposed) {pending=false;q('#sc-character').disabled=false;q('#sc-scan').disabled=false;refreshMissing();} }
   }
   function markEdited() {
     dirty=Object.keys(draft).length>0;
