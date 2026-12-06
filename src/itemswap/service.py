@@ -42,10 +42,10 @@ def rental_targets(current, alone=False):
     """Default slot for each rental piece: the slot it most likely replaces, never a guess between two set pieces
     when a slot outside any tracked set is free. With `alone`, a rental ring's slot when the other one is not rented."""
     def in_set(slot):
-        piece = sets._piece(current.get(slot))
+        piece = sets._piece(current.get(slot), slot)
         return piece[1] if piece else []
 
-    counts = sets.count([sets._piece(side) for side in current.values()])
+    counts = sets.count([sets._piece(side, slot) for slot, side in current.items()])
 
     def weight(slot):
         return min((counts.get(set_id, 0) for set_id in in_set(slot)), default=0)

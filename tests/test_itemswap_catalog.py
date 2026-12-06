@@ -39,6 +39,8 @@ def test_saved_snapshot_rebuilds_the_committed_catalog_exactly():
         (lambda d: d["items"][0].update(addons=[{"id": "x", "label": "X", "max": 0, "per": {}}]), "add-on"),
         (lambda d: d["items"][0].pop("flame"), "missing"),
         (lambda d: d["items"][0].update(classes=["nobody"]), "unknown classes"),
+        (lambda d: next(i for i in d["items"] if i["id"] == "red-beryl-face")["rental"].update(
+            potential={"default": ["mainStatPer"]}), "invalid rental potential"),
     ],
 )
 def test_malformed_catalog_rejected(change, message):

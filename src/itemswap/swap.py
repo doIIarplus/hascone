@@ -191,6 +191,16 @@ def rings(slots, before, paired=None):
         for kind in PAIRABLE:
             if kind not in hosts_before:
                 after[kind] = 0
+    # A Restraint or Continuous Ring swapped for the other type in its own slot is not lost: it becomes the paired
+    # ring of its replacement (in place of the player's own paired ring), unless another paired ring is picked.
+    if not (paired and paired.get("item")):
+        for entry in ring_slots.values():
+            if not swapped(entry):
+                continue
+            old = (_ring_type(entry.get("current")) or {}).get("type")
+            new = (_ring_type(entry.get("candidate")) or {}).get("type")
+            if old in PAIRABLE and new in PAIRABLE and old != new and old not in hosts_after:
+                after[old] = before[old]
     if paired and paired.get("item"):
         ring = _ring_type(paired)
         kind = (ring or {}).get("type")
@@ -283,6 +293,34 @@ def _group_warnings(groups):
     flagged = [n for n in names if SET_WORDS.search(n) or pattern.search(n)]
     return [f"Set effects are now counted automatically. Check that the custom group “{name}” does not count "
             "a set effect twice." for name in flagged]
+
+
+TOTEM_WARNING = ("Totems are not scanned, and your stats already include the totems you wear. No current totem is "
+                 "set, so the candidate totems count in full; if you wear totems, pick them as the current totems.")
+
+
+def _number_or_zero(value):
+    try:
+        return number(value, "")
+    except ValueError:
+        return 0
+
+
+def _totem_warnings(slots):
+    """A totem candidate over an empty slot is a pure gain; only right when the player wears no totems at all."""
+    def worn(side):
+        side = side or {}
+        if side.get("item") != "custom":
+            return bool(side.get("item"))
+        # A custom totem with nothing typed is no totem, as the editor shows it.
+        typed = [*(side.get("custom_base") or {}).values(), *(side.get("custom_force") or {}).values()]
+        return any(_number_or_zero(v) for v in typed)
+
+    totems = [slots[s] for s in TOTEM_SLOTS if s in slots]
+    if any(worn(e.get("current")) for e in totems):
+        return []
+    adding = any(e.get("enabled") and (e.get("candidate") or {}).get("item") for e in totems)
+    return [TOTEM_WARNING] if adding else []
 
 
 def _duplicates(slots):
@@ -386,7 +424,8 @@ def compute(class_info, config, context=None):
     if (not any(e.get("enabled") for e in slots.values()) and not any(g.get("enabled") for g in config.get("groups", []))
             and not (config.get("paired") or {}).get("item")):
         result["blockers"].append("Turn on at least one slot swap or custom stat group.")
-    result["warnings"] = _duplicates(slots) + ring["warnings"] + _group_warnings(config.get("groups", []))
+    result["warnings"] = (_duplicates(slots) + ring["warnings"] + _group_warnings(config.get("groups", []))
+                          + _totem_warnings(slots))
     result["set_hint"] = _set_hint(slots)
     return result
 

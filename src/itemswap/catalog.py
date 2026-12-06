@@ -101,7 +101,7 @@ def _validate_extras(item, where):
             if not isinstance(groups, dict) or set(groups) - {"default", "xenon"} or "default" not in groups:
                 raise ValueError(f"{where} has an invalid rental {part}")
             for values in groups.values():
-                if not set(values) <= allowed or not all(type(v) is int and v >= 0 for v in values.values()):
+                if not isinstance(values, dict) or not set(values) <= allowed or not all(type(v) is int and v >= 0 for v in values.values()):
                     raise ValueError(f"{where} has an invalid rental {part}")
         if item["flame"] or item["potential"] or item["starforce"]:
             raise ValueError(f"{where} is a rental and cannot be upgraded")

@@ -15,6 +15,9 @@ TIER_KEYS = {"allStat", "att", "bossDmg", "ignoreGuard", "criDmg", "job_stats"}
 KINDS = {"boss", "armor", "gollux", "rental", "totem"}
 # A lucky item counts toward an armor set only once that set has this many real pieces.
 LUCKY_MINIMUM = 3
+# Armor set name prefixes ("Eternal ", "AbsoLab ") only name set pieces in these slots: Eternal Time Emblem and the
+# AbsoLab/Arcane Umbra kataras (secondaries) share the prefix but are not set members.
+PREFIX_PARTS = {"hat", "top", "bottom", "shoulder", "cape", "gloves", "shoes"}
 
 
 def validate(data):
@@ -49,16 +52,21 @@ def _member_names():
     return {entry["id"]: {catalog.normalize(n) for n in entry.get("members", [])} for entry in table()["sets"]}
 
 
-def sets_of(names, label=None, weapon=False):
-    """Ids of the sets an item belongs to, from its catalog set label or any of its names."""
+def sets_of(names, label=None, weapon=False, part=None):
+    """Ids of the sets an item belongs to, from its catalog set label or any of its names.
+
+    `part` is the item's slot ("hat", "emblem"...): set prefixes only count in armor slots, or for the weapon. With no
+    part (a name alone) they count anywhere."""
     found = []
+    prefixed = weapon or part is None or part in PREFIX_PARTS
     for entry in table()["sets"]:
         if label is not None:
             hit = label == entry.get("catalog_label")
         else:
             keys = {catalog.normalize(n) for n in names if n}
             hit = bool(keys & _member_names()[entry["id"]]) or any(
-                _starts(n, entry.get("prefixes", [])) or (weapon and _starts(n, entry.get("weapon_prefixes", [])))
+                (prefixed and _starts(n, entry.get("prefixes", [])))
+                or (weapon and _starts(n, entry.get("weapon_prefixes", [])))
                 for n in names
             )
         if hit:
@@ -70,21 +78,34 @@ def is_lucky_weapon(name):
     return _starts(name, table()["lucky_weapon_prefixes"])
 
 
-def _piece(side):
-    """(identity, set ids, lucky, job) for one swap side, or None for an empty slot. The job is the listed
-    item's job group, or None for a scanned item, so a set's job stats can follow the piece."""
+@lru_cache(maxsize=1)
+def _jobs_by_name():
+    """Normalized item name -> its job group, for names that belong to one job only."""
+    jobs = {}
+    for record in catalog.database()["items"]:
+        for name in (record["name"], *record["aliases"]):
+            jobs.setdefault(catalog.normalize(name), set()).add(record.get("job"))
+    return {name: next(iter(found)) for name, found in jobs.items() if len(found) == 1}
+
+
+def _piece(side, slot=None):
+    """(identity, set ids, lucky, job) for one swap side in `slot`, or None for an empty slot. The job is the
+    item's job group (for a scanned item, that of the listed item with its name, if any), so a set's job stats can
+    follow the piece."""
     item = (side or {}).get("item")
     if not item:
         return None
     record = catalog.by_id().get(item) if item != "custom" else None
     if record:
         label = record.get("set_label")
-        ids = sets_of([], label) if label else sets_of([record["name"], *record["aliases"]])
+        ids = sets_of([], label) if label else sets_of([record["name"], *record["aliases"]], part=record["slot"])
         return record["id"], ids, bool(side.get("lucky")), record.get("job")
     name = side.get("scanned_name")
     if not name:
         return None
-    return catalog.normalize(name), sets_of([name]), bool(side.get("lucky")), None
+    part = slot.split("_")[0] if slot else None
+    key = catalog.normalize(name)
+    return key, sets_of([name], part=part), bool(side.get("lucky")), _jobs_by_name().get(key)
 
 
 def count(pieces):
@@ -142,9 +163,9 @@ def effects(class_info, slots, fixed=()):
             piece = (catalog.normalize(name), weapon, is_lucky_weapon(name), None)
             before.append(piece)
             after.append(piece)
-    for entry in slots.values():
-        current = _piece(entry.get("current"))
-        candidate = _piece(entry.get("candidate")) if entry.get("enabled") else current
+    for slot, entry in slots.items():
+        current = _piece(entry.get("current"), slot)
+        candidate = _piece(entry.get("candidate"), slot) if entry.get("enabled") else current
         before.append(current)
         after.append(candidate)
     old, new = count(before), count(after)

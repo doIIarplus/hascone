@@ -152,7 +152,44 @@ def test_root_abyss_two_set_stats_follow_the_job():
 def test_scanned_overall_counts_as_one_piece():
     side = {"item": "custom", "scanned_name": "AbsoLab Knight Suit"}
     assert sets._piece(side)[1] == ["absolab"]
+    assert sets._piece(side, "top")[1] == ["absolab"]
     assert sets.count([sets._piece(side), sets._piece({"item": "warrior:abs-cape"})]) == {"absolab": 2}
+
+
+@pytest.mark.parametrize("item", ["warrior:eternal-time-emblem", "thief:abs-katara", "thief:acs-katara",
+                                  "magician:abs-fan", "magician:acs-fan"])
+def test_set_prefixes_outside_armor_slots_are_not_set_pieces(item):
+    assert sets._piece({"item": item})[1] == []
+
+
+def test_scanned_eternal_time_emblem_is_not_an_eternal_piece():
+    emblem = {"item": "custom", "scanned_name": "Eternal Time Emblem"}
+    assert sets._piece(emblem, "emblem")[1] == []
+    rows = sets.effects(HERO, worn(ETERNAL, {"emblem": {"item": "warrior:gold-maple-leaf-emblem"}})
+                        | {"emblem": {"enabled": True, "current": emblem,
+                                      "candidate": {"item": "warrior:gold-maple-leaf-emblem"}}})
+    assert row(rows, "eternal") is None
+
+
+def test_genesis_weapon_counts_once_toward_eternal_even_as_a_lucky_item():
+    # Three Eternal armor pieces and a Genesis weapon are 4 Eternal pieces, never 5.
+    rows = sets.effects(HERO, worn(dict(list(ETERNAL.items())[:2]), {"bottom": ETERNAL["bottom"]}), ["Genesis Lapis"])
+    assert (row(rows, "eternal")["before"], row(rows, "eternal")["after"]) == (3, 4)
+
+
+def test_scanned_root_abyss_job_stats_follow_the_piece_for_xenon():
+    xenon = profiles.class_info("Xenon")
+    pirate = {"hat": {"enabled": False, "current": {"item": "custom", "scanned_name": "Royal Wanderer Hat"},
+                      "candidate": {}},
+              "top": {"enabled": True, "current": {"item": None},
+                      "candidate": {"item": "custom", "scanned_name": "Eagle Eye Wanderer Coat"}}}
+    assert sets._piece(pirate["hat"]["current"], "hat")[3] == "pirate"
+    thief = {**pirate, "hat": {**pirate["hat"], "current": {"item": "custom", "scanned_name": "Royal Assassin Hood"}},
+             "top": {**pirate["top"], "candidate": {"item": "custom", "scanned_name": "Eagle Eye Assassin Shirt"}}}
+    ra = next(e for e in sets.table()["sets"] if e["id"] == "root_abyss")
+    assert row(sets.effects(xenon, pirate), "root_abyss")["delta"] == sets.bonus(ra, 2, xenon, "pirate")
+    assert row(sets.effects(xenon, thief), "root_abyss")["delta"] == sets.bonus(ra, 2, xenon, "thief")
+    assert sets.bonus(ra, 2, xenon, "pirate") != sets.bonus(ra, 2, xenon, "thief")
 
 
 def test_gollux_tiers_count_separately():

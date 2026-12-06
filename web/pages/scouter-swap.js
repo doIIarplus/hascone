@@ -65,9 +65,10 @@ export function applyRentals(config,picks){
 
 // Default slots for rented totems, from the totems the player has set: a totem already worn stays in its slot,
 // then empty slots fill first, so a worn totem is replaced only when no slot is free.
+// A current totem the player has set: a listed one, or a custom one with something typed in.
+export const totemWorn = c => !!c?.item&&(c.item!=='custom'||[...Object.values(c.custom_base||{}),...Object.values(c.custom_force||{})].some(v=>Number(v)));
 export function totemTargets(config,rentals,slots){
-  const typed=c=>[...Object.values(c.custom_base||{}),...Object.values(c.custom_force||{})].some(v=>Number(v));
-  const empty=s=>{const c=config.slots[s]?.current;return !c?.item||(c.item==='custom'&&!typed(c));};
+  const empty=s=>!totemWorn(config.slots[s]?.current);
   const pieces=rentals.filter(r=>r.slot==='totem'), taken=new Set(), result={};
   const place=(r,s)=>{if(s){result[r.id]=s;taken.add(s);}};
   for(const r of pieces)place(r,slots.find(s=>!taken.has(s)&&config.slots[s]?.current?.item===r.id));
@@ -191,7 +192,7 @@ export function createSwap(view,{onRun,onBaseline,onDeleteRun,loadIcons}) {
     const flameText=[flame.main?`${cls().main} +${flame.main}`:'',flame.sub?`${cls().sub} +${flame.sub}`:'',
       ...STATS.filter(k=>flame[k]).map(k=>`${k.toUpperCase()} +${flame[k]}`),flame.allStatPer?`All stat +${flame.allStatPer}%`:'',flame.att?`${att()} +${flame.att}`:''].filter(Boolean).join(', ');
     const potText=b=>Object.entries(b).map(([k,v])=>`${short(k)} +${v}`).join(', ');
-    return `Fixed flame: ${flameText}. Potential: ${potText(pot)}.${data.interactive?` Bonus potential: ${potText(bonus)}.`:' No bonus potential on Heroic worlds.'}`;
+    return `Fixed flame: ${flameText}. Potential: ${potText(pot)}.${data.interactive?` Bonus potential: ${potText(bonus)}.`:' No bonus potential on Reboot worlds.'}`;
   }
   function totalLine(slot,which){
     const total=preview?.slots?.[slot]?.[which];
@@ -359,7 +360,7 @@ export function createSwap(view,{onRun,onBaseline,onDeleteRun,loadIcons}) {
     const group=(title,slots)=>{const list=rentals.filter(r=>slots.includes(r.slot));return list.length?`<section><h3>${title}</h3><div class="sc-rent-tiles">${list.map(tile).join('')}</div></section>`:'';};
     dialog.innerHTML=`<h2>Rent Red Beryl gear</h2><p class="sub">Click the pieces you would rent; hover one to see what it replaces. Set effects are counted automatically. The two rings share one slot: one replaces your Ring of Restraint or Continuous Ring, the other is paired with it.</p>
       <p class="sc-actions"><button class="btn btn-sm" type="button" data-rent-all>Select all</button><button class="btn btn-sm" type="button" data-rent-none>Select none</button></p>
-      ${group('Accessories',['face','eye','earring','pendant','belt'])}<div class="sc-rent-row">${group('Rings',['ring'])}${group('Totems',['totem'])}</div><p class="warn" role="alert"></p>
+      ${group('Accessories',['face','eye','earring','pendant','belt'])}<div class="sc-rent-row">${group('Rings',['ring'])}${group('Totems',['totem'])}</div>${data.totems.some(s=>totemWorn(config.slots[s]?.current))?'':'<p class="sub" data-rent-totem-note>Totems are not scanned and no current totem is set, so rented totems count in full. If you wear totems, set them in the Totems row first.</p>'}<p class="warn" role="alert"></p>
       <footer><button class="btn" data-cancel>Cancel</button><button class="btn btn-primary" data-rent-apply>Rent selected</button></footer>`;
     document.body.append(dialog);dialog.showModal();
     dialog.addEventListener('close',()=>dialog.remove(),{once:true});

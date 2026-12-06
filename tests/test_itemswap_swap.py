@@ -363,6 +363,23 @@ def test_totem_slots_are_swappable_and_an_empty_current_totem_is_a_full_gain():
     assert "whole numbers of 0 or more" in bad["blockers"][0]
 
 
+def test_a_totem_over_empty_totem_slots_warns_that_it_counts_in_full():
+    assert swap.TOTEM_WARNING in rent("totem_1", "arthur-totem")["warnings"]
+    # A custom current totem with nothing typed is still no totem.
+    blank = config(totem_1={"enabled": True, "current": {"item": "custom", "custom_base": {}, "custom_force": {}},
+                            "candidate": {"item": "arthur-totem"}})
+    assert swap.TOTEM_WARNING in swap.compute(HERO, blank)["warnings"]
+    # Any totem set as worn, in any totem slot, means the player filled them in.
+    worn = config(totem_1={"enabled": False, "current": {"item": "jade-kettle-totem"}},
+                  totem_2={"enabled": True, "current": {"item": None}, "candidate": {"item": "arthur-totem"}})
+    assert swap.TOTEM_WARNING not in swap.compute(HERO, worn)["warnings"]
+    typed = config(totem_1={"enabled": True, "current": {"item": "custom", "custom_base": {"str": 5}},
+                            "candidate": {"item": "arthur-totem"}})
+    assert swap.TOTEM_WARNING not in swap.compute(HERO, typed)["warnings"]
+    # No totem candidate, no warning.
+    assert swap.TOTEM_WARNING not in rent("face", "red-beryl-face")["warnings"]
+
+
 def test_totems_already_worn_count_toward_their_set():
     # Wearing Arthur and Flash already: renting the Red Beryl Totem completes the 3-set.
     cfg = config(totem_1={"enabled": False, "current": {"item": "arthur-totem"}},
@@ -570,6 +587,24 @@ def test_paired_ring_replaces_the_players_own_and_takes_no_slot():
                                       "groups": [], "paired": {"item": "infinite-red-beryl-ring"}},
                                {"rings": {"restraint": "6", "continuous": "0"}})
     assert paired_only["ring_settings"] == {"special.continuosRing": "4"} and not paired_only["blockers"]
+
+
+def test_slot_ring_swapped_for_the_other_type_becomes_the_paired_ring():
+    # Restraint Lv. 4 in the slot with your own Continuous Lv. 3 paired: the Infinite ring takes the slot and your
+    # Restraint rides along in place of your own Continuous Ring.
+    cfg = config(ring_4={"enabled": True, "current": {"item": "ring-of-restraint"},
+                         "candidate": {"item": "infinite-red-beryl-ring"}})
+    result = swap.compute(HERO, cfg, {"rings": {"restraint": "4", "continuous": "3"}})
+    assert result["ring_settings"] == {"special.continuosRing": "4"} and not result["blockers"]
+    # A paired ring picked by hand still wins.
+    cfg["paired"] = {"item": "finite-red-beryl-ring"}
+    result = swap.compute(HERO, cfg, {"rings": {"restraint": "6", "continuous": "3"}})
+    assert result["ring_settings"] == {"special.restraintRing": "4", "special.continuosRing": "4"}
+    # Swapped for a non-special ring, it is still lost along with your paired ring.
+    cfg = config(ring_4={"enabled": True, "current": {"item": "ring-of-restraint"},
+                         "candidate": {"item": "giant-fear"}})
+    result = swap.compute(HERO, cfg, {"rings": {"restraint": "4", "continuous": "3"}})
+    assert result["ring_settings"] == {"special.restraintRing": "0", "special.continuosRing": "0"}
 
 
 def test_paired_ring_needs_the_other_ring_in_a_slot():

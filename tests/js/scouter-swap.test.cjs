@@ -171,3 +171,19 @@ test('the rent dialog asks for default slots from the gear on screen, and delete
   assert.match(page,/await onDeleteRun\(baselineId,run\.id\)/,name);
  }
 });
+
+test('a current totem is worn when it is listed or a custom one has something typed in',async()=>{
+ const {totemWorn}=await import('../../web/pages/scouter-swap.js');
+ assert.equal(totemWorn({item:null}),false);
+ assert.equal(totemWorn(undefined),false);
+ assert.equal(totemWorn({item:'custom',custom_base:{},custom_force:{}}),false);
+ assert.equal(totemWorn({item:'custom',custom_base:{str:'0'},custom_force:{arcane:'10'}}),true);
+ assert.equal(totemWorn({item:'jade-kettle-totem'}),true);
+});
+
+test('the rent dialog warns when no current totem is set, and rentals say Reboot',()=>{
+ const page=fs.readFileSync(path.join(__dirname,'../../web/pages/scouter-swap.js'),'utf8');
+ assert.match(page,/data\.totems\.some\(s=>totemWorn\(config\.slots\[s\]\?\.current\)\)\?'':'<p class="sub" data-rent-totem-note>/);
+ assert.match(page,/No bonus potential on Reboot worlds\./);
+ assert.doesNotMatch(page,/Heroic/);
+});
