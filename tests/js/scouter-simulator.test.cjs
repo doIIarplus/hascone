@@ -37,6 +37,22 @@ test('only changed settings are kept, and buffs that cannot stack turn each othe
  assert.deepEqual(changeSetting(settings,saved,'doping.fish',false,mine),{'doping.apple':false});
  // A guild skill at level 0 turns its flag off too.
  assert.deepEqual(changeSetting({},saved,'doping.nobless.0','0'),{'doping.nobless.0':'0','doping.noblessBoss':false});
+ // Back at the saved level, the flag is the saved one even where the save had it off at a level above 0.
+ const off={...saved,'doping.noblessBoss':false};
+ settings=changeSetting({},off,'doping.nobless.0','10');
+ assert.deepEqual(settings,{'doping.nobless.0':'10','doping.noblessBoss':true});
+ assert.deepEqual(changeSetting(settings,off,'doping.nobless.0','15'),{});
+});
+
+test('the Simulator leaves out tiles for buffs the saved calculation has no input for',async()=>{
+ const {buffTiles,ringTiles}=await import('../../web/pages/scouter-inputs.js');
+ const include=p=>Object.hasOwn(saved,p);
+ const sim=buffTiles(saved,false,{attr:'sim-setting',include});
+ assert.match(sim,/data-sim-setting="doping\.urus"/);
+ // Sayram's Elixir is a buff tile on the Inputs tab, but this save has no input for it.
+ assert.match(buffTiles(saved,false),/data-path="doping\.sayram"/);
+ assert.doesNotMatch(sim,/doping\.sayram/);
+ assert.doesNotMatch(ringTiles(saved,{include:()=>false}),/sc-site-tile/);
 });
 
 test('the Simulator buff tiles are the Inputs tab tiles with their own ids and attribute',async()=>{
@@ -68,4 +84,7 @@ test('saved simulations can be deleted like saved swaps and checks',()=>{
  assert.match(sim,/q\('#sc-sim-delete'\)\.hidden=!records\.some\(r=>r\.id===selected\);/);
  assert.match(sim,/await onDeleteRun\(baselineId,run\.id\)/);
  assert.match(scouter,/api\.delete\(`\$\{endpoint\(\)\}\/history\/\$\{encodeURIComponent\(resultId\)\}\/simulations\/\$\{encodeURIComponent\(runId\)\}`\)/);
+ // Once deleted, a failed refresh is a toast, not an error in the dialog that offers to delete again.
+ assert.match(scouter,/const reloadAfterDelete=\(\)=>load\(\)\.catch\(error=>toast\(error\.message,'danger'\)\);/);
+ assert.equal((scouter.match(/onDeleteRun:async\(resultId,runId\)=>\{\s*await api\.delete\([^\n]*\);\s*reloadAfterDelete\(\);/g)||[]).length,4);
 });

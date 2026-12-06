@@ -151,13 +151,22 @@ def test_body_applies_settings_to_the_inputs_and_simulator_selections():
     assert user["special"]["restraintRing"] == "2" and user["doping"]["urus"] is False
 
 
+def test_stat_potion_follows_its_amount_in_a_scenario():
+    user = _case_user()
+    user["doping"]["stat"], user["doping"]["statPotion"] = "0", True
+    assert simulator.body(user, {}, {"stat.level": "280"})["userStat"]["doping"]["statPotion"] is False
+    assert simulator.body(user, {}, {"doping.stat": "30"})["userStat"]["doping"]["statPotion"] is True
+
+
 def test_settings_are_validated_and_only_changes_are_kept():
     user = _case_user()
     assert simulator.clean_settings({"stat.level": user["stat"]["level"]}, user) == {}
     assert simulator.clean_settings({"special.restraintRing": "3.0"}, user) == {"special.restraintRing": "3"}
     for bad, message in (({"special.restraintRing": "9"}, "0 to 6"), ({"stat.level": "0"}, "1 to 300"),
                          ({"stat.dmg": "5"}, "Unsupported"), ({"doping.urus": "yes"}, "on or off"),
-                         ({"doping.nobless.0": "16"}, "0 to 15"), ({"stat.arcaneForce": "1.5"}, "whole number")):
+                         ({"doping.nobless.0": "16"}, "0 to 15"), ({"stat.arcaneForce": "1.5"}, "whole number"),
+                         # No known range, and the potion flag follows its amount.
+                         ({"doping.criDmgRing": "3"}, "Unsupported"), ({"doping.statPotion": True}, "Unsupported")):
         with pytest.raises(ValueError, match=message):
             simulator.clean_settings(bad, user)
     settings = simulator.settings_of(user)

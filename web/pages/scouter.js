@@ -115,12 +115,14 @@ export async function mountScouter(view,{resultId=null}={}) {
     q('#sc-verify')?.addEventListener('click',verifyConnection);
     q('#sc-fix-input')?.addEventListener('click',()=>{showTab('inputs');const field=target?(q(`[data-path="${target}"]`)||(target.startsWith('hexa.')?q('[data-path^="hexa."]'):null)):q('[aria-invalid="true"]');revealSection(field);field?.scrollIntoView({block:'center'});field?.focus({preventScroll:true});});
   };
+  // The run is already deleted: a failed refresh is reported on its own, not as a delete the dialog offers to retry.
+  const reloadAfterDelete=()=>load().catch(error=>toast(error.message,'danger'));
   const simulator=createSimulator(q('#sc-panel-simulator'),{
     loadIcons,
     onBaseline:resultId=>{selectedResult=resultId;renderResults();},
     onDeleteRun:async(resultId,runId)=>{
       await api.delete(`${endpoint()}/history/${encodeURIComponent(resultId)}/simulations/${encodeURIComponent(runId)}`);
-      await load();
+      reloadAfterDelete();
     },
     onRun:async(resultId,changes,settings={})=>{
       const state=await api.post(`${endpoint()}/simulate`,{result_id:resultId,changes,settings});
@@ -132,7 +134,7 @@ export async function mountScouter(view,{resultId=null}={}) {
     onBaseline:resultId=>{selectedResult=resultId;renderResults();},
     onDeleteRun:async(resultId,runId)=>{
       await api.delete(`${endpoint()}/history/${encodeURIComponent(resultId)}/swaps/${encodeURIComponent(runId)}`);
-      await load();
+      reloadAfterDelete();
     },
     onRun:async(resultId,config)=>{
       const state=await api.post(`${endpoint()}/swap/simulate`,{result_id:resultId,config});
@@ -144,7 +146,7 @@ export async function mountScouter(view,{resultId=null}={}) {
     onBaseline:resultId=>{selectedResult=resultId;renderResults();},
     onDeleteRun:async(resultId,runId)=>{
       await api.delete(`${endpoint()}/history/${encodeURIComponent(resultId)}/hyper/${encodeURIComponent(runId)}`);
-      await load();
+      reloadAfterDelete();
     },
     onRun:async(resultId,settings)=>{
       const state=await api.post(`${endpoint()}/hyper/verify`,{result_id:resultId,settings});
@@ -156,7 +158,7 @@ export async function mountScouter(view,{resultId=null}={}) {
     onBaseline:resultId=>{selectedResult=resultId;renderResults();},
     onDeleteRun:async(resultId,runId)=>{
       await api.delete(`${endpoint()}/history/${encodeURIComponent(resultId)}/hexa-stat/${encodeURIComponent(runId)}`);
-      await load();
+      reloadAfterDelete();
     },
     onRun:async(resultId,settings)=>{
       const state=await api.post(`${endpoint()}/hexa-stat/verify`,{result_id:resultId,settings});

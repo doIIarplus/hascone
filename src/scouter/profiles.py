@@ -410,6 +410,16 @@ def save_scan(identifier, readings, errors, started, *, links=None, shine=None):
         pass  # An unreadable scanned level stays in Scouter for the user to review.
 
 
+# Special skill ring input -> its calculated ring record, which the public input form keeps at the same level.
+SEED_RINGS = {
+    "restraintRing": "restraintRing",
+    "weaponRing": "weaponRing",
+    "continuosRing": "continuosRing",
+    "ringOfSum": "ringOfSum",
+    "riskTaker": "riskTakerRing",
+}
+
+
 def payload(data):
     user = effective(data)
     missing = [p for p, v in flatten(user).items() if v is None]
@@ -420,13 +430,7 @@ def payload(data):
     if float(user["stat"]["ignoreDef"]) >= 100:
         raise ValueError("Ignore defense must be below 100%")
     # Mirror the public input form's ring levels in its calculated ring records.
-    for source, target in {
-        "restraintRing": "restraintRing",
-        "weaponRing": "weaponRing",
-        "continuosRing": "continuosRing",
-        "ringOfSum": "ringOfSum",
-        "riskTaker": "riskTakerRing",
-    }.items():
+    for source, target in SEED_RINGS.items():
         user["seedRing"][target]["level"] = user["special"][source]
     # The stat potion has one control, its amount; older saves could disagree.
     user["doping"]["statPotion"] = float(user["doping"]["stat"]) > 0

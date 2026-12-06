@@ -18,16 +18,16 @@ export function siteTile(values,path,label,image,{max=30,checkOnly=false,attr='p
 
 // The Oz rings section's tiles (special skill ring levels 0-6). `options` work as for `buffTiles`.
 export function ringTiles(values, options={}) {
-  const {note=()=>'',changed=()=>false,...rest} = options;
-  return rings.map(([key,label,img])=>siteTile(values,`special.${key}`,label,`seedring_${img}.png`,
+  const {note=()=>'',changed=()=>false,include=()=>true,...rest} = options;
+  return rings.filter(([key])=>include(`special.${key}`)).map(([key,label,img])=>siteTile(values,`special.${key}`,label,`seedring_${img}.png`,
     {...rest,max:6,note:note(`special.${key}`),changed:changed(`special.${key}`)})).join('');
 }
 
 // The Buffs section's tiles, in the website's order. `options` go to every tile; `options.note(path)` and
-// `options.changed(path)` mark single tiles.
+// `options.changed(path)` mark single tiles, and `options.include(path)` leaves out the tiles it refuses.
 export function buffTiles(values, demonAvenger, options={}) {
-  const {note=()=>'',changed=()=>false,...rest} = options;
-  const tile = (path,label,image,extra) => siteTile(values,path,label,image,{...rest,...extra,note:note(path),changed:changed(path)});
+  const {note=()=>'',changed=()=>false,include=()=>true,...rest} = options;
+  const tile = (path,label,image,extra) => include(path)?siteTile(values,path,label,image,{...rest,...extra,note:note(path),changed:changed(path)}):'';
   return `${guildSkills.map(([,l,img,i])=>tile(`doping.nobless.${i}`,l,`doping_v2_${img}.png`,{max:15})).join('')}
     ${tile('doping.stat','Stat potion amount','doping_v2_statpotion.png',{max:30})}
     ${buffs.map(([key,label,img])=>tile(`doping.${demonAvenger&&key==='legendHero'?'legendHp':key}`,demonAvenger&&key==='legendHero'?'Legendary HP Potion':label,`doping_v2_${img}.png`,{checkOnly:true})).join('')}

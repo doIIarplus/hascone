@@ -23,8 +23,8 @@ export function settingRows(saved, demonAvenger=false) {
   ];
 }
 // Only values that differ from the baseline are kept. Turning on a buff turns off the ones it cannot stack
-// with, as on the Inputs tab; `auto` remembers those, so turning the buff off again restores them. A guild
-// skill level turns its on/off flag on or off.
+// with, as on the Inputs tab; `auto` remembers those, so turning the buff off again restores them. A changed
+// guild skill level turns its on/off flag on or off; back at the saved level, the flag is the saved one again.
 export function changeSetting(settings, saved, path, value, auto=new Set()) {
   const next={...settings,[path]:value};
   auto.delete(path);
@@ -35,7 +35,8 @@ export function changeSetting(settings, saved, path, value, auto=new Set()) {
     else if(value===false&&auto.has(key)){delete next[key];auto.delete(key);}
   }
   const guild=guildSkills.find(([,,,index])=>path===`doping.nobless.${index}`);
-  if(guild&&Object.hasOwn(saved,`doping.${guild[0]}`))next[`doping.${guild[0]}`]=Number(value)>0;
+  const flag=guild&&`doping.${guild[0]}`;
+  if(flag&&Object.hasOwn(saved,flag)){if(sameValue(value,saved[path]))delete next[flag];else next[flag]=Number(value)>0;}
   for(const key of Object.keys(next))if(sameValue(next[key],saved[key]))delete next[key];
   for(const key of [...auto])if(!Object.hasOwn(next,key))auto.delete(key);
   return next;
@@ -84,7 +85,9 @@ export function createSimulator(view, {onRun,onBaseline,onDeleteRun,loadIcons}) 
     const rows=settingRows(saved(),da());
     if(!rows.length)return '';
     const values=Object.fromEntries(rows.map(r=>[r.path,settingValue(r.path)]));
-    const options={attr:'sim-setting',prefix:'sc-set-',title:true,changed:path=>Object.hasOwn(settings,path),
+    // Only tiles for inputs this calculation saved: the server refuses any other setting.
+    const options={attr:'sim-setting',prefix:'sc-set-',title:true,include:path=>Object.hasOwn(values,path),
+      changed:path=>Object.hasOwn(settings,path),
       note:path=>Object.hasOwn(settings,path)?`saved ${saved()[path]===true?'on':saved()[path]===false?'off':saved()[path]??0}`:''};
     return `<aside class="sc-site-form sc-site-sidebar sc-sim-settings-side" aria-label="Buffs and Oz rings">
       <section class="sc-site-section" data-group="Buffs"><h3>Buffs</h3><div class="sc-site-tiles">${buffTiles(values,da(),options)}</div></section>
