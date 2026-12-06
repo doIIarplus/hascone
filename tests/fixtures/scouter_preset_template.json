@@ -56,7 +56,8 @@
     "rainbow": false,
     "thanks": false,
     "genePass": false,
-    "criDmgRing": "0"
+    "criDmgRing": "0",
+    "bossDmgRing": "0"
   },
   "linkSkill": {
     "ark": "2",
