@@ -170,8 +170,8 @@ def rings(slots, before, paired=None):
         ring = _ring_type(entry.get("current")) if swapped(entry) else None
         if ring:
             after[ring["type"]] = 0
-    # Highest skill level per ring type among the rings in ring slots after the swap.
-    slotted = {}
+    # The special skill rings in ring slots after the swap: {ring type: [(slot, skill level, swapped in)]}.
+    worn = {}
     for slot, entry in sorted(ring_slots.items()):
         side = entry.get("candidate") if swapped(entry) else entry.get("current")
         ring = _ring_type(side)
@@ -183,18 +183,21 @@ def rings(slots, before, paired=None):
             level = ring["level"] or _ring_level((side or {}).get("ring_level")) or before[ring["type"]]
             if not level:
                 problems.append(f"{slot}: pick the skill level of the candidate {RING_NAMES[ring['type']]}.")
-                continue
-        slotted[ring["type"]] = max(slotted.get(ring["type"], 0), level)
-        after[ring["type"]] = max(after[ring["type"]], level)
+        worn.setdefault(ring["type"], []).append((slot, level, bool(swapped(entry))))
+    # Only one ring of each special skill can be worn. Two read from the scan are left alone (the baseline is what
+    # was scanned); a swap that puts a second one on is refused.
+    for kind, rows in worn.items():
+        if len(rows) > 1 and any(added for _, _, added in rows):
+            problems.append(f"Only one {RING_NAMES[kind]} can be worn, but {' and '.join(s for s, _, _ in rows)} "
+                            "would each hold one. Turn off one of those swaps.")
+    # A ring type in a slot has that ring's level: the one swapped in, never the higher of it and the ring it
+    # replaces (or the player's own paired ring of that type, which it displaces: two of one type are never worn).
+    for kind, rows in worn.items():
+        level = next((lvl for _, lvl, added in rows if added), rows[0][1])
+        if level:
+            after[kind] = level
     hosts_before = kinds(lambda e: e.get("current"))
-    hosts_after = kinds(lambda e: e.get("candidate") if swapped(e) else e.get("current"))
-    # The player's own paired ring is the Restraint or Continuous type not in a ring slot. A ring of that type swapped
-    # into a slot takes its place (two of one type are never worn together), so that type's level is the slot's
-    # ring's alone, not the higher of it and the displaced paired ring.
-    if hosts_before:
-        for kind in PAIRABLE:
-            if kind not in hosts_before and kind in hosts_after:
-                after[kind] = slotted.get(kind, 0)
+    hosts_after = set(worn) & set(PAIRABLE)
     # The player's own paired ring rides on the host ring: once no Restraint or Continuous Ring is left in a slot,
     # it has nowhere to go.
     if hosts_before and not hosts_after:
@@ -342,7 +345,7 @@ def _duplicates(slots):
             continue
         side = entry.get("candidate") if entry.get("enabled") else entry.get("current")
         item = (side or {}).get("item")
-        if item and item != "custom":
+        if item and item != "custom" and not _ring_type(side):
             if (part, item) in seen:
                 warnings.append(f"{names[item]['name']} is in both {seen[(part, item)]} and {slot}. "
                                 "Check that the game allows wearing two.")

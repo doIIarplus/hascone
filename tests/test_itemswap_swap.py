@@ -712,3 +712,49 @@ def test_force_settings_never_go_below_zero():
     assert swap.force_settings(user, {"arcane": -20, "sacred": 10}) == {"stat.arcaneForce": "0",
                                                                        "stat.authenticForce": "10"}
     assert swap.force_settings(user, {}) == {}
+
+
+def test_only_one_ring_of_each_special_skill_can_be_worn():
+    own = {"rings": {"restraint": "3", "continuous": "4", "risk": "4"}}
+    blocked = {
+        # A second Ring of Restraint next to your own.
+        "restraint": config(ring_1={"enabled": False, "current": {"item": "ring-of-restraint"}},
+                            ring_2={"enabled": True, "current": {"item": "giant-fear"},
+                                    "candidate": {"item": "ring-of-restraint", "ring_level": 4}}),
+        # A rented Restraint (another item of the same type) next to your own.
+        "restraint_rental": config(ring_1={"enabled": False, "current": {"item": "ring-of-restraint"}},
+                                   ring_2={"enabled": True, "current": {"item": "giant-fear"},
+                                           "candidate": {"item": "finite-red-beryl-ring"}}),
+        "continuous_rental": config(ring_1={"enabled": False, "current": {"item": "continuous-ring"}},
+                                    ring_2={"enabled": True, "current": {"item": "giant-fear"},
+                                            "candidate": {"item": "infinite-red-beryl-ring"}}),
+        # Not only the pairable rings.
+        "risk": config(ring_1={"enabled": False, "current": {"item": "risk-taker-ring"}},
+                       ring_2={"enabled": True, "current": {"item": "giant-fear"},
+                               "candidate": {"item": "risk-taker-ring", "ring_level": 2}}),
+    }
+    for name, cfg in blocked.items():
+        result = swap.compute(HERO, cfg, own)
+        assert any("can be worn, but ring_1 and ring_2" in b for b in result["blockers"]), name
+        # The blocker replaces the generic "check that the game allows wearing two" warning.
+        assert not any("allows wearing two" in w for w in result["warnings"]), name
+    # Two read from the scan are the baseline: no swap adds one, so nothing is refused.
+    scanned = config(ring_1={"enabled": False, "current": {"item": "ring-of-restraint"}},
+                     ring_2={"enabled": False, "current": {"item": "ring-of-restraint"}},
+                     ring_3={"enabled": True, "current": {"item": "giant-fear"}, "candidate": {"item": "whisper-of-the-source"}})
+    assert not any("can be worn" in b for b in swap.compute(HERO, scanned, own)["blockers"])
+
+
+def test_a_slotted_special_ring_has_its_own_level_not_the_higher_one():
+    # Lower levels are a fair question too: Continuous Lv. 5 down to Lv. 4.
+    cfg = config(ring_1={"enabled": True, "current": {"item": "continuous-ring"},
+                         "candidate": {"item": "continuous-ring", "ring_level": 4}})
+    assert swap.compute(HERO, cfg, {"rings": {"continuous": "5"}})["ring_settings"] == {"special.continuosRing": "4"}
+    # A Risk Taker level in the inputs with no Risk Taker scanned: the one swapped in counts at its own level.
+    cfg = config(ring_1={"enabled": True, "current": {"item": "giant-fear"},
+                         "candidate": {"item": "risk-taker-ring", "ring_level": 2}})
+    assert swap.compute(HERO, cfg, {"rings": {"risk": "5"}})["ring_settings"] == {"special.riskTaker": "2"}
+    # The same with a Restraint and no Restraint or Continuous Ring scanned.
+    cfg = config(ring_1={"enabled": True, "current": {"item": "giant-fear"},
+                         "candidate": {"item": "ring-of-restraint", "ring_level": 3}})
+    assert swap.compute(HERO, cfg, {"rings": {"restraint": "5"}})["ring_settings"] == {"special.restraintRing": "3"}
