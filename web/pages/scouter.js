@@ -129,7 +129,7 @@ export async function mountScouter(view,{resultId=null}={}) {
     const verification=/HTTP 403|verification|browser.*(closed|disconnected)|disconnected.*browser/i.test(text);
     q('#sc-problem').innerHTML=error?`<strong>Check this before retrying</strong><p>${esc(text)}</p>${verification?'<p>Complete verification in the browser, then retry Calculate. You can also export your inputs to MapleScouter.</p><button class="btn" id="sc-verify">Verify in browser</button>':network?'<p>Check your connection and whether MapleScouter opens in your browser. Retry Calculate after the service is available.</p><a class="btn" href="https://maplescouter.com/en/input" target="_blank" rel="noopener noreferrer">Open MapleScouter</a>':''}${!network&&!verification?`<button class="btn" id="sc-fix-input">${target?'Go to '+esc(target==='stat.critical'?'Critical Rate':'HEXA inputs'):'Review inputs and highlighted fields'}</button>`:''}`:'';
     q('#sc-verify')?.addEventListener('click',verifyConnection);
-    q('#sc-fix-input')?.addEventListener('click',()=>{showTab('inputs');const field=target?(q(`[data-path="${target}"]`)||(target.startsWith('hexa.')?q('[data-path^="hexa."]'):null)):q('[aria-invalid="true"]');revealSection(field);field?.scrollIntoView({block:'center'});field?.focus({preventScroll:true});});
+    q('#sc-fix-input')?.addEventListener('click',()=>{showTab('inputs');jumpTo(target?(q(`[data-path="${target}"]`)||(target.startsWith('hexa.')?q('[data-path^="hexa."]'):null)):q('[aria-invalid="true"]'));});
   };
   // The run is already deleted: a failed refresh is reported on its own, not as a delete the dialog offers to retry.
   const reloadAfterDelete=()=>load().catch(error=>toast(error.message,'danger'));
@@ -219,6 +219,11 @@ export async function mountScouter(view,{resultId=null}={}) {
     note.hidden=!reading;
     note.textContent=reading?`Inputs are locked while ${readsPending} scan reading${readsPending===1?' is':'s are'} processed, so a reading can't overwrite a change you make. They unlock when ${readsPending===1?'it is':'they are'} saved.`:'';
   }
+  // Show FIELD to edit. While scan readings lock the form it cannot take focus, so point at the lock note instead.
+  function jumpTo(field) {
+    if(readsPending>0){q('#sc-inputs-locked').scrollIntoView({block:'center'});toast('The inputs are locked until the scan readings are saved. Edit this field after that.');return;}
+    revealSection(field);field?.scrollIntoView({block:'center'});field?.focus({preventScroll:true});
+  }
   function refreshMissing() {
     lockInputs();
     q('#sc-fields').querySelectorAll('[data-path]').forEach(el=>{
@@ -229,7 +234,7 @@ export async function mountScouter(view,{resultId=null}={}) {
     const count = missingCount();
     const missing=[...q('#sc-fields').querySelectorAll('[aria-invalid="true"]')];
     q('#sc-missing-links').innerHTML=missing.slice(0,8).map(el=>`<button class="btn btn-sm" data-jump="${esc(el.dataset.path)}">${esc(el.getAttribute('aria-label')||human(el.dataset.path))}</button>`).join('');
-    q('#sc-missing-links').querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{const el=q(`[data-path="${b.dataset.jump}"]`);revealSection(el);el?.scrollIntoView({block:'center'});el?.focus({preventScroll:true});});
+    q('#sc-missing-links').querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>jumpTo(q(`[data-path="${b.dataset.jump}"]`)));
     q('#sc-missing').textContent = count ? `${count} missing or invalid` : 'Ready to calculate';
     q('#sc-save-status').textContent = dirty ? 'Saving…' : 'Saved';
     setCalculate();

@@ -147,3 +147,9 @@ test('the Inputs form is locked while scan readings are processed, and unlocks f
  assert.ok(source.includes("note.hidden=!reading;"));
  assert.ok(source.includes("fields.classList.toggle('sc-reading-lock',reading);"));
 });
+
+test('missing-field links and Fix input point at the lock note while the inputs are locked',()=>{
+ assert.ok(source.includes("if(readsPending>0){q('#sc-inputs-locked').scrollIntoView({block:'center'});toast("));
+ assert.ok(source.includes("forEach(b=>b.onclick=()=>jumpTo(q(`[data-path=\"${b.dataset.jump}\"]`)))"));
+ assert.match(source,/q\('#sc-fix-input'\)\?\.addEventListener\('click',\(\)=>\{showTab\('inputs'\);jumpTo\(/);
+});

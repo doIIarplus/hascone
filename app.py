@@ -1,5 +1,6 @@
 """Hascone: MapleStory equipment scanning and Scouter."""
 
+import contextlib
 import copy
 import io
 import os
@@ -162,13 +163,14 @@ def _remove(path):
         _clear_readonly(os.unlink, path, error)
 
 
-# Left in a trash folder whose files could not all be moved back: they belong to a character that still exists.
+# Written into a trash folder before anything moves into it, and removed only once its delete is done (or undone).
+# A folder that still has it holds files of a character that still exists, or of a delete that stopped partway.
 KEEP_MARKER = "NOT-DELETED.txt"
 
 
 def _empty_trash(trash):
     """Best effort: a deleted character's files that could not be removed last time. Folders marked with
-    KEEP_MARKER are never removed: a failed delete could not put their files back."""
+    KEEP_MARKER are never removed: their delete did not finish, so their files may still be needed."""
     for leftover in trash.iterdir() if trash.is_dir() else ():
         if (leftover / KEEP_MARKER).exists():
             continue
@@ -176,6 +178,17 @@ def _empty_trash(trash):
             _remove(leftover)
         except OSError as error:
             app.logger.info("Could not remove %s: %s", leftover, error)
+
+
+def _unmark(aside, remove=False):
+    """Clear a trash folder's KEEP_MARKER (and with `remove`, the empty folder). If that fails, the folder is only
+    kept, never lost."""
+    try:
+        (aside / KEEP_MARKER).unlink(missing_ok=True)
+        if remove:
+            aside.rmdir()
+    except OSError as error:
+        app.logger.info("Could not clear %s: %s", aside, error)
 
 
 @app.delete("/api/characters/<identifier>")
@@ -198,6 +211,15 @@ def delete_character(identifier):
         # Move everything aside first, so a file that cannot be moved leaves the character whole.
         aside = trash / f"{identifier}-{secrets.token_hex(4)}"
         aside.mkdir(parents=True)
+        # Marked first, so that whatever fails below, the trash is never emptied of this character's files.
+        try:
+            (aside / KEEP_MARKER).write_text("A delete of this character is in progress, or stopped partway.\n",
+                                             encoding="utf-8")
+        except OSError as error:
+            with contextlib.suppress(OSError):
+                aside.rmdir()
+            app.logger.info("Could not start deleting %s: %s", identifier, error)
+            return jsonify(error=f"Could not start deleting this character. Nothing was changed. ({error})"), 409
         moved = []
         try:
             for name, path in (
@@ -220,14 +242,17 @@ def delete_character(identifier):
                     stuck.append((path, target))
                     app.logger.warning("Could not restore %s to %s: %s", target, path, restore_error)
             if not stuck:
-                aside.rmdir()
+                _unmark(aside, remove=True)
                 return jsonify(error=f"Close any program using this character's files, then try again. ({error})"), 409
-            # Never emptied with the trash, so nothing of a character that still exists is lost.
-            (aside / KEEP_MARKER).write_text(
-                "A delete of this character failed and these files could not be moved back.\n"
-                + "".join(f"{target.name} belongs at {path}\n" for path, target in stuck), encoding="utf-8")
+            # The marker stays, so the trash is never emptied of them; say where each file belongs if possible.
+            with contextlib.suppress(OSError):
+                (aside / KEEP_MARKER).write_text(
+                    "A delete of this character failed and these files could not be moved back.\n"
+                    + "".join(f"{target.name} belongs at {path}\n" for path, target in stuck), encoding="utf-8")
             return jsonify(error=f"Some of this character's files could not be moved back. Close any program using "
                                  f"them, then move them from {aside} to where {aside / KEEP_MARKER} says. ({error})"), 409
+        # Everything is aside: the delete is done, so these files may go with the trash.
+        _unmark(aside)
         characters.save_order([row["id"] for row in characters.listing()])
         hover_queue.reset(identifier)
         _empty_trash(trash)

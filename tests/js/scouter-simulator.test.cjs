@@ -41,6 +41,15 @@ test('only changed settings are kept, and buffs that cannot stack turn each othe
  settings=changeSetting(settings,savedOff,'doping.fish',true,picked);
  assert.deepEqual(settings,{'doping.fish':true});
  assert.deepEqual(changeSetting(settings,savedOff,'doping.fish',false,picked),{'doping.apple':true});
+ // Three in one group: turning one off restores only what it displaced, never two buffs that cannot stack.
+ const chain=new Map(), fishOn={...saved,'doping.fish':true,'doping.apple':false,'doping.cake':false};
+ settings=changeSetting({},fishOn,'doping.cake',true,chain);
+ assert.deepEqual(settings,{'doping.cake':true,'doping.fish':false});
+ settings=changeSetting(settings,fishOn,'doping.apple',true,chain);
+ assert.deepEqual(settings,{'doping.apple':true,'doping.fish':false});
+ settings=changeSetting(settings,fishOn,'doping.apple',false,chain);
+ assert.deepEqual(settings,{'doping.cake':true,'doping.fish':false});
+ assert.deepEqual(changeSetting(settings,fishOn,'doping.cake',false,chain),{});
  // A guild skill at level 0 turns its flag off too.
  assert.deepEqual(changeSetting({},saved,'doping.nobless.0','0'),{'doping.nobless.0':'0','doping.noblessBoss':false});
  // Back at the saved level, the flag is the saved one even where the save had it off at a level above 0.
