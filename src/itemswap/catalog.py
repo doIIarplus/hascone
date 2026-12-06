@@ -7,10 +7,17 @@ from utils.payload_data import read_payload_json
 
 PATH = "src/itemswap/data/items.json"
 SLOTS = {"ring", "belt", "face", "eye", "earring", "pendant", "pocket", "secondary", "emblem", "medal", "heart", "badge",
-         "hat", "top", "bottom", "shoulder", "cape", "gloves", "shoes"}
+         "hat", "top", "bottom", "shoulder", "cape", "gloves", "shoes", "totem"}
 JOBS = {"common", "warrior", "magician", "archer", "thief", "pirate"}
 BASE_KEYS = {"str", "dex", "int", "luk", "att", "matt", "bossDmg", "ignoreGuard", "criDmg", "finalDmg"}
 ADDON_KEYS = {"allstat", "att", "finalDmg"}
+# Fixed upgrades of rental items: flame and potential per class group ("default" or "xenon").
+RENTAL_PARTS = {"flame", "potential", "bonus_potential"}
+RENTAL_FLAME_KEYS = {"main", "sub", "str", "dex", "int", "luk", "att", "matt", "allStatPer"}
+RENTAL_POTENTIAL_KEYS = {"mainStatPer", "allStatPer"}
+# Special skill rings: Scouter's ring skill fields by ring type.
+RING_TYPES = {"restraint", "continuous", "weapon", "sum", "risk"}
+FORCE_KEYS = {"arcane", "sacred"}
 # Weapon and Android have no listed items, so they are never swappable.
 UNSWAPPABLE = {"weapon", "android"}
 
@@ -38,8 +45,9 @@ CLASSES = {
     "angelic_buster": ("pirate", "ab"), "ark": ("pirate", "ark"), "mo_xuan": ("pirate", "mx"),
     # Xenon is in both the Thief and Pirate catalogs and may wear either job's armor.
     "xenon": (("thief", "pirate"), "xenon"),
-    # Ren and Erel Light are not catalog classes: only common items and their own secondaries.
-    "ren": ((), "ren"), "erel_light": ((), "erel_light"), "lethe": ((), "lethe"),
+    # Newer classes: Ren is the API's "len"; Erel Light and Lethe are not in the API, so beyond their job's items
+    # they have only the secondaries and emblems kept by hand in the overlay.
+    "ren": ("warrior", "ren"), "erel_light": ("warrior", "erel_light"), "lethe": ("magician", "lethe"),
 }
 
 
@@ -76,10 +84,37 @@ def validate(data):
             if (set(addon) != {"id", "label", "max", "per"} or type(addon["max"]) is not int or addon["max"] < 1
                     or not set(addon["per"]) <= ADDON_KEYS):
                 raise ValueError(f"{where} has an invalid add-on")
+        _validate_extras(item, where)
         for variant in item.get("variants", []):
             if set(variant) != {"stage", "version", "label", "base", "max_stars"} or not 1 <= variant["max_stars"] <= 30:
                 raise ValueError(f"{where} has an invalid stage")
     return data
+
+
+def _validate_extras(item, where):
+    rental = item.get("rental")
+    if rental is not None:
+        if not isinstance(rental, dict) or not set(rental) <= RENTAL_PARTS:
+            raise ValueError(f"{where} has an invalid rental block")
+        for part, groups in rental.items():
+            allowed = RENTAL_FLAME_KEYS if part == "flame" else RENTAL_POTENTIAL_KEYS
+            if not isinstance(groups, dict) or set(groups) - {"default", "xenon"} or "default" not in groups:
+                raise ValueError(f"{where} has an invalid rental {part}")
+            for values in groups.values():
+                if not isinstance(values, dict) or not set(values) <= allowed or not all(type(v) is int and v >= 0 for v in values.values()):
+                    raise ValueError(f"{where} has an invalid rental {part}")
+        if item["flame"] or item["potential"] or item["starforce"]:
+            raise ValueError(f"{where} is a rental and cannot be upgraded")
+    ring = item.get("special_ring")
+    if ring is not None:
+        level = ring.get("level") if isinstance(ring, dict) else None
+        if (not isinstance(ring, dict) or set(ring) != {"type", "level"} or ring["type"] not in RING_TYPES
+                or not (level is None or (type(level) is int and 1 <= level <= 6)) or item["slot"] != "ring"):
+            raise ValueError(f"{where} has an invalid special ring")
+    force = item.get("force")
+    if force is not None and (not isinstance(force, dict) or not set(force) <= FORCE_KEYS
+                              or not all(type(v) is int and v > 0 for v in force.values())):
+        raise ValueError(f"{where} has invalid Arcane or Sacred Power")
 
 
 @lru_cache(maxsize=1)

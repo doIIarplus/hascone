@@ -13,8 +13,7 @@ def export(identifier):
             if path=='hexa.hexaStat':
                 raise ValueError('Choose the completed HEXA Stat core count before exporting.')
             profiles.assign(data,path,'')
-    for source,target in {'restraintRing':'restraintRing','weaponRing':'weaponRing',
-                          'continuosRing':'continuosRing','ringOfSum':'ringOfSum','riskTaker':'riskTakerRing'}.items():
+    for source,target in profiles.SEED_RINGS.items():
         data['seedRing'][target]['level']=data['special'][source]
     return {'type':'maplescouter-manual-preset','v':1,'savedAt':profiles.now(),
             'label':profile['character']['name'][:40],'data':data}

@@ -553,6 +553,67 @@
    "set_label": "Pitched Boss"
   },
   {
+   "id": "red-beryl-belt",
+   "source_id": null,
+   "name": "Red Beryl Belt",
+   "aliases": [],
+   "slot": "belt",
+   "level": null,
+   "set": "redBeryl",
+   "set_label": "Red Beryl",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 130,
+    "dex": 130,
+    "int": 130,
+    "luk": 130,
+    "att": 71,
+    "matt": 71
+   },
+   "flame": false,
+   "potential": false,
+   "starforce": false,
+   "flame_advantaged": null,
+   "max_stars": 0,
+   "rental": {
+    "flame": {
+     "default": {
+      "main": 85,
+      "sub": 30,
+      "allStatPer": 5,
+      "att": 5,
+      "matt": 5
+     },
+     "xenon": {
+      "str": 30,
+      "dex": 30,
+      "luk": 55,
+      "allStatPer": 5,
+      "att": 5,
+      "matt": 5
+     }
+    },
+    "potential": {
+     "default": {
+      "mainStatPer": 24
+     },
+     "xenon": {
+      "allStatPer": 15
+     }
+    },
+    "bonus_potential": {
+     "default": {
+      "mainStatPer": 11
+     },
+     "xenon": {
+      "allStatPer": 8
+     }
+    }
+   },
+   "note": "Rental from the Red Beryl event (2 days). Listed stats include 20★; flame and potential are fixed."
+  },
+  {
    "id": "superior-gollux-belt",
    "source_id": "superior-gollux-belt",
    "name": "Superior Engraved Gollux Belt",
@@ -1226,6 +1287,67 @@
    "set_label": "Eternal"
   },
   {
+   "id": "red-beryl-earrings",
+   "source_id": null,
+   "name": "Red Beryl Earrings",
+   "aliases": [],
+   "slot": "earring",
+   "level": null,
+   "set": "redBeryl",
+   "set_label": "Red Beryl",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 120,
+    "dex": 120,
+    "int": 120,
+    "luk": 120,
+    "att": 72,
+    "matt": 72
+   },
+   "flame": false,
+   "potential": false,
+   "starforce": false,
+   "flame_advantaged": null,
+   "max_stars": 0,
+   "rental": {
+    "flame": {
+     "default": {
+      "main": 85,
+      "sub": 30,
+      "allStatPer": 5,
+      "att": 5,
+      "matt": 5
+     },
+     "xenon": {
+      "str": 30,
+      "dex": 30,
+      "luk": 55,
+      "allStatPer": 5,
+      "att": 5,
+      "matt": 5
+     }
+    },
+    "potential": {
+     "default": {
+      "mainStatPer": 24
+     },
+     "xenon": {
+      "allStatPer": 15
+     }
+    },
+    "bonus_potential": {
+     "default": {
+      "mainStatPer": 11
+     },
+     "xenon": {
+      "allStatPer": 8
+     }
+    }
+   },
+   "note": "Rental from the Red Beryl event (2 days). Listed stats include 20★; flame and potential are fixed."
+  },
+  {
    "id": "superior-gollux-earrings",
    "source_id": "superior-gollux-earrings",
    "name": "Superior Gollux Earrings",
@@ -1309,6 +1431,730 @@
      }
     }
    ]
+  },
+  {
+   "id": "pirate:angel-emblem",
+   "source_id": "angel-emblem",
+   "name": "Angel Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "pirate",
+   "classes": [
+    "ab"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "warrior:dragon-emblem",
+   "source_id": "dragon-emblem",
+   "name": "Dragon Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "warrior",
+   "classes": [
+    "kaiser"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "warrior:eternal-time-emblem",
+   "source_id": "eternal-time-emblem",
+   "name": "Eternal Time Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "warrior",
+   "classes": [
+    "zero"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "pirate:gold-abyss-emblem",
+   "source_id": "gold-abyss-emblem",
+   "name": "Gold Abyss Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "pirate",
+   "classes": [
+    "ark"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "thief:gold-agent-emblem",
+   "source_id": "gold-agent-emblem",
+   "name": "Gold Agent Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "thief",
+   "classes": [
+    "cadena"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "magician:gold-blossom-emblem",
+   "source_id": "gold-blossom-emblem",
+   "name": "Gold Blossom Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "magician",
+   "classes": [
+    "kanna"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "thief:gold-chaser-emblem",
+   "source_id": "gold-chaser-emblem",
+   "name": "Gold Chaser Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "thief",
+   "classes": [
+    "khali"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "warrior:gold-crescent-emblem",
+   "source_id": "gold-crescent-emblem",
+   "name": "Gold Crescent Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "warrior",
+   "classes": [
+    "hayato"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "magician:gold-crystal-emblem",
+   "source_id": "gold-crystal-emblem",
+   "name": "Gold Crystal Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "magician",
+   "classes": [
+    "illium"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "archer:gold-cygnus-emblem",
+   "source_id": "gold-cygnus-emblem",
+   "name": "Gold Cygnus Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "archer",
+   "classes": [
+    "wb"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "magician:gold-cygnus-emblem",
+   "source_id": "gold-cygnus-emblem",
+   "name": "Gold Cygnus Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "magician",
+   "classes": [
+    "fw"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "pirate:gold-cygnus-emblem",
+   "source_id": "gold-cygnus-emblem",
+   "name": "Gold Cygnus Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "pirate",
+   "classes": [
+    "striker"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "thief:gold-cygnus-emblem",
+   "source_id": "gold-cygnus-emblem",
+   "name": "Gold Cygnus Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "thief",
+   "classes": [
+    "nw"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "warrior:gold-cygnus-emblem",
+   "source_id": "gold-cygnus-emblem",
+   "name": "Gold Cygnus Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "warrior",
+   "classes": [
+    "mihile",
+    "sm"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "warrior:gold-demon-emblem",
+   "source_id": "gold-demon-emblem",
+   "name": "Gold Demon Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "warrior",
+   "classes": [
+    "da",
+    "ds"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "magician:gold-forest-emblem",
+   "source_id": "gold-forest-emblem",
+   "name": "Gold Forest Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "magician",
+   "classes": [
+    "lynn"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "magician:gold-guardian-emblem",
+   "source_id": "gold-guardian-emblem",
+   "name": "Gold Guardian Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "magician",
+   "classes": [
+    "sia"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "thief:gold-heh-emblem",
+   "source_id": "gold-heh-emblem",
+   "name": "Gold Heaven, Earth and Human Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "thief",
+   "classes": [
+    "hy"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "archer:gold-merc-emblem",
+   "source_id": "gold-merc-emblem",
+   "name": "Gold Heroic Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "archer",
+   "classes": [
+    "merc"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "magician:gold-evan-emblem",
+   "source_id": "gold-evan-emblem",
+   "name": "Gold Heroic Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "magician",
+   "classes": [
+    "evan"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "magician:gold-lumi-emblem",
+   "source_id": "gold-lumi-emblem",
+   "name": "Gold Heroic Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "magician",
+   "classes": [
+    "lumi"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "pirate:gold-eunwol-emblem",
+   "source_id": "gold-eunwol-emblem",
+   "name": "Gold Heroic Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "pirate",
+   "classes": [
+    "eunwol"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "thief:gold-phantom-emblem",
+   "source_id": "gold-phantom-emblem",
+   "name": "Gold Heroic Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "thief",
+   "classes": [
+    "phantom"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "warrior:gold-aran-emblem",
+   "source_id": "gold-aran-emblem",
+   "name": "Gold Heroic Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "warrior",
+   "classes": [
+    "aran"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "archer:gold-hitman-emblem",
+   "source_id": "gold-hitman-emblem",
+   "name": "Gold Hitman Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "archer",
+   "classes": [
+    "kain"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "magician:gold-kinesis-emblem",
+   "source_id": "gold-kinesis-emblem",
+   "name": "Gold Kinesis Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "magician",
+   "classes": [
+    "kinesis"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "erel_light:gold-knight-emblem",
+   "source_id": null,
+   "name": "Gold Knight Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "warrior",
+   "classes": [
+    "erel_light"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null,
+   "wiki": "https://maplestorywiki.net/w/Emblem/Classes/Shine"
+  },
+  {
+   "id": "warrior:gold-knight-emblem",
+   "source_id": "gold-knight-emblem",
+   "name": "Gold Knight Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "warrior",
+   "classes": [
+    "adele"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "magician:gold-lucky-charm-emblem",
+   "source_id": "gold-lucky-charm-emblem",
+   "name": "Gold Lucky Charm Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "magician",
+   "classes": [
+    "lara"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
   },
   {
    "id": "archer:gold-maple-leaf-emblem",
@@ -1446,6 +2292,205 @@
    "flame_advantaged": null
   },
   {
+   "id": "archer:gold-resistance-emblem",
+   "source_id": "gold-resistance-emblem",
+   "name": "Gold Resistance Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "archer",
+   "classes": [
+    "wh"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "magician:gold-resistance-emblem",
+   "source_id": "gold-resistance-emblem",
+   "name": "Gold Resistance Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "magician",
+   "classes": [
+    "bam"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "pirate:gold-resistance-emblem",
+   "source_id": "gold-resistance-emblem",
+   "name": "Gold Resistance Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "pirate",
+   "classes": [
+    "mech"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "warrior:gold-resistance-emblem",
+   "source_id": "gold-resistance-emblem",
+   "name": "Gold Resistance Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "warrior",
+   "classes": [
+    "blaster"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "lethe:gold-summoner-emblem",
+   "source_id": null,
+   "name": "Gold Summoner Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "magician",
+   "classes": [
+    "lethe"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null,
+   "wiki": "https://maplestorywiki.net/w/Emblem/Classes/Demon"
+  },
+  {
+   "id": "warrior:gold-swordmaster-emblem",
+   "source_id": "gold-swordmaster-emblem",
+   "name": "Gold Sword Emblem",
+   "aliases": [
+    "Gold Swordmaster Emblem"
+   ],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "warrior",
+   "classes": [
+    "ren"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "pirate:gold-xuanshan-emblem",
+   "source_id": "gold-xuanshan-emblem",
+   "name": "Gold Xuanshan School Emblem",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "pirate",
+   "classes": [
+    "mx"
+   ],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
+   "id": "pirate:hybrid-heart",
+   "source_id": "hybrid-heart",
+   "name": "Hybrid Heart",
+   "aliases": [],
+   "slot": "emblem",
+   "level": 100,
+   "set": null,
+   "job": "pirate",
+   "classes": [
+    "xenon"
+   ],
+   "base": {
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null
+  },
+  {
    "id": "archer:mithra-rage-archer",
    "source_id": "mithra-rage-archer",
    "name": "Mitra's Rage: Archer",
@@ -1568,6 +2613,67 @@
    "set_label": "Pitched Boss"
   },
   {
+   "id": "red-beryl-eye",
+   "source_id": null,
+   "name": "Red Beryl Eye Accessory",
+   "aliases": [],
+   "slot": "eye",
+   "level": null,
+   "set": "redBeryl",
+   "set_label": "Red Beryl",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 123,
+    "dex": 123,
+    "int": 123,
+    "luk": 123,
+    "att": 71,
+    "matt": 71
+   },
+   "flame": false,
+   "potential": false,
+   "starforce": false,
+   "flame_advantaged": null,
+   "max_stars": 0,
+   "rental": {
+    "flame": {
+     "default": {
+      "main": 85,
+      "sub": 30,
+      "allStatPer": 5,
+      "att": 5,
+      "matt": 5
+     },
+     "xenon": {
+      "str": 30,
+      "dex": 30,
+      "luk": 55,
+      "allStatPer": 5,
+      "att": 5,
+      "matt": 5
+     }
+    },
+    "potential": {
+     "default": {
+      "mainStatPer": 24
+     },
+     "xenon": {
+      "allStatPer": 15
+     }
+    },
+    "bonus_potential": {
+     "default": {
+      "mainStatPer": 11
+     },
+     "xenon": {
+      "allStatPer": 8
+     }
+    }
+   },
+   "note": "Rental from the Red Beryl event (2 days). Listed stats include 20★; flame and potential are fixed."
+  },
+  {
    "id": "black-bean-mark",
    "source_id": "black-bean-mark",
    "name": "Black Bean Mark",
@@ -1683,6 +2789,67 @@
      }
     }
    ]
+  },
+  {
+   "id": "red-beryl-face",
+   "source_id": null,
+   "name": "Red Beryl Face Accessory",
+   "aliases": [],
+   "slot": "face",
+   "level": null,
+   "set": "redBeryl",
+   "set_label": "Red Beryl",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 120,
+    "dex": 120,
+    "int": 120,
+    "luk": 120,
+    "att": 75,
+    "matt": 75
+   },
+   "flame": false,
+   "potential": false,
+   "starforce": false,
+   "flame_advantaged": null,
+   "max_stars": 0,
+   "rental": {
+    "flame": {
+     "default": {
+      "main": 85,
+      "sub": 30,
+      "allStatPer": 5,
+      "att": 5,
+      "matt": 5
+     },
+     "xenon": {
+      "str": 30,
+      "dex": 30,
+      "luk": 55,
+      "allStatPer": 5,
+      "att": 5,
+      "matt": 5
+     }
+    },
+    "potential": {
+     "default": {
+      "mainStatPer": 24
+     },
+     "xenon": {
+      "allStatPer": 15
+     }
+    },
+    "bonus_potential": {
+     "default": {
+      "mainStatPer": 11
+     },
+     "xenon": {
+      "allStatPer": 8
+     }
+    }
+   },
+   "note": "Rental from the Red Beryl event (2 days). Listed stats include 20★; flame and potential are fixed."
   },
   {
    "id": "twilight-mark",
@@ -2241,6 +3408,236 @@
    "set_label": "Root Abyss"
   },
   {
+   "id": "archer:abs-archer-hat",
+   "source_id": "abs-archer-hat",
+   "name": "AbsoLab Archer Hood",
+   "aliases": [
+    "Absolabs Trueshot Hood"
+   ],
+   "slot": "hat",
+   "level": 160,
+   "set": "abs",
+   "job": "archer",
+   "classes": [],
+   "base": {
+    "str": 45,
+    "dex": 45,
+    "att": 3
+   },
+   "flame": true,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": true,
+   "set_label": "AbsoLab"
+  },
+  {
+   "id": "thief:abs-thief-hat",
+   "source_id": "abs-thief-hat",
+   "name": "AbsoLab Bandit Cap",
+   "aliases": [
+    "Absolabs Shadow Beret"
+   ],
+   "slot": "hat",
+   "level": 160,
+   "set": "abs",
+   "job": "thief",
+   "classes": [],
+   "base": {
+    "dex": 45,
+    "luk": 45,
+    "att": 3
+   },
+   "flame": true,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": true,
+   "set_label": "AbsoLab"
+  },
+  {
+   "id": "warrior:abs-warrior-hat",
+   "source_id": "abs-warrior-hat",
+   "name": "AbsoLab Knight Helm",
+   "aliases": [
+    "Absolabs Bastion Helm"
+   ],
+   "slot": "hat",
+   "level": 160,
+   "set": "abs",
+   "job": "warrior",
+   "classes": [],
+   "base": {
+    "str": 45,
+    "dex": 45,
+    "att": 3
+   },
+   "flame": true,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": true,
+   "set_label": "AbsoLab"
+  },
+  {
+   "id": "magician:abs-mage-hat",
+   "source_id": "abs-mage-hat",
+   "name": "AbsoLab Mage Crown",
+   "aliases": [
+    "Absolabs Cabalist Crown"
+   ],
+   "slot": "hat",
+   "level": 160,
+   "set": "abs",
+   "job": "magician",
+   "classes": [],
+   "base": {
+    "int": 45,
+    "luk": 45,
+    "matt": 3
+   },
+   "flame": true,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": true,
+   "set_label": "AbsoLab"
+  },
+  {
+   "id": "pirate:abs-pirate-hat",
+   "source_id": "abs-pirate-hat",
+   "name": "AbsoLab Pirate Fedora",
+   "aliases": [
+    "Absolabs Brigadier Fedora"
+   ],
+   "slot": "hat",
+   "level": 160,
+   "set": "abs",
+   "job": "pirate",
+   "classes": [],
+   "base": {
+    "str": 45,
+    "dex": 45,
+    "att": 3
+   },
+   "flame": true,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": true,
+   "set_label": "AbsoLab"
+  },
+  {
+   "id": "archer:acs-archer-hat",
+   "source_id": "acs-archer-hat",
+   "name": "Arcane Umbra Archer Hat",
+   "aliases": [
+    "Arcaneshade Archer Hat"
+   ],
+   "slot": "hat",
+   "level": 200,
+   "set": "acs",
+   "job": "archer",
+   "classes": [],
+   "base": {
+    "str": 65,
+    "dex": 65,
+    "att": 7
+   },
+   "flame": true,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": true,
+   "set_label": "Arcane Umbra"
+  },
+  {
+   "id": "warrior:acs-warrior-hat",
+   "source_id": "acs-warrior-hat",
+   "name": "Arcane Umbra Knight Hat",
+   "aliases": [
+    "Arcaneshade Knight Hat"
+   ],
+   "slot": "hat",
+   "level": 200,
+   "set": "acs",
+   "job": "warrior",
+   "classes": [],
+   "base": {
+    "str": 65,
+    "dex": 65,
+    "att": 7
+   },
+   "flame": true,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": true,
+   "set_label": "Arcane Umbra"
+  },
+  {
+   "id": "magician:acs-mage-hat",
+   "source_id": "acs-mage-hat",
+   "name": "Arcane Umbra Mage Hat",
+   "aliases": [
+    "Arcaneshade Mage Hat"
+   ],
+   "slot": "hat",
+   "level": 200,
+   "set": "acs",
+   "job": "magician",
+   "classes": [],
+   "base": {
+    "int": 65,
+    "luk": 65,
+    "matt": 7
+   },
+   "flame": true,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": true,
+   "set_label": "Arcane Umbra"
+  },
+  {
+   "id": "pirate:acs-pirate-hat",
+   "source_id": "acs-pirate-hat",
+   "name": "Arcane Umbra Pirate Hat",
+   "aliases": [
+    "Arcaneshade Pirate Hat"
+   ],
+   "slot": "hat",
+   "level": 200,
+   "set": "acs",
+   "job": "pirate",
+   "classes": [],
+   "base": {
+    "str": 65,
+    "dex": 65,
+    "att": 7
+   },
+   "flame": true,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": true,
+   "set_label": "Arcane Umbra"
+  },
+  {
+   "id": "thief:acs-thief-hat",
+   "source_id": "acs-thief-hat",
+   "name": "Arcane Umbra Thief Hat",
+   "aliases": [
+    "Arcaneshade Bandit Hat"
+   ],
+   "slot": "hat",
+   "level": 200,
+   "set": "acs",
+   "job": "thief",
+   "classes": [],
+   "base": {
+    "dex": 65,
+    "luk": 65,
+    "att": 7
+   },
+   "flame": true,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": true,
+   "set_label": "Arcane Umbra"
+  },
+  {
    "id": "archer:eternal-archer-hat",
    "source_id": "eternal-archer-hat",
    "name": "Eternal Archer Hat",
@@ -2349,6 +3746,22 @@
    "starforce": true,
    "flame_advantaged": true,
    "set_label": "Eternal"
+  },
+  {
+   "id": "fairy-heart",
+   "source_id": "fairy-heart",
+   "name": "Fairy Heart",
+   "aliases": [],
+   "slot": "heart",
+   "level": 100,
+   "set": null,
+   "job": "common",
+   "classes": [],
+   "base": {},
+   "flame": false,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": null
   },
   {
    "id": "black-heart",
@@ -2526,6 +3939,67 @@
    "flame_advantaged": true,
    "set_label": "Brilliant Boss",
    "note": "Flameable, unlike other medals."
+  },
+  {
+   "id": "red-beryl-pendant",
+   "source_id": null,
+   "name": "Red Beryl Pendant",
+   "aliases": [],
+   "slot": "pendant",
+   "level": null,
+   "set": "redBeryl",
+   "set_label": "Red Beryl",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 123,
+    "dex": 123,
+    "int": 123,
+    "luk": 123,
+    "att": 72,
+    "matt": 72
+   },
+   "flame": false,
+   "potential": false,
+   "starforce": false,
+   "flame_advantaged": null,
+   "max_stars": 0,
+   "rental": {
+    "flame": {
+     "default": {
+      "main": 85,
+      "sub": 30,
+      "allStatPer": 5,
+      "att": 5,
+      "matt": 5
+     },
+     "xenon": {
+      "str": 30,
+      "dex": 30,
+      "luk": 55,
+      "allStatPer": 5,
+      "att": 5,
+      "matt": 5
+     }
+    },
+    "potential": {
+     "default": {
+      "mainStatPer": 24
+     },
+     "xenon": {
+      "allStatPer": 15
+     }
+    },
+    "bonus_potential": {
+     "default": {
+      "mainStatPer": 11
+     },
+     "xenon": {
+      "allStatPer": 8
+     }
+    }
+   },
+   "note": "Rental from the Red Beryl event (2 days). Listed stats include 20★; flame and potential are fixed."
   },
   {
    "id": "daybreak-pendant",
@@ -2810,6 +4284,211 @@
    "starforce": false,
    "flame_advantaged": true,
    "set_label": "Pitched Boss"
+  },
+  {
+   "id": "finite-red-beryl-ring",
+   "source_id": null,
+   "name": "Finite Red Beryl Ring",
+   "aliases": [
+    "Finite Red Beryl Ring (Ring of Restraint Lv. 4)"
+   ],
+   "slot": "ring",
+   "level": null,
+   "set": null,
+   "job": "common",
+   "classes": [],
+   "base": {},
+   "flame": false,
+   "potential": false,
+   "starforce": false,
+   "flame_advantaged": null,
+   "max_stars": 0,
+   "rental": {},
+   "special_ring": {
+    "type": "restraint",
+    "level": 4
+   },
+   "note": "Rental from the Red Beryl event (2 days). No stats of its own; its skill is counted in the simulation."
+  },
+  {
+   "id": "infinite-red-beryl-ring",
+   "source_id": null,
+   "name": "Infinite Red Beryl Ring",
+   "aliases": [
+    "Infinite Red Beryl Ring (Continuous Ring Lv. 4)"
+   ],
+   "slot": "ring",
+   "level": null,
+   "set": null,
+   "job": "common",
+   "classes": [],
+   "base": {},
+   "flame": false,
+   "potential": false,
+   "starforce": false,
+   "flame_advantaged": null,
+   "max_stars": 0,
+   "rental": {},
+   "special_ring": {
+    "type": "continuous",
+    "level": 4
+   },
+   "note": "Rental from the Red Beryl event (2 days). No stats of its own; its skill is counted in the simulation."
+  },
+  {
+   "id": "continuous-ring",
+   "source_id": null,
+   "name": "Continuous Ring",
+   "aliases": [],
+   "slot": "ring",
+   "level": 110,
+   "set": null,
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 4,
+    "dex": 4,
+    "int": 4,
+    "luk": 4,
+    "att": 4,
+    "matt": 4
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null,
+   "max_stars": 0,
+   "special_ring": {
+    "type": "continuous",
+    "level": null
+   },
+   "note": "Special skill ring. Its skill level comes from your Scouter profile; pick a level for a candidate.",
+   "wiki": "https://maplestorywiki.net/w/Continuous_Ring"
+  },
+  {
+   "id": "ring-of-restraint",
+   "source_id": null,
+   "name": "Ring of Restraint",
+   "aliases": [],
+   "slot": "ring",
+   "level": 110,
+   "set": null,
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 4,
+    "dex": 4,
+    "int": 4,
+    "luk": 4,
+    "att": 4,
+    "matt": 4
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null,
+   "max_stars": 0,
+   "special_ring": {
+    "type": "restraint",
+    "level": null
+   },
+   "note": "Special skill ring. Its skill level comes from your Scouter profile; pick a level for a candidate.",
+   "wiki": "https://maplestorywiki.net/w/Ring_of_Restraint"
+  },
+  {
+   "id": "risk-taker-ring",
+   "source_id": null,
+   "name": "Risk Taker Ring",
+   "aliases": [],
+   "slot": "ring",
+   "level": 110,
+   "set": null,
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 4,
+    "dex": 4,
+    "int": 4,
+    "luk": 4,
+    "att": 4,
+    "matt": 4
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null,
+   "max_stars": 0,
+   "special_ring": {
+    "type": "risk",
+    "level": null
+   },
+   "note": "Special skill ring. Its skill level comes from your Scouter profile; pick a level for a candidate.",
+   "wiki": "https://maplestorywiki.net/w/Risk_Taker_Ring"
+  },
+  {
+   "id": "totalling-ring",
+   "source_id": null,
+   "name": "Totalling Ring",
+   "aliases": [],
+   "slot": "ring",
+   "level": 110,
+   "set": null,
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 4,
+    "dex": 4,
+    "int": 4,
+    "luk": 4,
+    "att": 4,
+    "matt": 4
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null,
+   "max_stars": 0,
+   "special_ring": {
+    "type": "sum",
+    "level": null
+   },
+   "note": "Special skill ring. Its skill level comes from your Scouter profile; pick a level for a candidate.",
+   "wiki": "https://maplestorywiki.net/w/Totalling_Ring"
+  },
+  {
+   "id": "weapon-jump-ring",
+   "source_id": null,
+   "name": "Weapon Jump Ring",
+   "aliases": [
+    "Weapon Jump S Ring",
+    "Weapon Jump D Ring",
+    "Weapon Jump I Ring",
+    "Weapon Jump L Ring"
+   ],
+   "slot": "ring",
+   "level": 110,
+   "set": null,
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 4,
+    "dex": 4,
+    "int": 4,
+    "luk": 4,
+    "att": 4,
+    "matt": 4
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null,
+   "max_stars": 0,
+   "special_ring": {
+    "type": "weapon",
+    "level": null
+   },
+   "note": "Special skill ring. Its skill level comes from your Scouter profile; pick a level for a candidate.",
+   "wiki": "https://maplestorywiki.net/w/Weapon_Jump_S_Ring"
   },
   {
    "id": "kanna-ring",
@@ -3384,8 +5063,10 @@
   {
    "id": "magician:pnou-accursed-marble",
    "source_id": "pnou-accursed-marble",
-   "name": "Princess Nou's Accursed Marble",
-   "aliases": [],
+   "name": "Princess No's Accursed Marble",
+   "aliases": [
+    "Princess Nou's Accursed Marble"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -3406,8 +5087,10 @@
   {
    "id": "archer:pnou-arrowhead",
    "source_id": "pnou-arrowhead",
-   "name": "Princess Nou's Arrowhead",
-   "aliases": [],
+   "name": "Princess No's Arrowhead",
+   "aliases": [
+    "Princess Nou's Arrowhead"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -3428,8 +5111,10 @@
   {
    "id": "archer:pnou-arrow",
    "source_id": "pnou-arrow",
-   "name": "Princess Nou's Black Magic Arrow",
-   "aliases": [],
+   "name": "Princess No's Black Magic Arrow",
+   "aliases": [
+    "Princess Nou's Black Magic Arrow"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -3449,8 +5134,10 @@
   {
    "id": "pirate:pnou-mx",
    "source_id": "pnou-mx",
-   "name": "Princess Nou's Brace Band",
-   "aliases": [],
+   "name": "Princess No's Brace Band",
+   "aliases": [
+    "Princess Nou's Brace Band"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -3471,8 +5158,10 @@
   {
    "id": "warrior:pnou-bracelet",
    "source_id": "pnou-bracelet",
-   "name": "Princess Nou's Bracelet",
-   "aliases": [],
+   "name": "Princess No's Bracelet",
+   "aliases": [
+    "Princess Nou's Bracelet"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -3493,8 +5182,10 @@
   {
    "id": "thief:pnou-tassel",
    "source_id": "pnou-tassel",
-   "name": "Princess Nou's Buchae Tassel",
-   "aliases": [],
+   "name": "Princess No's Buchae Tassel",
+   "aliases": [
+    "Princess Nou's Buchae Tassel"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -3515,8 +5206,10 @@
   {
    "id": "thief:pnou-carte",
    "source_id": "pnou-carte",
-   "name": "Princess Nou's Carte",
-   "aliases": [],
+   "name": "Princess No's Carte",
+   "aliases": [
+    "Princess Nou's Carte"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -3536,8 +5229,10 @@
   {
    "id": "thief:pnou-charm",
    "source_id": "pnou-charm",
-   "name": "Princess Nou's Charm",
-   "aliases": [],
+   "name": "Princess No's Charm",
+   "aliases": [
+    "Princess Nou's Charm"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -3558,8 +5253,10 @@
   {
    "id": "magician:pnou-sia",
    "source_id": "pnou-sia",
-   "name": "Princess Nou's Compass",
-   "aliases": [],
+   "name": "Princess No's Compass",
+   "aliases": [
+    "Princess Nou's Compass"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -3580,8 +5277,10 @@
   {
    "id": "pirate:pnou-controller",
    "source_id": "pnou-controller",
-   "name": "Princess Nou's Controller",
-   "aliases": [],
+   "name": "Princess No's Controller",
+   "aliases": [
+    "Princess Nou's Controller"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -3603,8 +5302,10 @@
   {
    "id": "magician:pnou-damp-book",
    "source_id": "pnou-damp-book",
-   "name": "Princess Nou's Damp Book",
-   "aliases": [],
+   "name": "Princess No's Damp Book",
+   "aliases": [
+    "Princess Nou's Damp Book"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -3625,8 +5326,10 @@
   {
    "id": "warrior:pnou-demon-aegis",
    "source_id": "pnou-demon-aegis",
-   "name": "Princess Nou's Demon Aegis",
-   "aliases": [],
+   "name": "Princess No's Demon Aegis",
+   "aliases": [
+    "Princess Nou's Demon Aegis"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -3646,8 +5349,10 @@
   {
    "id": "warrior:pnou-dragon-essence",
    "source_id": "pnou-dragon-essence",
-   "name": "Princess Nou's Dragon Essence",
-   "aliases": [],
+   "name": "Princess No's Dragon Essence",
+   "aliases": [
+    "Princess Nou's Dragon Essence"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -3669,8 +5374,10 @@
   {
    "id": "magician:pnou-dragon-legacy",
    "source_id": "pnou-dragon-legacy",
-   "name": "Princess Nou's Dragon Legacy",
-   "aliases": [],
+   "name": "Princess No's Dragon Legacy",
+   "aliases": [
+    "Princess Nou's Dragon Legacy"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -3691,8 +5398,10 @@
   {
    "id": "pirate:pnou-falcon-eye",
    "source_id": "pnou-falcon-eye",
-   "name": "Princess Nou's Falcon Eye",
-   "aliases": [],
+   "name": "Princess No's Falcon Eye",
+   "aliases": [
+    "Princess Nou's Falcon Eye"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -3713,8 +5422,10 @@
   {
    "id": "archer:pnou-feather",
    "source_id": "pnou-feather",
-   "name": "Princess Nou's Feather",
-   "aliases": [],
+   "name": "Princess No's Feather",
+   "aliases": [
+    "Princess Nou's Feather"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -3735,8 +5446,10 @@
   {
    "id": "pirate:pnou-fire-bomb",
    "source_id": "pnou-fire-bomb",
-   "name": "Princess Nou's Fire Bomb",
-   "aliases": [],
+   "name": "Princess No's Fire Bomb",
+   "aliases": [
+    "Princess Nou's Fire Bomb"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -3757,8 +5470,10 @@
   {
    "id": "magician:pnou-flaming-book",
    "source_id": "pnou-flaming-book",
-   "name": "Princess Nou's Flaming Book",
-   "aliases": [],
+   "name": "Princess No's Flaming Book",
+   "aliases": [
+    "Princess Nou's Flaming Book"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -3779,8 +5494,10 @@
   {
    "id": "archer:pnou-floral-jewel",
    "source_id": "pnou-floral-jewel",
-   "name": "Princess Nou's Floral Jewel",
-   "aliases": [],
+   "name": "Princess No's Floral Jewel",
+   "aliases": [
+    "Princess Nou's Floral Jewel"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -3804,8 +5521,10 @@
   {
    "id": "magician:pnou-floral-jewel",
    "source_id": "pnou-floral-jewel",
-   "name": "Princess Nou's Floral Jewel",
-   "aliases": [],
+   "name": "Princess No's Floral Jewel",
+   "aliases": [
+    "Princess Nou's Floral Jewel"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -3829,8 +5548,10 @@
   {
    "id": "pirate:pnou-floral-jewel",
    "source_id": "pnou-floral-jewel",
-   "name": "Princess Nou's Floral Jewel",
-   "aliases": [],
+   "name": "Princess No's Floral Jewel",
+   "aliases": [
+    "Princess Nou's Floral Jewel"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -3854,8 +5575,10 @@
   {
    "id": "thief:pnou-floral-jewel",
    "source_id": "pnou-floral-jewel",
-   "name": "Princess Nou's Floral Jewel",
-   "aliases": [],
+   "name": "Princess No's Floral Jewel",
+   "aliases": [
+    "Princess Nou's Floral Jewel"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -3879,8 +5602,10 @@
   {
    "id": "warrior:pnou-floral-jewel",
    "source_id": "pnou-floral-jewel",
-   "name": "Princess Nou's Floral Jewel",
-   "aliases": [],
+   "name": "Princess No's Floral Jewel",
+   "aliases": [
+    "Princess Nou's Floral Jewel"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -3904,8 +5629,10 @@
   {
    "id": "warrior:pnou-flower-chain",
    "source_id": "pnou-flower-chain",
-   "name": "Princess Nou's Flower Chain",
-   "aliases": [],
+   "name": "Princess No's Flower Chain",
+   "aliases": [
+    "Princess Nou's Flower Chain"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -3926,8 +5653,10 @@
   {
    "id": "magician:pnou-lara",
    "source_id": "pnou-lara",
-   "name": "Princess Nou's Four-jade Ornament",
-   "aliases": [],
+   "name": "Princess No's Four-jade Ornament",
+   "aliases": [
+    "Princess Nou's Four-jade Ornament"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -3948,8 +5677,10 @@
   {
    "id": "pirate:pnou-fox-marble",
    "source_id": "pnou-fox-marble",
-   "name": "Princess Nou's Fox Marble",
-   "aliases": [],
+   "name": "Princess No's Fox Marble",
+   "aliases": [
+    "Princess Nou's Fox Marble"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -3970,8 +5701,10 @@
   {
    "id": "magician:pnou-golden-book",
    "source_id": "pnou-golden-book",
-   "name": "Princess Nou's Golden Book",
-   "aliases": [],
+   "name": "Princess No's Golden Book",
+   "aliases": [
+    "Princess Nou's Golden Book"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -3992,8 +5725,10 @@
   {
    "id": "thief:pnou-hexseeker",
    "source_id": "pnou-hexseeker",
-   "name": "Princess Nou's Hexseeker",
-   "aliases": [],
+   "name": "Princess No's Hexseeker",
+   "aliases": [
+    "Princess Nou's Hexseeker"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -4014,9 +5749,9 @@
   {
    "id": "ren:princess-nou-imugi-gem",
    "source_id": null,
-   "name": "Princess Nou's Imugi Gem",
+   "name": "Princess No's Imugi Gem",
    "aliases": [
-    "Princess No's Imugi Gem"
+    "Princess Nou's Imugi Gem"
    ],
    "slot": "secondary",
    "level": 140,
@@ -4039,9 +5774,9 @@
   {
    "id": "erel_light:princess-nou-keir",
    "source_id": null,
-   "name": "Princess Nou's Keir",
+   "name": "Princess No's Keir",
    "aliases": [
-    "Princess No's Keir"
+    "Princess Nou's Keir"
    ],
    "slot": "secondary",
    "level": 140,
@@ -4064,8 +5799,10 @@
   {
    "id": "magician:pnou-lynn",
    "source_id": "pnou-lynn",
-   "name": "Princess Nou's Leaf",
-   "aliases": [],
+   "name": "Princess No's Leaf",
+   "aliases": [
+    "Princess Nou's Leaf"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -4086,8 +5823,10 @@
   {
    "id": "magician:pnou-lucent-wings",
    "source_id": "pnou-lucent-wings",
-   "name": "Princess Nou's Lucent Wings",
-   "aliases": [],
+   "name": "Princess No's Lucent Wings",
+   "aliases": [
+    "Princess Nou's Lucent Wings"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -4108,8 +5847,10 @@
   {
    "id": "pirate:pnou-magnum",
    "source_id": "pnou-magnum",
-   "name": "Princess Nou's Magnum",
-   "aliases": [],
+   "name": "Princess No's Magnum",
+   "aliases": [
+    "Princess Nou's Magnum"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -4129,8 +5870,10 @@
   {
    "id": "warrior:pnou-medal",
    "source_id": "pnou-medal",
-   "name": "Princess Nou's Medal",
-   "aliases": [],
+   "name": "Princess No's Medal",
+   "aliases": [
+    "Princess Nou's Medal"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -4151,8 +5894,10 @@
   {
    "id": "warrior:pnou-megaton-charges",
    "source_id": "pnou-megaton-charges",
-   "name": "Princess Nou's Megaton Charges",
-   "aliases": [],
+   "name": "Princess No's Megaton Charges",
+   "aliases": [
+    "Princess Nou's Megaton Charges"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -4173,8 +5918,10 @@
   {
    "id": "magician:pnou-kinesis",
    "source_id": "pnou-kinesis",
-   "name": "Princess Nou's Oriental King Chess Piece",
-   "aliases": [],
+   "name": "Princess No's Oriental King Chess Piece",
+   "aliases": [
+    "Princess Nou's Oriental King Chess Piece"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -4195,8 +5942,10 @@
   {
    "id": "pirate:pnou-path",
    "source_id": "pnou-path",
-   "name": "Princess Nou's Path",
-   "aliases": [],
+   "name": "Princess No's Path",
+   "aliases": [
+    "Princess Nou's Path"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -4217,8 +5966,10 @@
   {
    "id": "warrior:pnou-pendulum",
    "source_id": "pnou-pendulum",
-   "name": "Princess Nou's Pendulum",
-   "aliases": [],
+   "name": "Princess No's Pendulum",
+   "aliases": [
+    "Princess Nou's Pendulum"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -4239,8 +5990,10 @@
   {
    "id": "thief:pnou-katara",
    "source_id": "pnou-katara",
-   "name": "Princess Nou's Poisoned Sword",
-   "aliases": [],
+   "name": "Princess No's Poisoned Sword",
+   "aliases": [
+    "Princess Nou's Poisoned Sword"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -4260,8 +6013,10 @@
   {
    "id": "thief:pnou-purple-shadow",
    "source_id": "pnou-purple-shadow",
-   "name": "Princess Nou's Purple Shadow",
-   "aliases": [],
+   "name": "Princess No's Purple Shadow",
+   "aliases": [
+    "Princess Nou's Purple Shadow"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -4282,8 +6037,10 @@
   {
    "id": "archer:pnou-relic",
    "source_id": "pnou-relic",
-   "name": "Princess Nou's Relic",
-   "aliases": [],
+   "name": "Princess No's Relic",
+   "aliases": [
+    "Princess Nou's Relic"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -4304,8 +6061,10 @@
   {
    "id": "warrior:pnou-rosario",
    "source_id": "pnou-rosario",
-   "name": "Princess Nou's Rosario",
-   "aliases": [],
+   "name": "Princess No's Rosario",
+   "aliases": [
+    "Princess Nou's Rosario"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -4326,8 +6085,10 @@
   {
    "id": "pirate:pnou-skull-armor",
    "source_id": "pnou-skull-armor",
-   "name": "Princess Nou's Skull Armor",
-   "aliases": [],
+   "name": "Princess No's Skull Armor",
+   "aliases": [
+    "Princess Nou's Skull Armor"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -4348,8 +6109,10 @@
   {
    "id": "magician:pnou-soul-orb",
    "source_id": "pnou-soul-orb",
-   "name": "Princess Nou's Soul Orb",
-   "aliases": [],
+   "name": "Princess No's Soul Orb",
+   "aliases": [
+    "Princess Nou's Soul Orb"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -4369,8 +6132,10 @@
   {
    "id": "pirate:pnou-soul-ring",
    "source_id": "pnou-soul-ring",
-   "name": "Princess Nou's Soul Ring",
-   "aliases": [],
+   "name": "Princess No's Soul Ring",
+   "aliases": [
+    "Princess Nou's Soul Ring"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -4392,8 +6157,10 @@
   {
    "id": "warrior:pnou-soul-shield",
    "source_id": "pnou-soul-shield",
-   "name": "Princess Nou's Soul Shield",
-   "aliases": [],
+   "name": "Princess No's Soul Shield",
+   "aliases": [
+    "Princess Nou's Soul Shield"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -4413,8 +6180,10 @@
   {
    "id": "thief:pnou-transmitter",
    "source_id": "pnou-transmitter",
-   "name": "Princess Nou's Transmitter",
-   "aliases": [],
+   "name": "Princess No's Transmitter",
+   "aliases": [
+    "Princess Nou's Transmitter"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -4435,8 +6204,10 @@
   {
    "id": "warrior:pnou-wakizashi",
    "source_id": "pnou-wakizashi",
-   "name": "Princess Nou's Wakizashi",
-   "aliases": [],
+   "name": "Princess No's Wakizashi",
+   "aliases": [
+    "Princess Nou's Wakizashi"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -4457,8 +6228,10 @@
   {
    "id": "archer:pnou-weapon-belt",
    "source_id": "pnou-weapon-belt",
-   "name": "Princess Nou's Weapon Belt",
-   "aliases": [],
+   "name": "Princess No's Weapon Belt",
+   "aliases": [
+    "Princess Nou's Weapon Belt"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
@@ -4478,36 +6251,16 @@
   {
    "id": "archer:pnou-wreath",
    "source_id": "pnou-wreath",
-   "name": "Princess Nou's Wreath",
-   "aliases": [],
+   "name": "Princess No's Wreath",
+   "aliases": [
+    "Princess Nou's Wreath"
+   ],
    "slot": "secondary",
    "level": 140,
    "set": null,
    "job": "archer",
    "classes": [
     "xbm"
-   ],
-   "base": {
-    "str": 14,
-    "dex": 14,
-    "att": 9
-   },
-   "flame": false,
-   "potential": true,
-   "starforce": true,
-   "flame_advantaged": null
-  },
-  {
-   "id": "warrior:pnou-dragon-crystal",
-   "source_id": "pnou-dragon-crystal",
-   "name": "The Immortal Dragon Crystal",
-   "aliases": [],
-   "slot": "secondary",
-   "level": 140,
-   "set": null,
-   "job": "warrior",
-   "classes": [
-    "len"
    ],
    "base": {
     "str": 14,
@@ -8821,6 +10574,347 @@
    "starforce": true,
    "flame_advantaged": true,
    "set_label": "Eternal"
+  },
+  {
+   "id": "arthur-totem",
+   "source_id": null,
+   "name": "Arthur Totem",
+   "aliases": [],
+   "slot": "totem",
+   "level": null,
+   "set": "redBerylTotem",
+   "set_label": "Red Beryl Totem",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 30,
+    "dex": 30,
+    "int": 30,
+    "luk": 30,
+    "att": 15,
+    "matt": 15
+   },
+   "flame": false,
+   "potential": false,
+   "starforce": false,
+   "flame_advantaged": null,
+   "max_stars": 0,
+   "rental": {},
+   "force": {
+    "arcane": 20,
+    "sacred": 10
+   },
+   "note": "Rental from the Red Beryl event (2 days). Arcane Power +20 and Sacred Power +10 count toward boss estimates."
+  },
+  {
+   "id": "flash-totem",
+   "source_id": null,
+   "name": "Flash Totem",
+   "aliases": [],
+   "slot": "totem",
+   "level": null,
+   "set": "redBerylTotem",
+   "set_label": "Red Beryl Totem",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 30,
+    "dex": 30,
+    "int": 30,
+    "luk": 30,
+    "att": 15,
+    "matt": 15
+   },
+   "flame": false,
+   "potential": false,
+   "starforce": false,
+   "flame_advantaged": null,
+   "max_stars": 0,
+   "rental": {},
+   "force": {
+    "arcane": 20,
+    "sacred": 10
+   },
+   "note": "Rental from the Red Beryl event (2 days). Arcane Power +20 and Sacred Power +10 count toward boss estimates."
+  },
+  {
+   "id": "red-beryl-totem",
+   "source_id": null,
+   "name": "Red Beryl Totem",
+   "aliases": [],
+   "slot": "totem",
+   "level": null,
+   "set": "redBerylTotem",
+   "set_label": "Red Beryl Totem",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 30,
+    "dex": 30,
+    "int": 30,
+    "luk": 30,
+    "att": 15,
+    "matt": 15
+   },
+   "flame": false,
+   "potential": false,
+   "starforce": false,
+   "flame_advantaged": null,
+   "max_stars": 0,
+   "rental": {},
+   "force": {
+    "arcane": 20,
+    "sacred": 10
+   },
+   "note": "Rental from the Red Beryl event (2 days). Arcane Power +20 and Sacred Power +10 count toward boss estimates."
+  },
+  {
+   "id": "adler-figurine",
+   "source_id": null,
+   "name": "Adler Figurine",
+   "aliases": [],
+   "slot": "totem",
+   "level": 90,
+   "set": "afterlands_souvenir",
+   "set_label": "Afterlands Souvenir",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "int": 20,
+    "att": 7,
+    "matt": 7
+   },
+   "flame": false,
+   "potential": false,
+   "starforce": false,
+   "flame_advantaged": null,
+   "max_stars": 0,
+   "wiki": "https://maplestorywiki.net/w/Afterlands_Souvenir"
+  },
+  {
+   "id": "beodog-figurine",
+   "source_id": null,
+   "name": "Beodog Figurine",
+   "aliases": [],
+   "slot": "totem",
+   "level": 90,
+   "set": "afterlands_souvenir",
+   "set_label": "Afterlands Souvenir",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 20,
+    "att": 7,
+    "matt": 7
+   },
+   "flame": false,
+   "potential": false,
+   "starforce": false,
+   "flame_advantaged": null,
+   "max_stars": 0,
+   "wiki": "https://maplestorywiki.net/w/Afterlands_Souvenir"
+  },
+  {
+   "id": "billy-figurine",
+   "source_id": null,
+   "name": "Billy Figurine",
+   "aliases": [],
+   "slot": "totem",
+   "level": 90,
+   "set": "afterlands_souvenir",
+   "set_label": "Afterlands Souvenir",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "dex": 20,
+    "att": 7,
+    "matt": 7
+   },
+   "flame": false,
+   "potential": false,
+   "starforce": false,
+   "flame_advantaged": null,
+   "max_stars": 0,
+   "wiki": "https://maplestorywiki.net/w/Afterlands_Souvenir"
+  },
+  {
+   "id": "mansa-figurine",
+   "source_id": null,
+   "name": "Mansa Figurine",
+   "aliases": [],
+   "slot": "totem",
+   "level": 90,
+   "set": "afterlands_souvenir",
+   "set_label": "Afterlands Souvenir",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "luk": 20,
+    "att": 7,
+    "matt": 7
+   },
+   "flame": false,
+   "potential": false,
+   "starforce": false,
+   "flame_advantaged": null,
+   "max_stars": 0,
+   "wiki": "https://maplestorywiki.net/w/Afterlands_Souvenir"
+  },
+  {
+   "id": "guild-castle-blue-brooch",
+   "source_id": null,
+   "name": "Guild Castle Blue Brooch",
+   "aliases": [],
+   "slot": "totem",
+   "level": 100,
+   "set": "guild_castle_brooch",
+   "set_label": "Guild Castle Brooch",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 7,
+    "dex": 7,
+    "int": 7,
+    "luk": 7,
+    "att": 7,
+    "matt": 7
+   },
+   "flame": false,
+   "potential": false,
+   "starforce": false,
+   "flame_advantaged": null,
+   "max_stars": 0,
+   "wiki": "https://maplestorywiki.net/w/Guild_Castle_Brooch_Set"
+  },
+  {
+   "id": "guild-castle-green-brooch",
+   "source_id": null,
+   "name": "Guild Castle Green Brooch",
+   "aliases": [],
+   "slot": "totem",
+   "level": 100,
+   "set": "guild_castle_brooch",
+   "set_label": "Guild Castle Brooch",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 7,
+    "dex": 7,
+    "int": 7,
+    "luk": 7,
+    "att": 7,
+    "matt": 7
+   },
+   "flame": false,
+   "potential": false,
+   "starforce": false,
+   "flame_advantaged": null,
+   "max_stars": 0,
+   "wiki": "https://maplestorywiki.net/w/Guild_Castle_Brooch_Set"
+  },
+  {
+   "id": "guild-castle-red-brooch",
+   "source_id": null,
+   "name": "Guild Castle Red Brooch",
+   "aliases": [],
+   "slot": "totem",
+   "level": 100,
+   "set": "guild_castle_brooch",
+   "set_label": "Guild Castle Brooch",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 7,
+    "dex": 7,
+    "int": 7,
+    "luk": 7,
+    "att": 7,
+    "matt": 7
+   },
+   "flame": false,
+   "potential": false,
+   "starforce": false,
+   "flame_advantaged": null,
+   "max_stars": 0,
+   "wiki": "https://maplestorywiki.net/w/Guild_Castle_Brooch_Set"
+  },
+  {
+   "id": "bronze-incense-burner-totem",
+   "source_id": null,
+   "name": "Bronze Incense Burner Totem",
+   "aliases": [],
+   "slot": "totem",
+   "level": 125,
+   "set": "antique_totem",
+   "set_label": "Antique Totem",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 22,
+    "dex": 22,
+    "int": 22,
+    "luk": 22,
+    "att": 12,
+    "matt": 12
+   },
+   "flame": false,
+   "potential": false,
+   "starforce": false,
+   "flame_advantaged": null,
+   "max_stars": 0,
+   "wiki": "https://maplestorywiki.net/w/Antique_Totem_Set"
+  },
+  {
+   "id": "horseback-riding-doll-totem",
+   "source_id": null,
+   "name": "Horseback Riding Doll Totem",
+   "aliases": [],
+   "slot": "totem",
+   "level": 125,
+   "set": "antique_totem",
+   "set_label": "Antique Totem",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 20,
+    "dex": 20,
+    "int": 20,
+    "luk": 20,
+    "att": 10,
+    "matt": 10
+   },
+   "flame": false,
+   "potential": false,
+   "starforce": false,
+   "flame_advantaged": null,
+   "max_stars": 0,
+   "wiki": "https://maplestorywiki.net/w/Antique_Totem_Set"
+  },
+  {
+   "id": "jade-kettle-totem",
+   "source_id": null,
+   "name": "Jade Kettle Totem",
+   "aliases": [],
+   "slot": "totem",
+   "level": 125,
+   "set": "antique_totem",
+   "set_label": "Antique Totem",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 20,
+    "dex": 20,
+    "int": 20,
+    "luk": 20,
+    "att": 10,
+    "matt": 10
+   },
+   "flame": false,
+   "potential": false,
+   "starforce": false,
+   "flame_advantaged": null,
+   "max_stars": 0,
+   "wiki": "https://maplestorywiki.net/w/Antique_Totem_Set"
   }
  ]
 }

@@ -127,3 +127,80 @@ def test_active_calculation_blocks_simulation(monkeypatch):
     monkeypatch.setattr(service, "_job", {"active": True})
     with pytest.raises(ValueError, match="already running"):
         service.start_simulation("test", {"result_id": "original", "changes": {}})
+
+
+def _case_user():
+    return copy.deepcopy(json.loads((Path(__file__).parent / "fixtures/boss_cuts.json").read_text(encoding="utf-8"))
+                         ["cases"][0]["user"])
+
+
+def test_body_applies_settings_to_the_inputs_and_simulator_selections():
+    user = _case_user()
+    user["special"]["restraintRing"] = "2"
+    user["doping"]["urus"] = False
+    settings = {"special.restraintRing": "4", "special.continuosRing": 4, "stat.arcaneForce": "1000",
+                "stat.level": "280", "doping.urus": True, "doping.nobless.0": "10"}
+    body = simulator.body(user, {}, settings)
+    assert body["simulator"]["restraintRing"] == "4" and body["simulator"]["contiRing"] == "4"
+    assert body["userStat"]["special"]["restraintRing"] == "4"
+    if "seedRing" in user:
+        assert body["userStat"]["seedRing"]["restraintRing"]["level"] == "4"
+    assert body["userStat"]["stat"]["arcaneForce"] == "1000" and body["userStat"]["stat"]["level"] == "280"
+    assert body["simulator"]["dopingSimul"]["urus"] is True and body["userStat"]["doping"]["nobless"][0] == "10"
+    # The saved inputs are never changed.
+    assert user["special"]["restraintRing"] == "2" and user["doping"]["urus"] is False
+
+
+def test_stat_potion_follows_its_amount_in_a_scenario():
+    user = _case_user()
+    user["doping"]["stat"], user["doping"]["statPotion"] = "0", True
+    assert simulator.body(user, {}, {"stat.level": "280"})["userStat"]["doping"]["statPotion"] is False
+    assert simulator.body(user, {}, {"doping.stat": "30"})["userStat"]["doping"]["statPotion"] is True
+
+
+def test_settings_are_validated_and_only_changes_are_kept():
+    user = _case_user()
+    assert simulator.clean_settings({"stat.level": user["stat"]["level"]}, user) == {}
+    assert simulator.clean_settings({"special.restraintRing": "3.0"}, user) == {"special.restraintRing": "3"}
+    for bad, message in (({"special.restraintRing": "9"}, "0 to 6"), ({"stat.level": "0"}, "1 to 300"),
+                         ({"stat.dmg": "5"}, "Unsupported"), ({"doping.urus": "yes"}, "on or off"),
+                         ({"doping.nobless.0": "16"}, "0 to 15"), ({"stat.arcaneForce": "1.5"}, "whole number"),
+                         # No known range, and the potion flag follows its amount.
+                         ({"doping.criDmgRing": "3"}, "Unsupported"), ({"doping.statPotion": True}, "Unsupported")):
+        with pytest.raises(ValueError, match=message):
+            simulator.clean_settings(bad, user)
+    settings = simulator.settings_of(user)
+    assert {"stat.level", "stat.arcaneForce", "stat.authenticForce", "special.restraintRing",
+            "special.continuosRing", "doping.urus", "doping.nobless.0"} <= set(settings)
+    assert not any(p.startswith(("stat.dmg", "hexa.", "linkSkill.")) for p in settings)
+
+
+def test_simulation_saves_its_settings(monkeypatch):
+    record = baseline()
+    record["input"]["stat"]["arcaneForce"] = "1200"
+    monkeypatch.setattr(service, "_job", {"active": False})
+    monkeypatch.setattr(service.profiles, "load", lambda _: {"history": [copy.deepcopy(record)]})
+    started = {}
+    monkeypatch.setattr(service, "_start_simulation",
+                        lambda *args, **kwargs: started.update(args=args, kwargs=kwargs) or {})
+    service.start_simulation("x", {"result_id": "original", "changes": {},
+                                   "settings": {"stat.arcaneForce": "1320", "stat.level": record["input"]["stat"]["level"]}})
+    assert started["args"][4] == {"settings": {"stat.arcaneForce": "1320"}}
+    assert started["kwargs"]["scenario"] == {"settings": {"stat.arcaneForce": "1320"}}
+
+
+def test_deleting_a_saved_simulation_keeps_the_others_and_the_calculation(monkeypatch):
+    record = {"id": "original", "input": {"stat": {"level": "285"}}, "simulations": [{"id": "a"}, {"id": "b"}],
+              "swap_runs": [{"id": "s"}]}
+    data = {"history": [record, {"id": "newer"}]}
+    monkeypatch.setattr(service.profiles, "load", lambda _: copy.deepcopy(data))
+    writes = []
+    monkeypatch.setattr(service.profiles, "write", lambda identifier, value: writes.append(value))
+    service.delete_simulation("x", "original", "a")
+    saved = writes[0]["history"]
+    assert saved[0]["simulations"] == [{"id": "b"}]
+    assert saved[0]["swap_runs"] == [{"id": "s"}] and saved[0]["input"] == record["input"]
+    assert saved[1] == {"id": "newer"}
+    for missing in (("original", "a-typo"), ("gone", "b")):
+        with pytest.raises(ValueError, match="Saved simulation not found"):
+            service.delete_simulation("x", *missing)

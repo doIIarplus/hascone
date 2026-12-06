@@ -44,14 +44,14 @@ export async function mountHome(root,onSelect,onDeleted){
   const character=data.profiles.find(p=>p.id===button.dataset.delete);
   const dialog=document.createElement('dialog');dialog.className='delete-character-dialog';
   dialog.setAttribute('aria-label','Delete '+character.name);
-  dialog.innerHTML=`<h2>Delete ${esc(character.name)}?</h2><p>This removes their equipment scans, saved stats, Scouter snapshots, and settings from Hascone. It does not affect your character in MapleStory.</p><p class="sub">This cannot be undone. Adding them again starts a new profile.</p><p class="warn" role="alert"></p><footer><button class="btn" data-cancel autofocus>Cancel</button><button class="btn delete-confirm">Delete character</button></footer>`;
+  dialog.innerHTML=`<h2>Delete ${esc(character.name)}?</h2><p>This removes their equipment scans, saved stats, Scouter snapshots, and settings from Hascone. It does not affect your character in MapleStory.</p><p class="sub">This cannot be undone. Adding them again starts a new profile.</p><p class="warn" role="alert"></p><footer><button class="btn" data-cancel autofocus>Cancel</button><button class="btn delete-confirm">Delete</button></footer>`;
   document.body.append(dialog);dialog.showModal();
   dialog.addEventListener('close',()=>dialog.remove(),{once:true});
   dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();
   dialog.querySelector('.delete-confirm').onclick=async e=>{
    const confirm=e.currentTarget;confirm.disabled=true;confirm.textContent='Deleting...';
    try{await api.delete('/api/characters/'+character.id);dialog.close();await onDeleted();toast(character.name+' deleted.');}
-   catch(error){dialog.querySelector('[role="alert"]').textContent=error.message;confirm.disabled=false;confirm.textContent='Delete character';}
+   catch(error){dialog.querySelector('[role="alert"]').textContent=error.message;confirm.disabled=false;confirm.textContent='Delete';}
   };
  });
  const grid=root.querySelector('.roster-grid');

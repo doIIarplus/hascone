@@ -199,6 +199,15 @@ def test_result_keeps_exact_input_even_if_profile_changes(store, monkeypatch):
     assert data["history"][0]["order_error"] == "unavailable"
 
 
+def test_result_keeps_the_weapon_worn_for_its_stats(store, monkeypatch):
+    from itemswap import service as swap_service
+
+    monkeypatch.setattr(swap_service, "_gear", lambda _: {"equipment": {"weapon": {"name": "Genesis Lapis"}}})
+    monkeypatch.setattr(client, "calculate", lambda user, cancel, progress: {"damage": {"calculatedData": {}}})
+    service._run(store, {"original": "input"}, "digest", threading.Event())
+    assert profiles.load(store)["history"][0]["weapon"] == "Genesis Lapis"
+
+
 @pytest.mark.parametrize("count", [0, 1, 2, 3])
 def test_optimizer_preserves_completed_hexa_stat_count(store, count):
     profiles.save_inputs(store, {"revision": 0, "changes": {"hexa.hexaStat": str(count)}})

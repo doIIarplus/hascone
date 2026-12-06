@@ -709,6 +709,12 @@ def simulate(identifier):
     return jsonify(service.start_simulation(identifier, request.json))
 
 
+@app.delete("/api/scouter/characters/<identifier>/history/<record>/simulations/<run>")
+def delete_simulation(identifier, record, run):
+    service.delete_simulation(identifier, record, run)
+    return jsonify(deleted=run)
+
+
 @app.post("/api/scouter/characters/<identifier>/hexa-order")
 def hexa_order(identifier):
     return jsonify(service.start_hexa_order(identifier, request.json))
@@ -726,6 +732,16 @@ def swap_preview(identifier):
     from itemswap.service import preview
 
     return jsonify(preview(identifier, request.json))
+
+
+@app.post("/api/scouter/characters/<identifier>/swap/rentals")
+def swap_rentals(identifier):
+    from itemswap.service import rentals_for
+
+    request_body = request.json
+    if not isinstance(request_body, dict) or not isinstance(request_body.get("config"), dict):
+        raise ValueError("Send the item swap setup")
+    return jsonify(rentals_for(request_body["config"]))
 
 
 @app.post("/api/scouter/characters/<identifier>/swap/simulate")

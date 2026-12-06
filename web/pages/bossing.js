@@ -210,7 +210,7 @@ export async function mountBossing(root,character,onSelect){
   root.querySelectorAll('[data-delete-drop]').forEach(b=>b.onclick=()=>{
    const drop=model.drops.find(d=>d.id===b.dataset.deleteDrop);
    const dialog=document.createElement('dialog');dialog.className='delete-character-dialog';dialog.setAttribute('aria-label','Delete drop');
-   dialog.innerHTML=`<h2>Delete this drop?</h2><p>${esc(drop.item)} for ${esc(nameOf(drop.character))} on ${esc(new Date(drop.date+'T00:00:00').toLocaleDateString())}.</p><footer><button class="btn" data-cancel autofocus>Cancel</button><button class="btn delete-confirm">Delete drop</button></footer>`;
+   dialog.innerHTML=`<h2>Delete this drop?</h2><p>${esc(drop.item)} for ${esc(nameOf(drop.character))} on ${esc(new Date(drop.date+'T00:00:00').toLocaleDateString())}.</p><footer><button class="btn" data-cancel autofocus>Cancel</button><button class="btn delete-confirm">Delete</button></footer>`;
    document.body.append(dialog);dialog.showModal();
    dialog.addEventListener('close',()=>dialog.remove(),{once:true});
    dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();
