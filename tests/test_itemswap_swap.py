@@ -758,3 +758,18 @@ def test_a_slotted_special_ring_has_its_own_level_not_the_higher_one():
     cfg = config(ring_1={"enabled": True, "current": {"item": "giant-fear"},
                          "candidate": {"item": "ring-of-restraint", "ring_level": 3}})
     assert swap.compute(HERO, cfg, {"rings": {"restraint": "5"}})["ring_settings"] == {"special.restraintRing": "3"}
+
+
+def test_a_swap_is_blocked_when_the_baseline_inputs_lack_a_setting_it_changes():
+    cfg = config(ring_1={"enabled": True, "current": {"item": "giant-fear"},
+                         "candidate": {"item": "risk-taker-ring", "ring_level": 4}})
+    computed = swap.compute(HERO, cfg)
+    assert computed["ring_settings"] == {"special.riskTaker": "4"}
+    # Saved before the Risk Taker level was an input: Simulate would refuse the setting.
+    old = {"stat": {"arcaneForce": "1320"}, "special": {"restraintRing": "4"}}
+    assert swap.scenario_blockers(old, computed) == [
+        "This calculation was saved without Risk Taker Ring level, which this swap changes. Calculate again, "
+        "then pick the new result as the baseline."]
+    current = {"stat": {"arcaneForce": "1320"}, "special": {"restraintRing": "4", "riskTaker": "0"}}
+    assert swap.scenario_blockers(current, computed) == []
+    assert swap.scenario(current, computed) == {"special.riskTaker": "4"}

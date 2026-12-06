@@ -23,27 +23,29 @@ export function settingRows(saved, demonAvenger=false) {
   ];
 }
 // Only values that differ from the baseline are kept. Turning on a buff turns off the ones it cannot stack
-// with, as on the Inputs tab; `auto` remembers those, so turning the buff off again restores them. A changed
-// guild skill level turns its on/off flag on or off; back at the saved level, the flag is the saved one again.
-export function changeSetting(settings, saved, path, value, auto=new Set()) {
+// with, as on the Inputs tab; `auto` (a Map) remembers each of those with the value it had before (undefined when it
+// was the saved one), so turning the buff off again restores what the player had. A changed guild skill level turns
+// its on/off flag on or off; back at the saved level, the flag is the saved one again.
+export function changeSetting(settings, saved, path, value, auto=new Map()) {
   const next={...settings,[path]:value};
   auto.delete(path);
   const effective=key=>Object.hasOwn(next,key)?next[key]:saved[key];
   const group=path.startsWith('doping.')&&exclusiveBuffs.find(keys=>keys.includes(path.slice(7)));
   for(const key of (group||[]).map(k=>`doping.${k}`).filter(k=>k!==path&&Object.hasOwn(saved,k))){
-    if(value===true&&effective(key)){next[key]=false;auto.add(key);}
-    else if(value===false&&auto.has(key)){delete next[key];auto.delete(key);}
+    if(value===true&&effective(key)){auto.set(key,Object.hasOwn(next,key)?next[key]:undefined);next[key]=false;}
+    else if(value===false&&auto.has(key)){const before=auto.get(key);if(before===undefined)delete next[key];else next[key]=before;auto.delete(key);}
   }
   const guild=guildSkills.find(([,,,index])=>path===`doping.nobless.${index}`);
   const flag=guild&&`doping.${guild[0]}`;
   if(flag&&Object.hasOwn(saved,flag)){if(sameValue(value,saved[path]))delete next[flag];else next[flag]=Number(value)>0;}
   for(const key of Object.keys(next))if(sameValue(next[key],saved[key]))delete next[key];
-  for(const key of [...auto])if(!Object.hasOwn(next,key))auto.delete(key);
+  // A buff turned off this way stays remembered while it is off; once something turns it on, there is nothing to restore.
+  for(const key of [...auto.keys()])if(effective(key))auto.delete(key);
   return next;
 }
 
 export function createSimulator(view, {onRun,onBaseline,onDeleteRun,loadIcons}) {
-  let profile, baseline, changes={}, settings={}, auto=new Set(), key='', selected='', count=0, busy=false, filter='relevant';
+  let profile, baseline, changes={}, settings={}, auto=new Map(), key='', selected='', count=0, busy=false, filter='relevant';
   const q = s => view.querySelector(s);
   const label = f => f.label.replace('Other secondary stat',profile.class_info.sub2||'Other secondary stat')
     .replace('Secondary stat',profile.class_info.sub).replace('Main stat',profile.class_info.main);
@@ -134,7 +136,7 @@ export function createSimulator(view, {onRun,onBaseline,onDeleteRun,loadIcons}) 
       <div class="sc-section-title"><h2>Comparison</h2></div><div id="sc-sim-output"></div>`;
     q('#sc-sim-baseline').onchange=e=>onBaseline(e.target.value);
     q('#sc-sim-fd-only').onclick=()=>{const input=q('#sc-sim-finalDmg');if(!input.checkValidity()){input.reportValidity();return;}compareFD(input.value||'0');};
-    q('#sc-sim-reset').onclick=()=>{changes={};settings={};auto=new Set();render();};
+    q('#sc-sim-reset').onclick=()=>{changes={};settings={};auto=new Map();render();};
     q('#sc-sim-run').onclick=async()=>{
       if(busy)return;
       const invalid=[...view.querySelectorAll('[data-sim-field],[data-sim-setting]')].find(i=>!i.checkValidity());
@@ -157,7 +159,7 @@ export function createSimulator(view, {onRun,onBaseline,onDeleteRun,loadIcons}) 
     q('#sc-sim-delete').hidden=!records.some(r=>r.id===selected);
     q('#sc-sim-history').innerHTML=records.length?records.map(r=>`<option value="${esc(r.id)}" ${r.id===selected?'selected':''}>${esc(new Date(r.created).toLocaleTimeString())} · ${esc(runText(r))}</option>`).join(''):'<option>No simulations yet</option>';
     q('#sc-sim-history').disabled=!records.length;
-    q('#sc-sim-history').onchange=e=>{selected=e.target.value;const run=baseline.simulations.find(r=>r.id===selected);changes={...run.changes};settings={...(run.settings||{})};auto=new Set();render();};
+    q('#sc-sim-history').onchange=e=>{selected=e.target.value;const run=baseline.simulations.find(r=>r.id===selected);changes={...run.changes};settings={...(run.settings||{})};auto=new Map();render();};
     renderOutput();loadIcons();setBusy(busy);
   }
   function renderOutput() {
@@ -179,13 +181,13 @@ export function createSimulator(view, {onRun,onBaseline,onDeleteRun,loadIcons}) 
   function update(p,id) {
     profile=p;baseline=p.history.find(r=>r.id===id);
     const nextKey=`${p.character.id}:${id}`, records=baseline?.simulations||[];
-    if(key!==nextKey){key=nextKey;changes={...(records.at(-1)?.changes||{})};settings={...(records.at(-1)?.settings||{})};auto=new Set();selected=records.at(-1)?.id||'';count=records.length;}
+    if(key!==nextKey){key=nextKey;changes={...(records.at(-1)?.changes||{})};settings={...(records.at(-1)?.settings||{})};auto=new Map();selected=records.at(-1)?.id||'';count=records.length;}
     else if(records.length!==count){selected=records.at(-1)?.id||'';count=records.length;}
     render();
   }
   function compareFD(value) {
     if(busy||!baseline)return;
-    changes={finalDmg:value};settings={};auto=new Set();render();q('#sc-sim-run').click();
+    changes={finalDmg:value};settings={};auto=new Map();render();q('#sc-sim-run').click();
   }
   return {update,setBusy,compareFD};
 }

@@ -268,6 +268,7 @@ def start_swap_simulation(identifier, request):
     # Ring skills the baseline already had come from that calculation's own inputs, and its weapon from the record.
     context = swap_service.context(swap_service._gear(identifier), user, record)
     computed = swap.compute(data["class_info"], config, context)
+    computed["blockers"].extend(swap.scenario_blockers(user, computed))
     if computed["blockers"]:
         raise ValueError(computed["blockers"][0])
     extra = {
@@ -277,7 +278,7 @@ def start_swap_simulation(identifier, request):
                       "groups": [g for g in computed["groups"] if g["enabled"]],
                       "sets": computed["sets"], "rings": computed["rings"], "force": computed["force"]},
     }
-    scenario = {"settings": {**computed["ring_settings"], **swap.force_settings(user, computed["force"])}}
+    scenario = {"settings": swap.scenario(user, computed)}
     return _start_simulation(identifier, request["result_id"], computed["changes"], "swap_runs", extra,
                              "Simulating item swap…", scenario=scenario)
 

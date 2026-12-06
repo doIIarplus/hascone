@@ -344,7 +344,7 @@ export function createSwap(view,{onRun,onBaseline,onDeleteRun,loadIcons}) {
     button.disabled=true;
     try{rentals=await api.post(`/api/scouter/characters/${encodeURIComponent(target)}/swap/rentals`,{config});}
     catch{}
-    finally{if(q('#sc-swap-rent'))q('#sc-swap-rent').disabled=false;}
+    finally{if(q('#sc-swap-rent'))q('#sc-swap-rent').disabled=busy;}
     if(target!==characterId()||!data)return;
     showRentals(rentals);
   }
@@ -517,7 +517,7 @@ export function createSwap(view,{onRun,onBaseline,onDeleteRun,loadIcons}) {
   function setBusy(value){
     busy=value;
     if(q('#sc-swap-run'))q('#sc-swap-run').disabled=busy||previewing||!preview||(preview.blockers||[]).length>0;
-    for(const el of view.querySelectorAll('#sc-swap-history,#sc-swap-baseline,#sc-swap-reset,#sc-swap-delete'))el.disabled=busy||(el.id==='sc-swap-history'&&!runs().length);
+    for(const el of view.querySelectorAll('#sc-swap-history,#sc-swap-baseline,#sc-swap-reset,#sc-swap-delete,#sc-swap-rent'))el.disabled=busy||(el.id==='sc-swap-history'&&!runs().length);
     message();
   }
   async function loadData(){
