@@ -324,3 +324,75 @@ def test_post_without_saved_cookie_sends_no_cookie_header(tmp_path, monkeypatch)
     monkeypatch.setattr(client.requests, "post", lambda url, json=None, headers=None, timeout=None, allow_redirects=False: captured.update(headers) or Response())
     client._post("/api/calc/dmg", {"userStat": {}}, {"api-key": "k"}, threading.Event())
     assert "cookie" not in captured
+
+
+def test_released_hexa_cores_have_clean_english_names():
+    import re
+
+    from utils.payload_data import read_payload_json
+
+    problems = []
+    for row in read_payload_json("src/scouter/data/classes.json"):
+        for key, core in row["cores"].items():
+            name = core.get("english_title", "")
+            # A released core (one with a picture) shows this name on the HEXA tab.
+            if core["url"] and (not name or name != name.strip() or "?" in name
+                                or re.search(r"[가-힣]", name) or "  " in name):
+                problems.append((row["name"], key, name))
+    assert problems == []
+
+
+@pytest.mark.parametrize("added,replaced", [
+    ({}, True),
+    ({"name": "Before cubing"}, False),
+    ({"hexa_orders": {"sol_erda": {"order": {}}}}, False),
+    *[({bucket: [{"id": "run"}]}, False) for bucket in ("simulations", "swap_runs", "hyper_runs", "hexa_stat_runs")],
+    ({"simulations": []}, True),  # Every saved run deleted: nothing left to keep.
+])
+def test_same_inputs_again_replace_the_latest_result_unless_something_was_added_to_it(
+        store, monkeypatch, added, replaced):
+    monkeypatch.setattr(client, "calculate", lambda user, cancel, progress: {"damage": {"calculatedData": {}}})
+    service._run(store, {"original": "input"}, "older-inputs", threading.Event())
+    service._run(store, {"original": "input"}, "same-inputs", threading.Event())
+    data = profiles.load(store)
+    data["history"][-1].update(added)
+    profiles.write(store, data)
+    first, latest = [r["id"] for r in data["history"]]
+    service._run(store, {"original": "input"}, "same-inputs", threading.Event())
+    history = profiles.load(store)["history"]
+    # A result for other inputs is never replaced.
+    assert history[0]["id"] == first
+    if replaced:
+        assert [r["fingerprint"] for r in history] == ["older-inputs", "same-inputs"]
+        assert history[-1]["id"] != latest
+    else:
+        assert [r["id"] for r in history[:2]] == [first, latest] and len(history) == 3
+    assert service.state()["result_id"] == history[-1]["id"]
+
+
+def test_every_kind_of_saved_run_is_known_to_renaming_and_replacement(monkeypatch):
+    from scouter import boss_cuts
+
+    deleted = []
+    monkeypatch.setattr(service, "_delete_run", lambda identifier, record, run, bucket, missing: deleted.append(bucket))
+    for delete in (service.delete_simulation, service.delete_swap_run, service.delete_hyper_run,
+                   service.delete_hexa_stat_run):
+        delete("character", "record", "run")
+    assert sorted(deleted) == sorted(boss_cuts.RUNS)
+
+
+@pytest.mark.parametrize("new_order,replaced", [(None, False), ({"class_hexa": []}, True)])
+def test_a_failed_upgrade_order_never_replaces_a_working_one(store, monkeypatch, new_order, replaced):
+    orders = iter([{"class_hexa": []}, new_order])
+    monkeypatch.setattr(client, "calculate", lambda user, cancel, progress: {
+        "damage": {"calculatedData": {}}, "order": next(orders), "order_error": None})
+    service._run(store, {"original": "input"}, "same-inputs", threading.Event())
+    first = profiles.load(store)["history"][-1]["id"]
+    service._run(store, {"original": "input"}, "same-inputs", threading.Event())
+    history = profiles.load(store)["history"]
+    if replaced:
+        assert len(history) == 1 and history[0]["id"] != first
+    else:
+        # Kept: the earlier result's upgrade order stays available beside the new score.
+        assert [r["id"] for r in history][0] == first and len(history) == 2
+        assert history[0]["order"] == {"class_hexa": []}

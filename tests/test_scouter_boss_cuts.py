@@ -153,16 +153,13 @@ def test_response_port_failure_retains_diagnostics_and_does_not_claim_the_result
     assert "HEXA score" in cuts["reason"]
 
 
-@pytest.mark.parametrize("usable", [False, True])
-def test_calculate_refreshes_failed_cached_data_but_reuses_locally_recoverable_result(monkeypatch, usable):
+def test_calculate_always_asks_maplescouter_even_with_a_usable_saved_result(monkeypatch):
     from unittest.mock import Mock
 
     case = FIXTURE["cases"][0]
+    # Before, this saved result was reused and MapleScouter wasn't asked.
     record = {"id": "saved", "fingerprint": "same-inputs", "input": case["user"],
-              "damage": {"calculatedData": copy.deepcopy(case["calculated"])}, "order": {"class_hexa": []},
-              "boss_cuts": {"available": False, "reason": "Previous failure", "bosses": []}}
-    if not usable:
-        del record["damage"]["calculatedData"]["spline_380"]
+              "damage": {"calculatedData": copy.deepcopy(case["calculated"])}, "order": {"class_hexa": []}}
     monkeypatch.setattr(profiles, "load", lambda _: {"history": [record]})
     monkeypatch.setattr(profiles, "payload", lambda _: case["user"])
     monkeypatch.setattr(profiles, "effective", lambda _: case["user"])
@@ -172,13 +169,10 @@ def test_calculate_refreshes_failed_cached_data_but_reuses_locally_recoverable_r
     thread = Mock()
     monkeypatch.setattr(service.threading, "Thread", thread)
     result = service.start("character")
-    if usable:
-        assert not result["active"]
-        assert result["result_id"] == "saved"
-        thread.assert_not_called()
-    else:
-        assert result["active"]
-        thread.return_value.start.assert_called_once()
+    # Pressing Calculate is a request for a new result, whether or not a saved one could be reused.
+    assert result["active"]
+    assert "result_id" not in result
+    thread.return_value.start.assert_called_once()
 
 
 def test_rounding_does_not_promote_a_below_minimum_roll():
@@ -186,3 +180,80 @@ def test_rounding_does_not_promote_a_below_minimum_roll():
     assert boss_cuts.classify(0.89999, False, 6) == "파티격 가능"
     assert boss_cuts.classify(0.90, False, 6) == "솔플 최소컷"
     assert boss_cuts.classify(0.90, True, 3) == "3인 최소컷"
+
+
+NEW_BOSSES = [("벨로나", "Easy", "Bellona"), ("벨로나", "Normal", "Bellona"), ("벨로나", "Hard", "Bellona"),
+              ("메이린", "Normal", "Mayrin"), ("메이린", "Hard", "Mayrin"), ("카이", "Normal", "Kai")]
+
+
+def with_new_bosses(case, **row):
+    calculated = api_calculated(case)
+    template = calculated["bossCuts"][0]
+    for name, difficulty, _ in NEW_BOSSES:
+        # Challenger World bosses the API marks out of reach still show.
+        calculated["bossCuts"].append({**template, "boss": name, "difficulty": difficulty, **row})
+    return calculated
+
+
+def test_bosses_added_after_the_catalog_show_english_names_in_every_view_and_world(monkeypatch, tmp_path):
+    case = FIXTURE["cases"][0]
+    monkeypatch.setattr(boss_cuts, "ICONS", tmp_path)
+    (tmp_path / "boss_hard_bellona.png").write_bytes(b"png")
+    for reboot in (True, False):
+        user = {**case["user"], "special": {**case["user"].get("special", {}), "isReboot": reboot}}
+        cards = boss_cuts.calculate(user, with_new_bosses(case))["bosses"][-len(NEW_BOSSES):]
+        assert [(c["boss"], c["difficulty"]) for c in cards] == [(e, d) for _, d, e in NEW_BOSSES]
+        # A picture shows once its file is bundled; until then, none (never a broken image).
+        assert [c["icon"] for c in cards] == [None, None, "boss_hard_bellona.png", None, None, None]
+        assert all(c["id"].startswith("api_") for c in cards)
+
+
+def test_saved_results_show_new_bosses_in_english_without_changing_the_record(monkeypatch, tmp_path):
+    case = FIXTURE["cases"][0]
+    monkeypatch.setattr(boss_cuts, "ICONS", tmp_path)
+    # Saved before the names existed: the API's Korean names, no pictures.
+    monkeypatch.setattr(boss_cuts, "API_ONLY", {})
+    saved = boss_cuts.calculate(case["user"], with_new_bosses(case))
+    monkeypatch.setattr(boss_cuts, "API_ONLY", {"벨로나": ("bellona", "Bellona"), "메이린": ("mayrin", "Mayrin"),
+                                                "카이": ("kai", "Kai")})
+    record = {"id": "saved", "boss_cuts": saved}
+    original = copy.deepcopy(record)
+    (tmp_path / "boss_normal_kai.png").write_bytes(b"png")
+    shown = boss_cuts.with_boss_cuts(record)["boss_cuts"]["bosses"][-len(NEW_BOSSES):]
+    assert [c["boss"] for c in shown] == [e for _, _, e in NEW_BOSSES]
+    assert shown[-1]["icon"] == "boss_normal_kai.png"
+    assert [c["id"] for c in shown] == [c["id"] for c in saved["bosses"][-len(NEW_BOSSES):]]
+    assert record == original
+    # Results with no new boss are returned as they are.
+    plain = {"id": "plain", "boss_cuts": boss_cuts.calculate(case["user"], api_calculated(case))}
+    assert boss_cuts.with_boss_cuts(plain) is plain
+
+
+def test_saved_runs_show_new_bosses_in_english_like_their_calculation(monkeypatch, tmp_path):
+    case = FIXTURE["cases"][0]
+    monkeypatch.setattr(boss_cuts, "ICONS", tmp_path)
+    (tmp_path / "boss_hard_bellona.png").write_bytes(b"png")
+    english = dict(boss_cuts.API_ONLY)
+    # Saved before the names existed: the API's Korean names, no pictures.
+    monkeypatch.setattr(boss_cuts, "API_ONLY", {})
+    old = boss_cuts.calculate(case["user"], with_new_bosses(case))
+    plain = boss_cuts.calculate(case["user"], api_calculated(case))
+    monkeypatch.setattr(boss_cuts, "API_ONLY", english)
+    record = {"id": "saved", "boss_cuts": old, **{
+        bucket: [{"id": bucket + "-old", "boss_cuts": old}, {"id": bucket + "-plain", "boss_cuts": plain},
+                 {"id": bucket + "-failed"}]
+        for bucket in boss_cuts.RUNS}}
+    original = copy.deepcopy(record)
+    shown = boss_cuts.with_boss_cuts(record)
+    for bucket in boss_cuts.RUNS:
+        renamed, untouched, failed = shown[bucket]
+        tail = renamed["boss_cuts"]["bosses"][-len(NEW_BOSSES):]
+        # Each run names and pictures a boss as its calculation does, so a comparison matches up.
+        assert [(b["boss"], b["icon"]) for b in tail] == [
+            (b["boss"], b["icon"]) for b in shown["boss_cuts"]["bosses"][-len(NEW_BOSSES):]]
+        assert tail[2] == {**tail[2], "boss": "Bellona", "icon": "boss_hard_bellona.png"}
+        assert untouched is record[bucket][1] and failed is record[bucket][2]
+    assert record == original  # The saved data itself is never rewritten.
+    # A calculation whose runs need nothing is returned as it is.
+    clean = {"id": "clean", "boss_cuts": plain, "simulations": [{"id": "s", "boss_cuts": plain}]}
+    assert boss_cuts.with_boss_cuts(clean) is clean

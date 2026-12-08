@@ -28,7 +28,10 @@ def isolated(monkeypatch):
 def test_browser_launch_is_visible_isolated_muted_and_has_logon_workaround(tmp_path):
     args = desktop.arguments(tmp_path / "chrome.exe", tmp_path / "app-profile", 42001)
     assert f"--user-data-dir={tmp_path / 'app-profile'}" in args
-    assert "--disable-features=AutofillAiWalletPrivatePasses" in args
+    # One --disable-features: Chromium ignores all but one, so both must stay in it.
+    assert [a for a in args if a.startswith("--disable-features=")] == [
+        "--disable-features=AutofillAiWalletPrivatePasses,msImplicitSignin"]
+    assert "--disable-sync" in args
     assert "--disable-background-mode" in args
     assert "--mute-audio" in args
     assert "--remote-debugging-address=127.0.0.1" in args
@@ -208,3 +211,115 @@ def test_config_and_verify_use_installed_browser_without_starting_webview(monkey
     assert capture.call_args_list[1].kwargs == {"renew": True}
     launch.assert_not_called()
     assert not browser.status()
+
+
+def test_free_profile_is_not_touched(tmp_path, monkeypatch):
+    monkeypatch.setattr(desktop, "_profile_processes", Mock(side_effect=AssertionError("must not look")))
+    desktop._release_profile(tmp_path, "msedge.exe", threading.Event())
+    (tmp_path / "lockfile").write_text("")  # A stale lockfile no browser holds.
+    desktop._release_profile(tmp_path, "msedge.exe", threading.Event())
+
+
+@pytest.mark.skipif(desktop.os.name != "nt", reason="Windows profile lock")
+@pytest.mark.parametrize("closes", [True, False])
+def test_browser_left_open_on_profile_is_closed_before_launch(tmp_path, monkeypatch, closes):
+    held = {"open": True}
+    monkeypatch.setattr(desktop, "_in_use", lambda profile: held["open"])
+    monkeypatch.setattr(desktop, "_profile_processes", Mock(return_value=[4242]))
+    killed = []
+    def run(args, **kwargs):
+        killed.append(args)
+        held["open"] = not closes
+    monkeypatch.setattr(desktop.subprocess, "run", run)
+    monkeypatch.setattr(desktop.time, "sleep", lambda s: None)
+    clock = iter(range(0, 100))
+    monkeypatch.setattr(desktop.time, "monotonic", lambda: next(clock))
+    if closes:
+        desktop._release_profile(tmp_path, "msedge.exe", threading.Event())
+    else:
+        with pytest.raises(ValueError, match="still open"):
+            desktop._release_profile(tmp_path, "msedge.exe", threading.Event())
+    desktop._profile_processes.assert_called_once_with(tmp_path, "msedge.exe")
+    assert killed == [["taskkill", "/PID", "4242", "/T", "/F"]]
+
+
+def test_only_the_browser_process_on_exactly_this_profile_is_matched():
+    profile = r"C:\Program Files (x86)\hascone\Hascone-data\cache\scouter-signed-out-msedge"
+    exe = r'"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"'
+    processes = [
+        # Hascone's own launch: subprocess quotes the argument because the path has spaces.
+        (1, f'{exe} "--user-data-dir={profile}" --remote-debugging-port=5000 --new-window https://x'),
+        (2, f'{exe} --user-data-dir={profile.upper()} --no-first-run'),  # Windows paths ignore case.
+        (3, f'{exe} --type=renderer "--user-data-dir={profile}"'),  # A helper: dies with its browser.
+        (4, f'{exe} "--user-data-dir={profile}2"'),  # A sibling profile whose name starts the same.
+        (5, f'{exe} "--user-data-dir={profile}' + '\\Default"'),  # A different folder below it.
+        (6, f'{exe} --profile-directory=Default'),  # The person's own Edge.
+        (7, f'{exe} --user-data-dir={profile}'),  # Unquoted at the end of the line.
+    ]
+    assert desktop._launched_on(profile, processes) == [1, 2, 7]
+
+
+def test_retired_signed_in_profiles_are_deleted_once_and_new_profile_used(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(desktop, "executable", lambda: tmp_path / "msedge.exe")
+    retired = [tmp_path / "cache" / ("scouter-browser-" + stem) for stem in ("msedge", "chrome")]
+    for old in retired:
+        (old / "Profile 1").mkdir(parents=True)
+        (old / "Profile 1" / "Preferences").write_text("{}")
+    released = []
+    monkeypatch.setattr(desktop, "_release_profile", lambda profile, name, c: released.append((profile, name)))
+    popen = Mock(return_value=Mock())
+    monkeypatch.setattr(desktop.subprocess, "Popen", popen)
+    monkeypatch.setattr(desktop, "_stop", lambda p: None)
+    async def capture(*args):
+        return {"api_key": "public"}, {"user_agent": "test", "cookies": [cookie()]}
+    monkeypatch.setattr(desktop, "_capture", capture)
+    desktop.capture(threading.Event())
+    new = (tmp_path / "cache" / "scouter-signed-out-msedge").resolve()
+    # Both browsers' old profiles go, whichever browser verifies now.
+    assert not any(old.exists() for old in retired)
+    assert new.is_dir()
+    assert released == [(retired[0].resolve(), "msedge.exe"), (retired[1].resolve(), "chrome.exe"),
+                        (new, "msedge.exe")]
+    assert f"--user-data-dir={new}" in popen.call_args[0][0]
+    # Nothing left to retire: a later verification only checks the profile in use.
+    released.clear()
+    desktop.capture(threading.Event(), renew=True)
+    assert released == [(new, "msedge.exe")]
+
+
+def test_retired_profile_still_open_never_blocks_verification(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    old = tmp_path / "cache" / "scouter-browser-msedge"
+    old.mkdir(parents=True)
+    def release(profile, name, cancelled):
+        if profile == old.resolve():
+            raise ValueError(desktop.STILL_OPEN)
+    monkeypatch.setattr(desktop, "_release_profile", release)
+    desktop._retire(threading.Event())
+    assert old.is_dir()  # Kept for the next verification to retry.
+    cancelled = threading.Event()
+    def cancel(profile, name, c):
+        cancelled.set()
+        raise ValueError("Calculation cancelled")
+    monkeypatch.setattr(desktop, "_release_profile", cancel)
+    with pytest.raises(ValueError, match="cancelled"):
+        desktop._retire(cancelled)
+
+
+@pytest.mark.parametrize("held", [True, False])
+def test_launch_handed_to_open_window_is_not_reported_as_closed(tmp_path, monkeypatch, held):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(desktop, "executable", lambda: tmp_path / "msedge.exe")
+    monkeypatch.setattr(desktop, "_release_profile", lambda *args: None)
+    process = Mock()
+    process.poll.return_value = 0
+    monkeypatch.setattr(desktop.subprocess, "Popen", Mock(return_value=process))
+    monkeypatch.setattr(desktop, "_stop", lambda p: None)
+    # Held: the launch went to a window still open on the profile. Free: the person closed the browser.
+    monkeypatch.setattr(desktop, "_in_use", lambda profile: held)
+    async def capture(*args):
+        desktop._check(threading.Event(), process)
+    monkeypatch.setattr(desktop, "_capture", capture)
+    with pytest.raises(ValueError, match="still open" if held else "browser was closed"):
+        desktop.capture(threading.Event())

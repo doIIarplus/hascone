@@ -710,12 +710,12 @@
       "skillCore1": {
         "title": "오버로드 : 이터널 게이즈",
         "url": "/assets/hexaskill/Lethe_1.png",
-        "english_title": "Skill 1"
+        "english_title": "Dominus: Eye of Eternity"
       },
       "skillCore2": {
         "title": "앱솔루트 레인",
         "url": "/assets/hexaskill/Lethe_10.png",
-        "english_title": "Skill 2"
+        "english_title": "Sovereign Everlasting"
       },
       "skillCore3": {
         "title": "보이드 오리진",
@@ -740,47 +740,47 @@
       "masteryCore1": {
         "title": "임프린트 VI/이딕트 : 펠 스톰 VI",
         "url": "/assets/hexaskill/Lethe_2.png",
-        "english_title": "Mastery 1"
+        "english_title": "Assize VI/Edict: Fell Storm VI"
       },
       "masteryCore2": {
         "title": "인보크 : 바르가르 VI/이딕트 : 램페이지 VI",
         "url": "/assets/hexaskill/Lethe_7.png",
-        "english_title": "Mastery 2"
+        "english_title": "Beckon: Vargr VI/Edict: Rampage VI"
       },
       "masteryCore3": {
         "title": "인보크 : 템플러 VI/이딕트 : 템플러 아츠 VI",
         "url": "/assets/hexaskill/Lethe_8.png",
-        "english_title": "Mastery 3"
+        "english_title": "Beckon: Dread Knight VI/Edict: Dread Advance VI"
       },
       "masteryCore4": {
         "title": "임펠 VI/팩트 매니페스트",
         "url": "/assets/hexaskill/Lethe_9.png",
-        "english_title": "Mastery 4"
+        "english_title": "Majeure VI/Oath Incarnate"
       },
       "reinCore1": {
         "title": "오버로드 : 템플러 온슬로트",
         "url": "/assets/hexaskill/Lethe_3.png",
-        "english_title": "Boost 1"
+        "english_title": "Dominus: Dread Onslaught"
       },
       "reinCore2": {
         "title": "오버로드 : 바르가르 트라이던트",
         "url": "/assets/hexaskill/Lethe_4.png",
-        "english_title": "Boost 2"
+        "english_title": "Dominus: Pack United"
       },
       "reinCore3": {
         "title": "인보크/오버로드 : 아즈라스",
         "url": "/assets/hexaskill/Lethe_5.png",
-        "english_title": "Boost 3"
+        "english_title": "Dominus: Azrath"
       },
       "reinCore4": {
         "title": "체인 커맨드",
         "url": "/assets/hexaskill/Lethe_6.png",
-        "english_title": "Boost 4"
+        "english_title": "Chains of Command"
       },
       "generalCore3": {
         "title": "프라이멀 퓨리 VI",
         "url": "/assets/hexaskill/Lethe_11.png",
-        "english_title": "Common 3"
+        "english_title": "Demonic Wroth VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -4879,8 +4879,8 @@
       },
       "generalCore3": {
         "title": "프리드의 가호 VI",
-        "url": "/assets/hexaskill/Phantom_11.png",
-        "english_title": "Freud's Protection VI"
+        "url": "/assets/hexaskill/Hayato_11.png",
+        "english_title": "Twilight Bloom VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -4910,12 +4910,12 @@
       "skillCore1": {
         "title": "근원의 흐름",
         "url": "/assets/hexaskill/Lynn_1.png",
-        "english_title": "Flow of the Root"
+        "english_title": "Source Flow"
       },
       "skillCore2": {
         "title": "린 어센트",
         "url": "/assets/hexaskill/Lynn_10.png",
-        "english_title": "Chase"
+        "english_title": "Wild Hunt"
       },
       "skillCore3": {
         "title": "미출시",
@@ -4940,12 +4940,12 @@
       "masteryCore1": {
         "title": "스매시 VI",
         "url": "/assets/hexaskill/Lynn_2.png",
-        "english_title": "Strike ?"
+        "english_title": "Strike VI"
       },
       "masteryCore2": {
         "title": "암습 VI/급습 VI",
         "url": "/assets/hexaskill/Lynn_7.png",
-        "english_title": "Ambush VI/Assault VI"
+        "english_title": "Sneak Attack VI/Raid VI"
       },
       "masteryCore3": {
         "title": "쪼기 VI",
@@ -4955,32 +4955,32 @@
       "masteryCore4": {
         "title": "[집중] 치유 VI/[집중] 숲의 보호 VI/대자연의 손길 VI",
         "url": "/assets/hexaskill/Lynn_9.png",
-        "english_title": "[Focus] Healing VI/[Focus] Forest Protection/Touch of Nature VI"
+        "english_title": "[Focus] Heal VI/[Focus] Forest Protection VI/Mother Nature's Touch VI"
       },
       "reinCore1": {
         "title": "맹수의 분노",
         "url": "/assets/hexaskill/Lynn_3.png",
-        "english_title": "Beast's Wrath Enhancement"
+        "english_title": "Beast's Rage"
       },
       "reinCore2": {
         "title": "창공의 칼날",
         "url": "/assets/hexaskill/Lynn_4.png",
-        "english_title": "Blade Assault Enhancement"
+        "english_title": "Beak Strike"
       },
       "reinCore3": {
         "title": "[집중] 각성",
         "url": "/assets/hexaskill/Lynn_5.png",
-        "english_title": "[Focus] Awakening Enhancement"
+        "english_title": "[Focus] Awaken"
       },
       "reinCore4": {
         "title": "자연의 은혜",
         "url": "/assets/hexaskill/Lynn_6.png",
-        "english_title": "Nature's Blessing Enhancement"
+        "english_title": "Nature's Grace"
       },
       "generalCore3": {
         "title": "프리드의 가호 VI",
-        "url": "/assets/hexaskill/Phantom_11.png",
-        "english_title": "Freud's Protection VI"
+        "url": "/assets/hexaskill/Lynn_11.png",
+        "english_title": "Ring of Samsara VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -5010,12 +5010,12 @@
       "skillCore1": {
         "title": "진기 : 파황권",
         "url": "/assets/hexaskill/Moxuan_1.png",
-        "english_title": "Skill 1"
+        "english_title": "Soul Art: Jianghu Dragon"
       },
       "skillCore2": {
         "title": "묵현 어센트",
         "url": "/assets/hexaskill/Moxuan_10.png",
-        "english_title": "[True Qi] Transcendent Divine Kick"
+        "english_title": "Soul Art: Where Destiny Falls"
       },
       "skillCore3": {
         "title": "미출시",
@@ -5040,47 +5040,47 @@
       "masteryCore1": {
         "title": "현산 : 초식전개 [천] / [지] VI",
         "url": "/assets/hexaskill/Moxuan_2.png",
-        "english_title": "Mastery 1"
+        "english_title": "Xuanshan Arts [Tian] VI/Xuanshan Arts [Di] VI"
       },
       "masteryCore2": {
         "title": "신공 VI(1)",
         "url": "/assets/hexaskill/Moxuan_7.png",
-        "english_title": "Mastery 2"
+        "english_title": "Divine Art: Howling Storm VI/Divine Art: Erupting Flame VI/Divine Art: Righteous Thunder VI"
       },
       "masteryCore3": {
         "title": "신공 VI(2)/진기 : 흑풍각 VI",
         "url": "/assets/hexaskill/Moxuan_8.png",
-        "english_title": "Mastery 3"
+        "english_title": "Divine Art: Swirling Tide VI/Divine Art: Tearing Wind VI/Soul Art: Black Wind VI"
       },
       "masteryCore4": {
         "title": "비기 : 이형환위 VI",
         "url": "/assets/hexaskill/Moxuan_9.png",
-        "english_title": "Mastery 4"
+        "english_title": "Secret Art: Qi Projection VI"
       },
       "reinCore1": {
         "title": "진기 : 현천권 강화",
         "url": "/assets/hexaskill/Moxuan_3.png",
-        "english_title": "Boost 1"
+        "english_title": "Soul Art: Beneath Heaven"
       },
       "reinCore2": {
         "title": "진기 : 무아지경 강화",
         "url": "/assets/hexaskill/Moxuan_4.png",
-        "english_title": "Boost 2"
+        "english_title": "Soul Art: The Conquered Self"
       },
       "reinCore3": {
         "title": "진기 : 폭기 강화",
         "url": "/assets/hexaskill/Moxuan_5.png",
-        "english_title": "Boost 3"
+        "english_title": "Soul Art: The Opened Gate"
       },
       "reinCore4": {
         "title": "신공 : 태산격 강화",
         "url": "/assets/hexaskill/Moxuan_6.png",
-        "english_title": "Boost 4"
+        "english_title": "Divine Art: Crashing Earth"
       },
       "generalCore3": {
         "title": "프리드의 가호 VI",
-        "url": "/assets/hexaskill/Phantom_11.png",
-        "english_title": "Freud's Protection VI"
+        "url": "/assets/hexaskill/Moxuan_11.png",
+        "english_title": "Ring of Samsara VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -5110,7 +5110,7 @@
       "skillCore1": {
         "title": "[천령] 패왕강림",
         "url": "/assets/hexaskill/Kanna_1.png",
-        "english_title": "Hakumenkonmou Juubi"
+        "english_title": "[Divine Will] Advent of Crimson"
       },
       "skillCore2": {
         "title": "[천령] 멸식",
@@ -5170,7 +5170,7 @@
       "reinCore3": {
         "title": "[영혼] 부분해방 : 흑익파천",
         "url": "/assets/hexaskill/Kanna_5.png",
-        "english_title": " [Spirit] Unleash Black-Winged Destruction"
+        "english_title": "[Spirit] Unleash Black-Winged Destruction"
       },
       "reinCore4": {
         "title": "[영혼] 부분해방 : 절혼독아",
@@ -5179,8 +5179,8 @@
       },
       "generalCore3": {
         "title": "프리드의 가호 VI",
-        "url": "/assets/hexaskill/Phantom_11.png",
-        "english_title": "Freud's Protection VI"
+        "url": "/assets/hexaskill/Kanna_11.png",
+        "english_title": "Twilight Bloom VI"
       },
       "generalCore4": {
         "title": "미출시",
