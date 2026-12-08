@@ -11,6 +11,7 @@ import contextlib
 import ctypes
 import os
 import re
+import shutil
 import socket
 import subprocess
 import threading
@@ -60,8 +61,10 @@ def arguments(browser, profile, port):
         "--remote-debugging-address=127.0.0.1",
         # Chromium's blank-password probe caused local Windows account lockouts.
         # Keep this on EVERY browser launch, including Edge and warm profiles.
-        "--disable-features=AutofillAiWalletPrivatePasses",
-        "--no-first-run", "--no-default-browser-check", "--disable-background-mode",
+        # Edge otherwise signs the profile into the Windows account on its own, then syncs the
+        # person's extensions and history into it. Chromium reads one --disable-features only.
+        "--disable-features=AutofillAiWalletPrivatePasses,msImplicitSignin",
+        "--disable-sync", "--no-first-run", "--no-default-browser-check", "--disable-background-mode",
         "--mute-audio", "--new-window", PAGE,
     ]
 
@@ -89,6 +92,89 @@ def _stop(process):
         process.wait(timeout=5)
 
 
+STILL_OPEN = "A MapleScouter browser window from an earlier verification is still open. Close it, then retry."
+
+
+def _in_use(profile):
+    """Chromium holds the profile's lockfile open, unshared, while a browser runs on it (Windows)."""
+    try:
+        with open(profile / "lockfile", "rb"):
+            return False
+    except FileNotFoundError:
+        return False
+    except PermissionError:
+        return True
+
+
+def _profile_processes(profile, name):
+    """Browser processes launched on exactly this profile: never the user's own browser."""
+    import pythoncom
+    import win32com.client
+
+    def query():
+        rows = win32com.client.GetObject("winmgmts:root\\cimv2").ExecQuery(
+            "SELECT ProcessId, CommandLine FROM Win32_Process WHERE Name = '%s'" % name)
+        return [(int(row.ProcessId), str(row.CommandLine or "")) for row in rows]
+
+    pythoncom.CoInitialize()
+    try:
+        found = query()  # Its COM objects are released on return, before COM is uninitialized.
+    finally:
+        pythoncom.CoUninitialize()
+    return _launched_on(profile, found)
+
+
+def _launched_on(profile, processes):
+    """The browser (not helper) processes among (pid, command line) whose profile is exactly this one."""
+    flag = re.compile(r'--user-data-dir=' + re.escape(str(profile)) + r'(?=["\s]|$)', re.IGNORECASE)
+    return [pid for pid, line in processes if flag.search(line) and "--type=" not in line]
+
+
+def _release_profile(profile, name, cancelled):
+    """Close a browser left open on Hascone's profile, such as when Hascone closed during verification.
+
+    While one is open, Chromium hands every new launch on the profile to it and the launched process
+    exits at once, so verification could never start again."""
+    if os.name != "nt" or not _in_use(profile):
+        return
+    with contextlib.suppress(Exception):  # Unable to look: the check below still reports it.
+        for pid in _profile_processes(profile, name):
+            subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                           creationflags=subprocess.CREATE_NO_WINDOW, timeout=5, check=False)
+    deadline = time.monotonic() + 5
+    while _in_use(profile):
+        _check(cancelled)
+        if time.monotonic() >= deadline:
+            raise ValueError(STILL_OPEN)
+        time.sleep(0.1)
+
+
+PROFILE = "scouter-signed-out-"
+# Profiles before sign-in and sync were turned off: Edge may have signed them into the Windows account.
+# Each browser Hascone can use had its own, and the browser used can change with the default browser.
+RETIRED_PROFILE = "scouter-browser-"
+BROWSERS = ("msedge", "chrome")
+
+
+def _retire(cancelled):
+    """Delete the retired profiles once, closing a browser still open on one first.
+
+    A retired profile never blocks verification, which runs on a different profile: one that
+    can't be freed yet is left for the next verification to retry."""
+    for stem in BROWSERS:
+        profile = (Path("cache") / (RETIRED_PROFILE + stem)).resolve()
+        if not profile.is_dir():
+            continue
+        try:
+            _release_profile(profile, stem + ".exe", cancelled)
+        except ValueError:
+            if cancelled.is_set():
+                raise
+            continue
+        shutil.rmtree(profile, ignore_errors=True)
+
+
 def capture(cancelled, renew=False):
     """Return public configuration; install the session only after closing."""
     from scouter.browser import ensure_network_allowed
@@ -101,17 +187,25 @@ def capture(cancelled, renew=False):
         if not renew and _configuration and session.available():
             return _configuration
         browser = executable()
-        profile = (Path("cache") / ("scouter-browser-" + browser.stem.lower())).resolve()
+        profile = (Path("cache") / (PROFILE + browser.stem.lower())).resolve()
+        _retire(cancelled)
         profile.mkdir(parents=True, exist_ok=True)
         with socket.socket() as listener:
             listener.bind(("127.0.0.1", 0))
             port = listener.getsockname()[1]
+        _release_profile(profile, browser.name, cancelled)
         _check(cancelled)
         process = subprocess.Popen(arguments(browser, profile, port),
                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
                 configuration, credentials = runner.run(_capture(process, port, cancelled, renew))
+        except ValueError as exc:
+            # The launched process handed its window to another browser on this profile and exited:
+            # that window is still open, so "closed" would be wrong.
+            if process.poll() == 0 and _in_use(profile):
+                raise ValueError(STILL_OPEN) from exc
+            raise
         finally:
             _stop(process)
         _check(cancelled)

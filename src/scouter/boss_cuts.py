@@ -13,7 +13,7 @@ from functools import lru_cache
 from typing import Any
 
 from scouter.score_curve import damage_at_score, score_from_damage
-from utils.payload_data import read_payload_json
+from utils.payload_data import ROOT, read_payload_json
 
 
 @lru_cache(maxsize=1)
@@ -193,6 +193,38 @@ NAMES = {
 }
 
 
+# Bosses MapleScouter added after the bundled catalog (Korean API name -> icon key, English name). Their
+# estimates come from the API alone. They always show, Challenger World bosses included: no world or
+# entry rule hides them. A picture shows once boss_<difficulty>_<key>.png is in the icons folder.
+API_ONLY = {
+    "벨로나": ("bellona", "Bellona"),
+    "메이린": ("maerin", "Mayrin"),  # MapleScouter's own picture name
+    "카이": ("kai", "Kai"),
+}
+ICONS = ROOT / "src/scouter/data/icons"
+
+
+def _api_only(name, difficulty):
+    """The English name and picture, if bundled, of a boss the catalog doesn't know."""
+    key, title = API_ONLY.get(name, (None, name))
+    icon = f"boss_{difficulty.lower()}_{key}.png" if key else None
+    return title, icon if icon and (ICONS / icon).is_file() else None
+
+
+def _named(cuts):
+    """Saved estimates keep the API's name for a boss added later: show its English name and picture."""
+    bosses = cuts.get("bosses")
+    if not isinstance(bosses, list) or not any(isinstance(b, dict) and b.get("boss") in API_ONLY for b in bosses):
+        return cuts
+    named = []
+    for boss in bosses:
+        if isinstance(boss, dict) and boss.get("boss") in API_ONLY and not boss.get("icon"):
+            title, icon = _api_only(boss["boss"], str(boss.get("difficulty", "")))
+            boss = {**boss, "boss": title, "icon": icon}
+        named.append(boss)
+    return {**cuts, "bosses": named}
+
+
 def _validate_calculate_args(user, minutes, view):
     if user.get("isGMS") is not True or any(user.get(k) for k in ("isTMS", "isJMS", "isMSEA")):
         raise ValueError("Boss cuts are scoped to GMS")
@@ -320,7 +352,7 @@ def _api_boss_cuts(user, calculated, *, minutes, view, include_quests, sacred_bo
             # Keep new bosses usable before the bundled portrait catalog is
             # updated. Their API percentages need no local damage model.
             identifier = "api_" + hashlib.sha256((name + "|" + difficulty).encode()).hexdigest()[:16]
-            icon, title = None, name
+            title, icon = _api_only(name, difficulty)
         result["bosses"].append({
             "id": identifier, "boss": title, "difficulty": difficulty, "icon": icon,
             "percent": rate * 100, "display_percent": display_percent(rate, party), "category": category,
@@ -421,7 +453,33 @@ def calculate(user, calculated, *, minutes=20, view="all", include_quests=True, 
     return result
 
 
+# The saved runs of a calculation; each keeps its own boss estimates.
+RUNS = ("simulations", "swap_runs", "hyper_runs", "hexa_stat_runs")
+
+
+def _named_runs(record):
+    """Saved runs keep the API's name for a boss added later, as saved calculations do: rename them too."""
+    renamed = {}
+    for bucket in RUNS:
+        runs = record.get(bucket)
+        if not isinstance(runs, list):
+            continue
+        named = []
+        for run in runs:
+            cuts = run.get("boss_cuts") if isinstance(run, dict) else None
+            shown = _named(cuts) if isinstance(cuts, dict) else cuts
+            named.append(run if shown is cuts else {**run, "boss_cuts": shown})
+        if any(a is not b for a, b in zip(named, runs, strict=True)):
+            renamed[bucket] = named
+    return {**record, **renamed} if renamed else record
+
+
 def with_boss_cuts(record: dict[str, Any]) -> dict[str, Any]:
+    """Add boss cards to legacy history, and English names to bosses added later, in it and its saved runs."""
+    return _named_runs(_with_boss_cuts(record))
+
+
+def _with_boss_cuts(record: dict[str, Any]) -> dict[str, Any]:
     """Add boss cards to legacy history using that record's exact saved inputs.
 
     Preserve successful estimates and their catalog snapshot. Retry failed
@@ -430,7 +488,8 @@ def with_boss_cuts(record: dict[str, Any]) -> dict[str, Any]:
     """
     saved = record.get("boss_cuts")
     if isinstance(saved, dict) and saved.get("available") is not False:
-        return record
+        named = _named(saved)
+        return record if named is saved else {**record, "boss_cuts": named}
     try:
         user, calculated = record["input"], record["damage"]["calculatedData"]
     except (KeyError, ValueError, TypeError, ArithmeticError, OSError):

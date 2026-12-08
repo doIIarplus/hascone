@@ -5,7 +5,7 @@ import threading
 import uuid
 
 from scouter import browser, client, profiles
-from scouter.boss_cuts import with_boss_cuts
+from scouter.boss_cuts import RUNS, with_boss_cuts
 
 _lock = threading.RLock()
 _job = {"active": False, "status": "idle", "message": ""}
@@ -97,6 +97,10 @@ def _delete_run(identifier, record, run, bucket, missing):
 
 
 def start(identifier):
+    """Calculate these inputs with MapleScouter, even when they already have a saved result.
+
+    Pressing Calculate asks for a new result: MapleScouter's formulas and boss list can change
+    while the inputs stay the same."""
     global _cancelled, _job
     with _lock:
         if _job["active"]:
@@ -104,21 +108,6 @@ def start(identifier):
         data = profiles.load(identifier)
         user = profiles.payload(data)
         digest = profiles.fingerprint(profiles.effective(data))
-        cached = next(
-            (r for r in reversed(data["history"]) if r["fingerprint"] == digest and r.get("order")), None
-        )
-        # Failed boss estimates must not trap Calculate in the same cached
-        # response. First attempt local recovery with the current client port;
-        # fetch a fresh result only when that saved data still cannot be used.
-        if cached and with_boss_cuts(cached)["boss_cuts"].get("available") is not False:
-            _job = {
-                "active": False,
-                "status": "complete",
-                "profile": identifier,
-                "message": "Loaded the saved result for these inputs.",
-                "result_id": cached["id"],
-            }
-            return state()
         _cancelled = threading.Event()
         _job = {
             "active": True,
@@ -154,7 +143,13 @@ def _run(identifier, user, digest, cancelled):
                 **response,
             }
             record = with_boss_cuts(record)
-            data["history"].append(record)
+            history = data["history"]
+            # The same inputs calculated again replace the latest result rather than piling up, unless that
+            # result holds something added to it since: a name, saved runs or HEXA routes.
+            if history and _replaceable(history[-1], record, digest):
+                history[-1] = record
+            else:
+                history.append(record)
             profiles.write(identifier, data)
         with _lock:
             _job.update(status="complete", message="Calculation saved.", result_id=record["id"])
@@ -164,6 +159,17 @@ def _run(identifier, user, digest, cancelled):
     finally:
         with _lock:
             _job["active"] = False
+
+
+def _replaceable(record, new, digest):
+    """A result for these inputs that holds nothing added after it was calculated, and that the new result
+    loses nothing from: a failed upgrade order or boss estimate never replaces a working one."""
+    def usable(r):
+        return bool(r.get("order")), (r.get("boss_cuts") or {}).get("available") is not False
+
+    return (record.get("fingerprint") == digest and not record.get("name") and not record.get("hexa_orders")
+            and not any(record.get(bucket) for bucket in RUNS)
+            and all(n or not o for o, n in zip(usable(record), usable(new), strict=True)))
 
 
 def start_hexa_order(identifier, request):

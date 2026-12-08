@@ -514,11 +514,8 @@ export async function mountScouter(view,{resultId=null}={}) {
     const target=id(), s=await api.post(`${endpoint()}/calculate`,{});
     window.dispatchEvent(new CustomEvent('scouter-calculated',{detail:s}));
     if(disposed||target!==id())return;
+    // Calculate always starts a job; the poll follows it and loads its result when it finishes.
     lastCalculation=s.active;calcActive=!!s.active;calcKind=s.kind||'';setCalculate();status(s.message);
-    if(!s.active){
-      if(s.status==='complete'&&s.result_id)selectedResult=s.result_id;
-      await load();
-    }
   });
   q('#sc-stop').onclick=async()=>{try {await api.post('/api/scouter/cancel',{});status('Stop requested.');}catch(e){toast(e.message,'danger');}};
   q('#sc-preset-export').onclick=exportPreset;
