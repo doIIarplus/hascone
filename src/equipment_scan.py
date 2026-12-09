@@ -9,7 +9,7 @@ import cv2
 import numpy as np
 
 from flaming.stats import ReadError, parse_stat
-from ocr_confidence import verify
+from ocr_confidence import AUTO_CONFIDENCE, padded, verify
 from utils.payload_data import read_payload_bytes, read_payload_json
 
 
@@ -335,10 +335,60 @@ def _resolve_item_name(reader, frame, x, ay, name_row, name, confidence):
 
 COVERED_STAT = "The cursor is covering a stat line. Hover the item again with the cursor off the tooltip text."
 # OCR sometimes drops the space in two-word labels ("MaxMP +150"); such a line is still a stat.
-STAT_ROW = (
+STAT_LABEL = (
     r"(STR|DEX|INT|LUK|All\s*Stats?|Max\s*HP|Max\s*MP|Attack\s*Power|Magic\s*ATT|Defense|Speed|Jump|Damage"
-    r"|Boss\s*Damage)\s*[+:]"
+    r"|Boss\s*Damage)"
 )
+STAT_ROW = STAT_LABEL + r"\s*[+:]"
+_STAT_VALUE = r"[+-]\s*\d+\s*%?"
+
+
+def stat_row(text):
+    """A stat row's meaning: its label, total and breakdown parts; spacing is ignored.
+
+    A breakdown such as "(150 +255 +3000)" must add up to the total, so a reading that
+    drops a digit inside it ("+3405 (150 +255 +000)") is unreadable, not a different value.
+    """
+    # OCR can drop the total's "+" after a colon ("LUK:282") or the breakdown's closing
+    # ")"; the breakdown must still add up, so neither loses a digit unnoticed.
+    match = re.fullmatch(STAT_LABEL + r"\s*:?\s*([+-]?\s*\d+\s*%?)\s*(?:\((.*?)\)?)?", text.strip(), re.I)
+    if not match:
+        raise ReadError("Not a stat row: " + text)
+
+    def number(value):
+        return int(re.sub(r"[\s%+]", "", value))
+
+    total = number(match[2])
+    percent = match[2].rstrip().endswith("%")
+    parts = ()
+    if match[3] is not None:
+        found = re.fullmatch(r"\s*(\d+\s*%?)((?:\s*" + _STAT_VALUE + r")+)\s*", match[3])
+        if not found:
+            raise ReadError("Stat breakdown is unclear: " + text)
+        values = [found[1]] + re.findall(_STAT_VALUE, found[2])
+        # A percent row's parts may lack their own "%" (a base of "0"); a flat row's never carry one.
+        if not percent and any(value.rstrip().endswith("%") for value in values):
+            raise ReadError("Stat breakdown units disagree: " + text)
+        parts = tuple(number(value) for value in values)
+        if sum(parts) != total:
+            raise ReadError("Stat breakdown does not add up: " + text)
+    label = re.sub(r"\s+", "", match[1]).casefold()
+    return ("allstats" if label == "allstat" else label), total, percent, parts
+
+
+def _is_stat_row(text):
+    try:
+        stat_row(text)
+    except ReadError:
+        return False
+    return True
+
+
+def stat_row_variants(crop):
+    """Fresh reads for an uncertain stat row. The padded crop alone can misread a long
+    row (issue 32: "+3000)" as "+000"); a doubled copy of the same pixels reads it well."""
+    double = cv2.resize(crop, None, fx=2, fy=2, interpolation=cv2.INTER_NEAREST)
+    return [padded(crop), padded(double)]
 
 
 def _cyan(region):
@@ -389,7 +439,15 @@ def _scan_stat_rows(frame, x, reader, rows, readings, result, dropped=()):
             covered = True  # Flame text (e.g. "+4%") on a line that no longer reads as a stat.
             continue
         if is_stat:
-            (text, confidence), accepted = verify(reader, mono(region), (text, confidence))
+            crop = mono(region)
+            reading = (text, confidence)
+            # Retry crops are only read when the first reading is uncertain.
+            variants = stat_row_variants(crop) if confidence < AUTO_CONFIDENCE else []
+            (text, confidence), accepted = verify(reader, crop, reading, stat_row, variants=variants)
+            if not accepted and not _is_stat_row(reading[0]):
+                # Never stricter than the plain text check: a reading stat_row can't parse,
+                # such as a tooltip whose parts don't add up to its total, falls back to it.
+                (text, confidence), accepted = verify(reader, crop, reading)
             if not accepted:
                 raise ReadError("Stat row is unclear or readings disagree: " + text)
             stat_rows += 1

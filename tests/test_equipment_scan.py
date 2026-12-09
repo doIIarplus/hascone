@@ -244,6 +244,98 @@ def test_level_reduction_flame_is_not_a_covered_stat():
     assert result['required_level'] == 200 and not covered
 
 
+def test_long_stat_row_survives_a_misread_padded_retry():
+    """Issue 32: "Max HP +3405 (150 +255 +3000)" reads at 0.968 and its padded retry as
+    "+3405 (150+255+000"; the doubled retry confirms it and the flame is saved."""
+    records = json.loads((FIXTURES/'dreamy_belt_hp_flame_readings.json').read_text(encoding='utf-8'))
+    calls = []
+    def reader(crops, **kwargs):
+        calls.extend((c.shape, kwargs) for c in crops)
+        return [records[str(c.shape)+hashlib.sha256(c.tobytes()).hexdigest()] for c in crops]
+    result = hover(frame('dreamy_belt_hp_flame'), reader, 'belt')
+    assert result['item'] == 'Dreamy Belt' and result['required_level'] == 200
+    assert {s['name']: s['value'] for s in result['stats']} == {'STR': 36, 'LUK': 102, 'All Stats': 5, 'Max HP': 3000}
+    assert ((42, 606, 3), {'use_cache': False}) in calls
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("Max HP +3405 (150 +255 +3000)", ("maxhp", 3405, False, (150, 255, 3000))),
+    ("MaxHP+3405 (150+255+3000)", ("maxhp", 3405, False, (150, 255, 3000))),
+    ("All Stats +5% (0% +5%)", ("allstats", 5, True, (0, 5))),
+    ("All Stat +5% (0% +5%)", ("allstats", 5, True, (0, 5))),
+    ("MaxMP +150", ("maxmp", 150, False, ())),
+    ("LUK : +13%", ("luk", 13, True, ())),
+    ("STR +195 (50 +145", ("str", 195, False, (50, 145))),            # closing ")" dropped
+    ("LUK:282 (50 +130 +102)", ("luk", 282, False, (50, 130, 102))),  # total's "+" dropped
+    ("All Stats +6% (0 +6%)", ("allstats", 6, True, (0, 6))),          # base without "%"
+])
+def test_stat_row_reads_label_total_and_breakdown(text, expected):
+    from equipment_scan import stat_row
+    assert stat_row(text) == expected
+
+
+@pytest.mark.parametrize("text", [
+    "MaxHP +3405 (150+255+000",    # unclosed and does not add up
+    "MaxHP +3405 (150+255+000)",   # parts do not add up
+    "STR +195 (50% +145)",         # percent part on a flat row
+    "STR +195 (50+145) x",         # trailing text
+    "Required Level Lv. 200",
+])
+def test_stat_row_rejects_unreadable_rows(text):
+    from equipment_scan import stat_row
+    with pytest.raises(ReadError):
+        stat_row(text)
+
+
+@pytest.mark.parametrize("retries,accepted", [
+    ([("MaxHP +3405 (150+255+000", .92), ("Max HP +3405 (150 +255 +3000)", .99)], True),
+    ([("Max HP +3405 (150 +255 +3000)", .93)], True),
+    # A retry with a different total that adds up is a real disagreement, never outvoted.
+    ([("Max HP +3406 (150 +256 +3000)", .99), ("Max HP +3405 (150 +255 +3000)", .99)], False),
+    ([("MaxHP +3405 (150+255+000", .92), ("MaxHP +3405 (150+255+000)", .99)], False),
+])
+def test_stat_row_retry_compares_meaning(retries, accepted):
+    from equipment_scan import _scan_stat_rows
+    image = np.zeros((40, 330, 3), dtype=np.uint8)
+    reader = Mock(side_effect=[[r] for r in retries])
+    args = (image, 0, reader, [(0, 20)], [("Belt", 1), ("Max HP +3405 (150 +255 +3000)", .968)], {})
+    if accepted:
+        assert _scan_stat_rows(*args)[2] == 1
+    else:
+        with pytest.raises(ReadError, match="Stat row is unclear"):
+            _scan_stat_rows(*args)
+
+
+def test_confident_stat_row_is_never_stricter_than_text_check(monkeypatch):
+    """A confident reading stat_row rejects (parts not adding up) is accepted as before,
+    without building or reading any retry crop."""
+    import equipment_scan
+    monkeypatch.setattr(equipment_scan, "stat_row_variants", Mock(side_effect=AssertionError("built")))
+    reader = Mock(side_effect=AssertionError("read"))
+    image = np.zeros((40, 330, 3), dtype=np.uint8)
+    rows = [("Belt", 1), ("Attack Power +350 (200 +100)", .98)]
+    assert equipment_scan._scan_stat_rows(image, 0, reader, [(0, 20)], rows, {})[2] == 1
+
+
+@pytest.mark.parametrize("retry,accepted", [
+    ("Attack Power +350 (200 +100)", True),
+    ("Attack Power +350 (200 +120)", False),  # a different reading, also not adding up
+])
+def test_uncertain_unsummed_stat_row_falls_back_to_text_check(retry, accepted):
+    """An uncertain row whose parts don't add up is confirmed the old way: by a matching retry."""
+    from equipment_scan import _scan_stat_rows
+    image = np.zeros((40, 330, 3), dtype=np.uint8)
+    # Two stat-row retries (neither parses), then the plain text check's padded retry.
+    reader = Mock(side_effect=[[(retry, .95)]] * 3)
+    args = (image, 0, reader, [(0, 20)], [("Belt", 1), ("Attack Power +350 (200 +100)", .95)], {})
+    if accepted:
+        assert _scan_stat_rows(*args)[2] == 1
+    else:
+        with pytest.raises(ReadError, match="Stat row is unclear"):
+            _scan_stat_rows(*args)
+    assert reader.call_count == 3
+
+
 def covered_reader(fallback):
     """Replay known crops; a crop the cursor changed reads as FALLBACK, as OCR would."""
     records = json.loads((FIXTURES/'readings.json').read_text(encoding='utf8'))
