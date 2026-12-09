@@ -69,6 +69,15 @@ def arguments(browser, profile, port):
     ]
 
 
+def environment():
+    """Hascone's environment without Windows compatibility layers.
+
+    Windows can start Hascone with __COMPAT_LAYER set (for example DetectorsAppHealth) and
+    the browser inherits it. Edge then relaunches itself without the layer and the launched
+    process exits at once, so verification would report the browser closed or still open."""
+    return {k: v for k, v in os.environ.items() if k.upper() != "__COMPAT_LAYER"}
+
+
 def _check(cancelled, process=None, deadline=None):
     if cancelled.is_set():
         raise ValueError("Calculation cancelled")
@@ -126,7 +135,8 @@ def _profile_processes(profile, name):
 
 def _launched_on(profile, processes):
     """The browser (not helper) processes among (pid, command line) whose profile is exactly this one."""
-    flag = re.compile(r'--user-data-dir=' + re.escape(str(profile)) + r'(?=["\s]|$)', re.IGNORECASE)
+    # Hascone's launch quotes the whole argument; Edge's own relaunch quotes only the path.
+    flag = re.compile(r'--user-data-dir="?' + re.escape(str(profile)) + r'(?=["\s]|$)', re.IGNORECASE)
     return [pid for pid, line in processes if flag.search(line) and "--type=" not in line]
 
 
@@ -195,7 +205,7 @@ def capture(cancelled, renew=False):
             port = listener.getsockname()[1]
         _release_profile(profile, browser.name, cancelled)
         _check(cancelled)
-        process = subprocess.Popen(arguments(browser, profile, port),
+        process = subprocess.Popen(arguments(browser, profile, port), env=environment(),
                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
