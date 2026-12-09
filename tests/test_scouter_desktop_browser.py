@@ -255,8 +255,30 @@ def test_only_the_browser_process_on_exactly_this_profile_is_matched():
         (5, f'{exe} "--user-data-dir={profile}' + '\\Default"'),  # A different folder below it.
         (6, f'{exe} --profile-directory=Default'),  # The person's own Edge.
         (7, f'{exe} --user-data-dir={profile}'),  # Unquoted at the end of the line.
+        # Edge's relaunch without a Windows compatibility layer quotes only the path.
+        (8, f'{exe} --user-data-dir="{profile}" --edge-skip-compat-layer-relaunch https://x'),
+        (9, f'{exe} --user-data-dir="{profile}2" --edge-skip-compat-layer-relaunch'),
     ]
-    assert desktop._launched_on(profile, processes) == [1, 2, 7]
+    assert desktop._launched_on(profile, processes) == [1, 2, 7, 8]
+
+
+def test_browser_never_inherits_a_windows_compatibility_layer(tmp_path, monkeypatch):
+    # With the layer, Edge relaunches itself and the launched process exits at once.
+    monkeypatch.setenv("__COMPAT_LAYER", "DetectorsAppHealth")
+    monkeypatch.setenv("HASCONE_PROBE", "kept")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(desktop, "executable", lambda: tmp_path / "msedge.exe")
+    monkeypatch.setattr(desktop, "_release_profile", lambda *args: None)
+    popen = Mock(return_value=Mock())
+    monkeypatch.setattr(desktop.subprocess, "Popen", popen)
+    monkeypatch.setattr(desktop, "_stop", lambda p: None)
+    async def capture(*args):
+        return {"api_key": "public"}, {"user_agent": "test", "cookies": [cookie()]}
+    monkeypatch.setattr(desktop, "_capture", capture)
+    desktop.capture(threading.Event(), renew=True)
+    env = popen.call_args.kwargs["env"]
+    assert not any(key.upper() == "__COMPAT_LAYER" for key in env)
+    assert env["HASCONE_PROBE"] == "kept"
 
 
 def test_retired_signed_in_profiles_are_deleted_once_and_new_profile_used(tmp_path, monkeypatch):
