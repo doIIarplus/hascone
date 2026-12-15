@@ -281,14 +281,22 @@ def test_apply_explains_a_blank_scanned_field():
                    [core("crit_damage", "attack", "damage", (5, 5, 5))])
 
 
-def test_a_gain_too_small_to_confirm_keeps_the_current_layout(monkeypatch):
+def test_a_gain_too_small_to_confirm_is_still_suggested_with_a_note(monkeypatch):
+    found = run(*THREE)
+    assert found["warnings"] == []
+    monkeypatch.setattr(hexa.hyper, "MIN_GAIN", found["fd_percent"]["380"] + 0.001)
+    result = run(*THREE)
+    assert not result["already_optimized"] and result["suggested"] == found["suggested"]
+    assert result["fd_percent"] == found["fd_percent"]
+    assert len(result["warnings"]) == 1 and "too small for MapleScouter to confirm" in result["warnings"][0]
+
+
+def test_a_gain_that_would_show_as_zero_is_already_optimized(monkeypatch):
     # A verified run once came back -0.005% for a +0.0005% local estimate: MapleScouter's rounding.
-    gain = run(*THREE)["fd_percent"]["380"]
-    monkeypatch.setattr(hexa.hyper, "MIN_GAIN", gain + 0.001)
+    monkeypatch.setattr(hexa.hyper, "SHOWN_GAIN", run(*THREE)["fd_percent"]["380"] + 0.001)
     result = run(*THREE)
     assert result["already_optimized"] and result["suggested"] == result["current"]
-    assert not any(result["changed"]) and result["fd_percent"]["380"] == 0
-    assert any("too small for MapleScouter to confirm" in w for w in result["warnings"])
+    assert not any(result["changed"]) and result["fd_percent"]["380"] == 0 and result["warnings"] == []
 
 
 

@@ -292,10 +292,10 @@ def optimize(info, user, calculated, request):
         return result
     suggested = [make_core(o["perms"][j], levels(core)) for o, j, core in zip(opts, picks, current)]
     gain = fd_percent(co, info, current, suggested, defense)
-    if gain < hyper.MIN_GAIN:
-        if message := hyper.too_small(gain, "layout"):
-            result["warnings"].append(message)
+    if gain < hyper.SHOWN_GAIN:
         suggested = copy.deepcopy(current)
+    elif message := hyper.too_small(gain):
+        result["warnings"].append(message)
     result.update(
         suggested=suggested,
         changed=[core_stats(a) != core_stats(b) for a, b in zip(current, suggested)],

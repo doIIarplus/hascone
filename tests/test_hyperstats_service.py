@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 from test_app import ID, client, delete, get, post  # noqa: F401  (client is a fixture)
+from test_hyperstats_legion import board, legion
 
 from hyperstats import optimizer
 from scouter import client as scouter_client
@@ -107,6 +108,19 @@ def test_verify_makes_one_full_calculation_and_saves_the_run(saved, inline, monk
     assert delete(saved, f"/api/scouter/characters/{ID}/history/base/hyper/{run['id']}").status_code == 400
 
 
+def test_verifying_again_with_other_inputs_adds_a_check_and_leaves_the_first_alone(saved, inline, monkeypatch):
+    monkeypatch.setattr(scouter_client, "damage", lambda *_: {"calculatedData": copy.deepcopy(CASE["calculated"])})
+    verify = f"/api/scouter/characters/{ID}/hyper/verify"
+    post(saved, verify, {"result_id": "base", "settings": settings()})
+    first = copy.deepcopy(profiles.load(ID)["history"][0]["hyper_runs"][0])
+    changed = settings()
+    changed["levels"]["luk"] = 3
+    post(saved, verify, {"result_id": "base", "settings": changed})
+    runs = profiles.load(ID)["history"][0]["hyper_runs"]
+    assert len(runs) == 2 and runs[0] == first
+    assert [r["settings"]["levels"]["luk"] for r in runs] == [10, 3]
+
+
 def test_verify_refuses_when_already_optimized_or_blocked(saved, inline, monkeypatch):
     monkeypatch.setattr(scouter_client, "damage", lambda *_: pytest.fail("called MapleScouter"))
     best = post(saved, f"/api/scouter/characters/{ID}/hyper/optimize",
@@ -125,3 +139,57 @@ def test_scouter_rejecting_the_suggestion_saves_nothing(saved, inline, monkeypat
     post(saved, f"/api/scouter/characters/{ID}/hyper/verify", {"result_id": "base", "settings": settings()})
     assert service.state()["status"] == "error" and "100% critical rate" in service.state()["message"]
     assert "hyper_runs" not in profiles.load(ID)["history"][0]
+
+
+def test_the_payload_lists_the_legion_board(saved):
+    body = get(saved, f"/api/scouter/characters/{ID}/hyper").json
+    assert [s["key"] for s in body["legion_stats"]] == list(optimizer.legion_stats())
+    assert body["legion_max_points"] == 440
+
+
+def test_legion_settings_are_saved_and_read_back(saved):
+    chosen = settings(keep=[], legion={
+        **legion(60, lock=["exp", "crit_damage"], crit_damage=20, exp=5), "restore_keep": True})
+    body = post(saved, f"/api/scouter/characters/{ID}/hyper/optimize", {"result_id": "base", "settings": chosen}).json
+    assert body["legion_budget"] == 60 and body["current"]["legion"]["cost"] == 25
+    assert body["suggested"]["legion"]["levels"]["crit_damage"] == 20
+    stored = get(saved, f"/api/scouter/characters/{ID}/hyper").json["settings"]
+    assert stored["legion"] == {**chosen["legion"], "lock": ["crit_damage", "exp"], "restore_keep": True}
+
+
+def test_settings_saved_before_legion_still_work(saved):
+    body = post(saved, f"/api/scouter/characters/{ID}/hyper/optimize",
+                {"result_id": "base", "settings": settings()}).json
+    assert "legion" not in body["suggested"] and "legion_budget" not in body
+    assert profiles.load(ID)["hyper_stats"]["legion"] == {
+        "enabled": False, "points": 0, "levels": board(), "lock": [], "restore_keep": False}
+
+
+def test_an_invalid_board_is_rejected_and_not_saved(saved):
+    bad = settings(legion=legion(points=0))
+    response = post(saved, f"/api/scouter/characters/{ID}/hyper/optimize", {"result_id": "base", "settings": bad})
+    assert response.status_code == 400 and "Legion points" in response.json["error"]
+    assert "hyper_stats" not in profiles.load(ID)
+
+
+def test_verify_sends_and_stores_both_sources(saved, inline, monkeypatch):
+    with profiles.lock:
+        data = profiles.load(ID)
+        data["history"][0]["input"]["stat"]["buffDuration"] = "40"
+        profiles.write(ID, data)
+    calls = []
+    monkeypatch.setattr(scouter_client, "damage",
+                        lambda user, event: calls.append(user) or {"calculatedData": copy.deepcopy(CASE["calculated"])})
+    chosen = settings(keep=[], legion=legion(60, buff_duration=40, hp=15))
+    response = post(saved, f"/api/scouter/characters/{ID}/hyper/verify", {"result_id": "base", "settings": chosen})
+    assert response.status_code == 200 and len(calls) == 1
+    run = profiles.load(ID)["history"][0]["hyper_runs"][0]
+    suggested = run["suggested"]
+    assert run["settings"]["legion"]["levels"]["buff_duration"] == 40
+    assert run["current"]["legion"] == {"levels": board(buff_duration=40, hp=15), "cost": 55}
+    assert suggested["legion"]["cost"] == 60
+    boss = optimizer.value(optimizer.stats()["boss_damage"], suggested["levels"]["boss_damage"])
+    sent = calls[0]["stat"]
+    assert float(sent["bossDmg"]) == 300 - 35 + boss + suggested["legion"]["levels"]["boss_damage"]
+    assert float(sent["buffDuration"]) == suggested["legion"]["levels"]["buff_duration"] < 40
+    assert run["changes"]["buffDuration"] == sent["buffDuration"]
