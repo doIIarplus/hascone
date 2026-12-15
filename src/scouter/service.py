@@ -242,7 +242,7 @@ def start_simulation(identifier, request):
                                                                                        "settings"}:
         raise ValueError("Choose a saved calculation and enter stat changes")
     changes = simulator.validate(request["changes"])
-    # Level, force, ring skills and buffs that differ from the saved calculation's own inputs.
+    # Level, force, ring and HEXA skills and buffs that differ from the saved calculation's own inputs.
     settings = request.get("settings") or {}
     if settings:
         settings = simulator.clean_settings(settings, _baseline_input(identifier, request["result_id"]))

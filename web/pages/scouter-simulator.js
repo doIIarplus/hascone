@@ -2,7 +2,7 @@ import { confirmDelete, escapeHtml as esc, toast } from '../ui.js';
 import { signed } from '../format.js';
 import { baselineOptions, showRunResult } from './run-result.js';
 import { buffs, champions, exclusiveBuffs, guildSkills, rings } from './scouter-fields.js';
-import { buffTiles, ringTiles } from './scouter-inputs.js';
+import { buffTiles, hexaSkills, hexaTiles, hexaTitle, ringTiles } from './scouter-inputs.js';
 import { createRunPicker, runOptions } from './saved-runs.js';
 
 const clean = changes => Object.fromEntries(Object.entries(changes).filter(([,v])=>Number(v)!==0).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>[k,String(Number(v))]));
@@ -11,14 +11,16 @@ const sorted = o => Object.fromEntries(Object.entries(o).sort(([a],[b])=>a.local
 
 // Character settings the Simulator can change, prefilled from the baseline's own inputs.
 const NUMBERS = [['stat.level','Level',1,300],['stat.arcaneForce','Arcane Force',0,100000],['stat.authenticForce','Sacred Force',0,100000]];
-export function settingRows(saved, demonAvenger=false) {
+export const isDemonAvenger = info => info.name==='Demon Avenger';
+export function settingRows(saved, info={}) {
   const has = path => Object.hasOwn(saved||{},path);
   return [
     ...NUMBERS.filter(([p])=>has(p)).map(([path,label,min,max])=>({path,label,min,max,group:'Character'})),
     ...rings.filter(([k])=>has(`special.${k}`)).map(([k,label])=>({path:`special.${k}`,label:`${label} level`,min:0,max:6,group:'Character'})),
+    ...hexaSkills(info).filter(([path])=>has(path)).map(([path,label])=>({path,label:`${label} level`,min:0,max:30,group:'HEXA'})),
     ...guildSkills.filter(([,,,i])=>has(`doping.nobless.${i}`)).map(([,label,,i])=>({path:`doping.nobless.${i}`,label,min:0,max:15,group:'Buffs'})),
     ...(has('doping.stat')?[{path:'doping.stat',label:'Stat potion amount',min:0,max:30,group:'Buffs'}]:[]),
-    ...buffs.map(([k,label])=>demonAvenger&&k==='legendHero'?['legendHp','Legendary HP Potion']:[k,label]).filter(([k])=>has(`doping.${k}`)).map(([k,label])=>({path:`doping.${k}`,label,check:true,group:'Buffs'})),
+    ...buffs.map(([k,label])=>isDemonAvenger(info)&&k==='legendHero'?['legendHp','Legendary HP Potion']:[k,label]).filter(([k])=>has(`doping.${k}`)).map(([k,label])=>({path:`doping.${k}`,label,check:true,group:'Buffs'})),
     ...champions.filter(([k])=>has(`doping.${k}`)).map(([k,label])=>({path:`doping.${k}`,label:`Legion Champion · ${label}`,min:0,max:5,group:'Buffs'})),
   ];
 }
@@ -59,9 +61,9 @@ export function createSimulator(view, {onRun,onBaseline,onDeleteRun,loadIcons}) 
       || JSON.stringify(sorted(result.settings||{}))!==JSON.stringify(sorted(settings)));
   }
   const saved = () => baseline?.settings||{};
-  const da = () => profile.class_info.name==='Demon Avenger';
+  const settable = () => settingRows(saved(),profile.class_info);
   const settingValue = path => Object.hasOwn(settings,path)?settings[path]:saved()[path];
-  const settingLabel = path => settingRows(saved(),da()).find(r=>r.path===path)?.label||path;
+  const settingLabel = path => settable().find(r=>r.path===path)?.label||path;
   // Update the controls in place: re-rendering them would drop the focus Tab just moved to the next box.
   function refreshSettings() {
     for(const el of view.querySelectorAll('[data-sim-setting]')){
@@ -81,30 +83,31 @@ export function createSimulator(view, {onRun,onBaseline,onDeleteRun,loadIcons}) 
   // Level and Arcane/Sacred Force are absolute values, not changes: their small label says "total", or the saved
   // value once changed.
   function settingFieldsHtml() {
-    return settingRows(saved(),da()).filter(r=>r.group==='Character'&&!r.path.startsWith('special.')).map(r=>{
+    return settable().filter(r=>r.group==='Character'&&!r.path.startsWith('special.')).map(r=>{
       const changed=Object.hasOwn(settings,r.path);
       return `<label class="${changed?'sc-sim-changed':''}" for="sc-set-${esc(r.path)}"><span>${esc(r.label)}<small data-was>${changed?`was ${esc(String(saved()[r.path]??0))}`:'total'}</small></span><input class="input" type="number" id="sc-set-${esc(r.path)}" data-sim-setting="${esc(r.path)}" min="${r.min}" max="${r.max}" step="1" value="${esc(settingValue(r.path)??'')}"></label>`;
     }).join('');
   }
-  // Buffs and ring levels: the Inputs tab's image tiles, in a right-hand column like that tab's sidebar.
+  // Buffs, HEXA skills and ring levels: the Inputs tab's image tiles, in a right-hand column like that tab's sidebar.
   function settingsSideHtml() {
-    const rows=settingRows(saved(),da());
+    const rows=settable();
     if(!rows.length)return '';
     const values=Object.fromEntries(rows.map(r=>[r.path,settingValue(r.path)]));
     // Only tiles for inputs this calculation saved: the server refuses any other setting.
     const options={attr:'sim-setting',prefix:'sc-set-',title:true,include:path=>Object.hasOwn(values,path),
       changed:path=>Object.hasOwn(settings,path),
       note:path=>Object.hasOwn(settings,path)?`saved ${saved()[path]===true?'on':saved()[path]===false?'off':saved()[path]??0}`:''};
-    return `<aside class="sc-site-form sc-site-sidebar sc-sim-settings-side" aria-label="Buffs and Oz rings">
-      <section class="sc-site-section sc-sim-section" data-group="Buffs"><h3>Buffs</h3><div class="sc-site-tiles">${buffTiles(values,da(),options)}</div></section>
-      ${rows.some(r=>r.path.startsWith('special.'))?`<section class="sc-site-section sc-sim-section"><h3>Oz rings</h3><div class="sc-site-tiles">${ringTiles(values,options)}</div></section>`:''}
+    const info=profile.class_info;
+    const section=(title,tiles)=>tiles.trim()?`<section class="sc-site-section sc-sim-section" data-group="${esc(title)}"><h3>${esc(title)}</h3><div class="sc-site-tiles">${tiles}</div></section>`:'';
+    return `<aside class="sc-site-form sc-site-sidebar sc-sim-settings-side" aria-label="Buffs, HEXA skills and Oz rings">
+      ${section('Buffs',buffTiles(values,isDemonAvenger(info),options))}${section(hexaTitle(info),hexaTiles(values,info,options))}${section('Oz rings',ringTiles(values,options))}
     </aside>`;
   }
   const simFields = () => profile.simulator_fields.filter(f=>!f.key.startsWith('ssubStat')||profile.class_info.sub2);
   // A saved run in words. Flags the page sets on its own (a guild skill's on/off) follow a listed setting, so they
   // are not named.
   function runText(r) {
-    const fields=simFields(), shown=new Set(settingRows(saved(),da()).map(row=>row.path));
+    const fields=simFields(), shown=new Set(settable().map(row=>row.path));
     return [...Object.entries(r.changes).map(([k,v])=>`${label(fields.find(f=>f.key===k)||{label:k})} ${signed(v)}`),
       ...Object.entries(r.settings||{}).filter(([k])=>shown.has(k)).map(([k,v])=>`${settingLabel(k)} ${typeof v==='boolean'?(v?'on':'off'):`→ ${v}`}`)].join(', ')||'No changes';
   }

@@ -4,6 +4,7 @@ import copy
 import math
 
 from scouter.boss_cuts import with_boss_cuts
+from scouter.profiles import HEXA_INPUTS, SEED_RINGS, flatten
 from utils.payload_data import read_payload_json
 
 
@@ -46,6 +47,9 @@ SETTINGS = {
     "special.weaponRing": (0, 6),
     "special.ringOfSum": (0, 6),
     "special.riskTaker": (0, 6),
+    **{f"hexa.{key}": (0, 30) for key in HEXA_INPUTS},
+    "huntSkill.erdaShower": (0, 30),
+    "huntSkill.solJanus": (0, 30),
 }
 DOPING_RANGES = {"stat": (0, 30), "nobless": (0, 15), "champion": (0, 5)}
 # Follows the stat potion amount, as in the saved calculation, so it is not a setting of its own.
@@ -71,10 +75,8 @@ def _range(path):
 
 
 def settings_of(user):
-    """The saved values a scenario may replace: level, Arcane/Sacred Force, ring skills, every on/off buff and
-    the buff amounts with a known range."""
-    from scouter.profiles import flatten
-
+    """The saved values a scenario may replace: level, Arcane/Sacred Force, ring and HEXA skills, every on/off
+    buff and the buff amounts with a known range."""
     values = flatten(user)
     return {p: v for p, v in values.items() if p in SETTINGS or (
         p.startswith("doping.") and p not in DERIVED and (isinstance(v, bool) or _range(p) is not None))}
@@ -112,8 +114,6 @@ def clean_settings(settings, user):
 def apply_settings(user, settings):
     """A copy of the saved inputs with `settings` (already cleaned) in place, and the values that follow them kept
     in step as `profiles.payload` does for a saved calculation."""
-    from scouter.profiles import SEED_RINGS
-
     user = copy.deepcopy(user)
     for path, value in (settings or {}).items():
         _set(user, path, value)
@@ -127,11 +127,11 @@ def apply_settings(user, settings):
 
 def body(user, changes, settings=None):
     """`settings` ({input path: value}, see `clean_settings`) replaces saved inputs first: level, Arcane/Sacred
-    Force, ring skill levels and buffs. Both the inputs and the Simulator selections copied from them change."""
+    Force, ring and HEXA skill levels and buffs. Both the inputs and the Simulator selections copied from them change."""
     user = apply_settings(user, clean_settings(settings, user))
     sim = read_payload_json("src/scouter/data/simulator.json")["defaults"]
     # These fields are absolute selections, not deltas. Preserve rings, links,
-    # buffs, liberation state, and HEXA levels so only requested stats change.
+    # buffs, liberation state, and HEXA levels so only what was requested changes.
     for key in sim:
         if key in user["hexa"]:
             sim[key] = str(user["hexa"][key])

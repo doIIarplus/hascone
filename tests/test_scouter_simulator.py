@@ -151,6 +151,19 @@ def test_body_applies_settings_to_the_inputs_and_simulator_selections():
     assert user["special"]["restraintRing"] == "2" and user["doping"]["urus"] is False
 
 
+def test_hexa_levels_change_in_the_inputs_and_the_simulator_selections():
+    user = _case_user()
+    user["hexa"].update(skillCore1="20", masteryCore1="10")
+    user["huntSkill"].update(erdaShower="1", solJanus="1")
+    changed = {"hexa.skillCore1": "30", "huntSkill.erdaShower": 25, "huntSkill.solJanus": "30"}
+    body = simulator.body(user, {}, changed)
+    sim, sent = body["simulator"], body["userStat"]
+    assert (sim["skillCore1"], sim["masteryCore1"], sim["erda"], sim["solJanus"]) == ("30", "10", "25", "30")
+    assert (sent["hexa"]["skillCore1"], sent["huntSkill"]["erdaShower"]) == ("30", "25")
+    assert user["hexa"]["skillCore1"] == "20"
+    assert simulator.clean_settings({"hexa.skillCore1": "20"}, user) == {}
+
+
 def test_stat_potion_follows_its_amount_in_a_scenario():
     user = _case_user()
     user["doping"]["stat"], user["doping"]["statPotion"] = "0", True
@@ -164,7 +177,8 @@ def test_settings_are_validated_and_only_changes_are_kept():
     assert simulator.clean_settings({"special.restraintRing": "3.0"}, user) == {"special.restraintRing": "3"}
     for bad, message in (({"special.restraintRing": "9"}, "0 to 6"), ({"stat.level": "0"}, "1 to 300"),
                          ({"stat.dmg": "5"}, "Unsupported"), ({"doping.urus": "yes"}, "on or off"),
-                         ({"doping.nobless.0": "16"}, "0 to 15"), ({"stat.arcaneForce": "1.5"}, "whole number"),
+                         ({"doping.nobless.0": "16"}, "0 to 15"), ({"hexa.skillCore1": "31"}, "0 to 30"),
+                         ({"hexa.hexaStat": "3"}, "Unsupported"), ({"stat.arcaneForce": "1.5"}, "whole number"),
                          # No known range, and the potion flag follows its amount.
                          ({"doping.criDmgRing": "3"}, "Unsupported"), ({"doping.statPotion": True}, "Unsupported")):
         with pytest.raises(ValueError, match=message):
@@ -172,7 +186,7 @@ def test_settings_are_validated_and_only_changes_are_kept():
     settings = simulator.settings_of(user)
     assert {"stat.level", "stat.arcaneForce", "stat.authenticForce", "special.restraintRing",
             "special.continuosRing", "doping.urus", "doping.nobless.0"} <= set(settings)
-    assert not any(p.startswith(("stat.dmg", "hexa.", "linkSkill.")) for p in settings)
+    assert not any(p.startswith(("stat.dmg", "hexa.hexaStat", "linkSkill.")) for p in settings)
 
 
 def test_simulation_saves_its_settings(monkeypatch):
