@@ -96,6 +96,8 @@ export function createHyper(view,callbacks) {
         settings.levels=Object.fromEntries(stats().map(s=>[s.key,Number(typed[s.key])]));
         settings.crit_rate=critText.trim()===''?null:Number(critText);
       },
+      typed:()=>clone({typed,critText}),
+      retype(boxes){({typed,critText}=boxes);},
       fill,
     },
   },callbacks);

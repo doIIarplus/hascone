@@ -3,6 +3,7 @@ import { signed } from '../format.js';
 import { baselineOptions, showRunResult } from './run-result.js';
 import { buffs, champions, exclusiveBuffs, guildSkills, rings } from './scouter-fields.js';
 import { buffTiles, ringTiles } from './scouter-inputs.js';
+import { createRunPicker, runOptions } from './saved-runs.js';
 
 const clean = changes => Object.fromEntries(Object.entries(changes).filter(([,v])=>Number(v)!==0).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>[k,String(Number(v))]));
 const sameValue = (a,b) => typeof a==='boolean'||typeof b==='boolean' ? !!a===!!b : Number(a||0)===Number(b||0);
@@ -45,12 +46,15 @@ export function changeSetting(settings, saved, path, value, auto=new Map()) {
 }
 
 export function createSimulator(view, {onRun,onBaseline,onDeleteRun,loadIcons}) {
-  let profile, baseline, changes={}, settings={}, auto=new Map(), key='', selected='', count=0, busy=false, filter='relevant';
+  let profile, baseline, changes={}, settings={}, auto=new Map(), key='', busy=false, filter='relevant';
+  const picker=createRunPicker();
+  const snapshot = () => ({changes:{...changes},settings:{...settings},auto:new Map(auto)});
+  const put = own => {({changes,settings,auto}=own);};
   const q = s => view.querySelector(s);
   const label = f => f.label.replace('Other secondary stat',profile.class_info.sub2||'Other secondary stat')
     .replace('Secondary stat',profile.class_info.sub).replace('Main stat',profile.class_info.main);
   function pendingChanges() {
-    const result=baseline?.simulations?.find(r=>r.id===selected);
+    const result=baseline?.simulations?.find(r=>r.id===picker.selected);
     return result && (JSON.stringify(clean(result.changes))!==JSON.stringify(clean(changes))
       || JSON.stringify(sorted(result.settings||{}))!==JSON.stringify(sorted(settings)));
   }
@@ -105,11 +109,11 @@ export function createSimulator(view, {onRun,onBaseline,onDeleteRun,loadIcons}) 
       ...Object.entries(r.settings||{}).filter(([k])=>shown.has(k)).map(([k,v])=>`${settingLabel(k)} ${typeof v==='boolean'?(v?'on':'off'):`→ ${v}`}`)].join(', ')||'No changes';
   }
   function deleteRun() {
-    const run=baseline?.simulations?.find(r=>r.id===selected);if(!run||busy)return;
+    const run=baseline?.simulations?.find(r=>r.id===picker.selected);if(!run||busy)return;
     // The calculation the dialog opened on, even if another one is picked meanwhile.
     const baselineId=baseline.id;
     confirmDelete({label:'Delete saved simulation',title:'Delete this simulation?',details:`${new Date(run.created).toLocaleString()} · ${runText(run)}`,
-      text:'Its result is removed. Your calculation, other simulations and the changes on screen stay.',
+      text:`Its result is removed. Your calculation and other simulations stay${picker.borrowed?', and the changes you had before picking it come back':' and so do the changes on screen'}.`,
       done:'Simulation deleted.',remove:()=>onDeleteRun(baselineId,run.id)});
   }
   function render() {
@@ -137,25 +141,36 @@ export function createSimulator(view, {onRun,onBaseline,onDeleteRun,loadIcons}) 
       try {await onRun(baseline.id,clean(changes),settings);}
       catch(e){setBusy(false);q('#sc-sim-message').textContent=e.message;toast(e.message,'danger');}
     };
-    view.oninput=e=>{if(!e.target.dataset.simField)return;changes[e.target.dataset.simField]=e.target.value;q('#sc-sim-message').textContent=pendingChanges()?'Changes not simulated yet.':'';};
+    view.oninput=e=>{if(!e.target.dataset.simField)return;changes[e.target.dataset.simField]=e.target.value;edited();};
     view.onchange=e=>{
       const path=e.target.dataset.simSetting;if(!path)return;
       if(e.target.type!=='checkbox'&&!e.target.checkValidity()){e.target.reportValidity();return;}
       const value=e.target.type==='checkbox'?e.target.checked:e.target.value===''?String(saved()[path]??''):String(Number(e.target.value));
       settings=changeSetting(settings,saved(),path,value,auto);
       refreshSettings();
-      q('#sc-sim-message').textContent=pendingChanges()?'Changes not simulated yet.':'';
+      edited();
     };
-    const records=[...(baseline.simulations||[])].reverse();
     q('#sc-sim-delete').onclick=deleteRun;
-    q('#sc-sim-delete').hidden=!records.some(r=>r.id===selected);
-    q('#sc-sim-history').innerHTML=records.length?records.map(r=>`<option value="${esc(r.id)}" ${r.id===selected?'selected':''}>${esc(new Date(r.created).toLocaleTimeString())} · ${esc(runText(r))}</option>`).join(''):'<option>No simulations yet</option>';
-    q('#sc-sim-history').disabled=!records.length;
-    q('#sc-sim-history').onchange=e=>{selected=e.target.value;const run=baseline.simulations.find(r=>r.id===selected);changes={...run.changes};settings={...(run.settings||{})};auto=new Map();render();};
+    renderHistory();
+    q('#sc-sim-history').onchange=e=>{
+      const own=picker.choose(e.target.value,snapshot), run=baseline.simulations.find(r=>r.id===picker.selected);
+      if(run)put({changes:{...run.changes},settings:{...(run.settings||{})},auto:new Map()});else if(own)put(own);
+      render();
+    };
     renderOutput();loadIcons();setBusy(busy);
   }
+  function renderHistory() {
+    const records=baseline.simulations||[], el=q('#sc-sim-history');
+    el.innerHTML=runOptions(records,picker,pendingChanges(),r=>`${new Date(r.created).toLocaleTimeString()} · ${runText(r)}`,{choose:'Select a saved simulation',none:'No simulations yet'});
+    el.disabled=busy||!records.length;
+    q('#sc-sim-delete').hidden=!picker.selected;
+  }
+  function edited() {
+    q('#sc-sim-message').textContent=pendingChanges()?'Changes not simulated yet.':'';
+    renderHistory();
+  }
   function renderOutput() {
-    const result=baseline.simulations?.find(r=>r.id===selected);
+    const result=baseline.simulations?.find(r=>r.id===picker.selected);
     if(!result){q('#sc-sim-output').innerHTML='<div class="card empty">Enter stat changes and press Simulate to compare FD, HEXA scores, and boss estimates.</div>';return;}
     showRunResult(q('#sc-sim-output'),result,{baseline,prefix:'sc-sim',filter,onFilter:value=>{filter=value;renderOutput();}});
     loadIcons();
@@ -171,8 +186,9 @@ export function createSimulator(view, {onRun,onBaseline,onDeleteRun,loadIcons}) 
   function update(p,id) {
     profile=p;baseline=p.history.find(r=>r.id===id);
     const nextKey=`${p.character.id}:${id}`, records=baseline?.simulations||[];
-    if(key!==nextKey){key=nextKey;changes={...(records.at(-1)?.changes||{})};settings={...(records.at(-1)?.settings||{})};auto=new Map();selected=records.at(-1)?.id||'';count=records.length;}
-    else if(records.length!==count){selected=records.at(-1)?.id||'';count=records.length;}
+    const switched=key!==nextKey;
+    const own=picker.sync(records,{switched});key=nextKey;
+    if(switched)put({changes:{},settings:{},auto:new Map()});else if(own)put(own);
     render();
   }
   function compareFD(value) {

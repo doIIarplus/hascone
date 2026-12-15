@@ -133,6 +133,8 @@ export function createHexaStat(view,callbacks) {
         typed=settings.cores.map(c=>lines(c).map(l=>String(l.level)));
         return settings;
       },
+      typed:()=>clone(typed),
+      retype(boxes){typed=boxes;},
       intro:({data:d})=>`<p class="sub sc-note">Enter the HEXA Stat cores you had when you scanned. Line levels stay as they are (only a reset changes them); the suggestion only moves stats between lines. In-game, every line of a core is a different stat, a stat can be the main line of only one core, and an additional line on at most two cores.</p>
       ${d.note?`<p class="sc-warning" role="note">${esc(d.note)}</p>`:''}<p class="sc-warning" id="sc-hexastat-count" role="note" hidden></p>`,
       form:({data:d})=>`<div id="sc-hexastat-cores">${cores().map(coreCard).join('')}</div>

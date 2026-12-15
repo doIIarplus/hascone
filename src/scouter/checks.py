@@ -26,12 +26,21 @@ def suggest(identifier, request, key, parse, evaluate):
 
     Settings are saved only once they score without error, so a rejected request changes nothing.
     Previews overlap while the user types; a request that finishes after a newer one has already
-    saved leaves the newer settings in place.
+    saved leaves the newer settings in place. `save: false` scores settings that aren't the character's own,
+    such as those of an earlier check being looked at.
     """
+    save = True
+    if isinstance(request, dict) and "save" in request:
+        save = request["save"]
+        if not isinstance(save, bool):
+            raise ValueError("save must be true or false")
+        request = {k: v for k, v in request.items() if k != "save"}
     arrival = next(_arrivals)
     data = profiles.load(identifier)
     result_id, settings = parse(request, data["class_info"])
     result = evaluate(data["class_info"], record(data, result_id), settings)
+    if not save:
+        return result
     with profiles.lock:
         if _saved.get((identifier, key), -1) < arrival:
             _saved[(identifier, key)] = arrival

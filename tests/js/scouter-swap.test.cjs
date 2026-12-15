@@ -203,3 +203,10 @@ test('Rent Red Beryl gear is held while a Scouter job runs, also after its reque
  assert.ok(source.includes("view.querySelectorAll('#sc-swap-history,#sc-swap-baseline,#sc-swap-reset,#sc-swap-delete,#sc-swap-rent')"));
  assert.ok(source.includes("finally{if(q('#sc-swap-rent'))q('#sc-swap-rent').disabled=busy;}"));
 });
+
+test('a set-up swap keeps its items but compares against newly scanned gear',async()=>{
+ const {onNewGear}=await import('../../web/pages/scouter-swap.js');
+ const data={slots:['hat','ring_1'],current:{hat:{item:'new-hat'},ring_1:{item:'new-ring'}}};
+ const config={slots:{hat:{enabled:true,current:{item:'old-hat'},candidate:{item:'wanted',stars:'22'}},gone:{enabled:true,current:{},candidate:{}}},groups:[{id:'g'}],paired:{item:'p'}};
+ assert.deepEqual(onNewGear(config,data),{slots:{hat:{enabled:true,current:{item:'new-hat'},candidate:{item:'wanted',stars:'22'}},ring_1:{enabled:false,current:{item:'new-ring'},candidate:{}}},groups:[{id:'g'}],paired:{item:'p'}});
+});
