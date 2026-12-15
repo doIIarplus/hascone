@@ -1,11 +1,7 @@
 import { api } from '../api.js';
-import { escapeHtml as esc, toast } from '../ui.js';
-import { renderBossPanels } from './scouter-bosses.js';
-
-export const fmt = v => Number(v).toLocaleString(undefined,{maximumFractionDigits:3});
-// Rounded to what fmt shows first, so a tiny loss reads "0", never "-0".
-export const signed = v => {const r=Math.round(Number(v)*1000)/1000;return r===0?'0':`${r>0?'+':''}${fmt(r)}`;};
-export const clone = v => JSON.parse(JSON.stringify(v));
+import { clone, confirmDelete, escapeHtml as esc, toast } from '../ui.js';
+import { signed } from '../format.js';
+import { baselineOptions, showRunResult } from './run-result.js';
 
 /*
  * The shared shell of a no-network optimizer tab (Hyper stats, HEXA Stat): baseline and saved-check
@@ -38,7 +34,7 @@ export function createOptimizerTab(view,{prefix:P,title,path,runsKey,words,hooks
     const blocked=hooks.blocked?.(state);
     if(blocked){view.innerHTML=`<div class="sc-section-title"><h2>${title}</h2></div><div class="card sc-swap-blocked" role="note">${esc(blocked)}</div>`;return;}
     view.innerHTML=`<div class="sc-section-title"><h2>${title}</h2></div>
-      <div class="card sc-sim-form"><div class="sc-sim-toolbar"><label>Baseline calculation<select class="input" id="${P}-baseline">${[...profile.history].reverse().map(r=>`<option value="${esc(r.id)}" ${r.id===baseline.id?'selected':''}>${esc(new Date(r.created).toLocaleString())} · HEXA ${fmt(r.damage?.calculatedData?.boss380_hexaStat)}</option>`).join('')}</select></label><div class="sc-saved"><label>Saved checks<select class="input" id="${P}-history" aria-label="Saved ${words.check}"></select></label><button class="btn sc-delete-snapshot" id="${P}-delete" type="button" aria-label="Delete saved ${words.check}">Delete</button></div></div>
+      <div class="card sc-sim-form"><div class="sc-sim-toolbar"><label>Baseline calculation<select class="input" id="${P}-baseline">${baselineOptions(profile.history,baseline.id)}</select></label><div class="sc-saved"><label>Saved checks<select class="input" id="${P}-history" aria-label="Saved ${words.check}"></select></label><button class="btn sc-delete-snapshot" id="${P}-delete" type="button" aria-label="Delete saved ${words.check}">Delete</button></div></div>
       <div class="sc-hyper-options"><fieldset class="sc-hyper-defense"><legend>Optimize for</legend><div>${['380','300'].map(d=>`<label><input type="radio" name="${P}-defense" value="${d}" ${settings.defense===d?'checked':''}>${d} DEF</label>`).join('')}</div></fieldset>${hooks.options?.(state)||''}</div>
       ${hooks.intro(state)}</div>
       ${hooks.form(state)}
@@ -46,7 +42,7 @@ export function createOptimizerTab(view,{prefix:P,title,path,runsKey,words,hooks
       <div class="sc-section-title"><h2>MapleScouter check</h2></div><div id="${P}-output"></div>`;
     q(`#${P}-baseline`).onchange=e=>onBaseline(e.target.value);
     q(`#${P}-history`).onchange=e=>{selected=e.target.value;const run=runs().find(r=>r.id===selected);if(run)restore(run.settings);};
-    q(`#${P}-delete`).onclick=confirmDelete;
+    q(`#${P}-delete`).onclick=deleteRun;
     hooks.bind?.(state);
     loadIcons();renderHistory();renderSuggestion();renderOutput();setBusy(state.busy);
   }
@@ -87,13 +83,8 @@ export function createOptimizerTab(view,{prefix:P,title,path,runsKey,words,hooks
     const host=q(`#${P}-output`);if(!host)return;
     const run=runs().find(r=>r.id===selected);
     if(!run){host.innerHTML='<div class="card empty">Verify a suggestion to see MapleScouter’s final damage difference and boss estimates.</div>';return;}
-    // A check saved without both scores has nothing to compare; say so rather than fail to draw.
-    if(!['380','300'].every(def=>run.scores?.[def])){host.innerHTML='<div class="card empty">This check has no MapleScouter scores to show.</div>';return;}
-    const d=run.settings.defense, missed=!(run.scores[d].fd_percent>0);
-    host.innerHTML=`${missed?`<p class="sc-warning" role="note">MapleScouter didn’t confirm a gain at ${d} DEF · keep your current ${words.layout}.</p>`:''}
-      <div class="sc-sim-score-grid">${['380','300'].map(def=>{const s=run.scores[def];return `<div class="card sc-sim-score"><span>Boss ${def} DEF</span><strong class="${s.fd_percent<0?'sc-loss':'sc-gain'}">${signed(s.fd_percent)}% FD</strong><div><span>HEXA</span><b>${fmt(s.before)} → ${fmt(s.after)}</b><small>${signed(s.after-s.before)}</small></div></div>`;}).join('')}</div>
-      ${renderBossPanels(run.boss_cuts,filter,state.baseline.boss_cuts,P)}`;
-    const picker=q(`#${P}-boss-filter`);if(picker)picker.onchange=e=>{filter=e.target.value;renderOutput();q(`#${P}-boss-filter`)?.focus();};
+    showRunResult(host,run,{baseline:state.baseline,prefix:P,filter,onFilter:value=>{filter=value;renderOutput();},
+      note({settings:{defense:d},scores}){return scores[d].fd_percent>0?'':`<p class="sc-warning" role="note">MapleScouter didn’t confirm a gain at ${d} DEF · keep your current ${words.layout}.</p>`;}});
     loadIcons();
   }
   function renderHistory(){
@@ -103,21 +94,13 @@ export function createOptimizerTab(view,{prefix:P,title,path,runsKey,words,hooks
     el.disabled=state.busy||!records.length;
     const remove=q(`#${P}-delete`);if(remove){remove.hidden=!records.some(r=>r.id===selected);remove.disabled=state.busy;}
   }
-  function confirmDelete(){
+  function deleteRun(){
     const run=runs().find(r=>r.id===selected);if(!run||state.busy)return;
     // The calculation the dialog opened on, even if another one is picked meanwhile.
     const baselineId=state.baseline.id;
-    const dialog=document.createElement('dialog');dialog.className='delete-character-dialog';
-    dialog.setAttribute('aria-label',`Delete saved ${words.check}`);
-    dialog.innerHTML=`<h2>Delete this ${words.check}?</h2><p>${esc(new Date(run.created).toLocaleString())}</p><p class="sub">Its result is removed. Your calculation, other checks and the ${words.onScreen} on screen stay. This cannot be undone.</p><p class="warn" role="alert"></p><footer><button class="btn" data-cancel autofocus>Cancel</button><button class="btn delete-confirm">Delete</button></footer>`;
-    document.body.append(dialog);dialog.showModal();
-    dialog.addEventListener('close',()=>dialog.remove(),{once:true});
-    dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();
-    dialog.querySelector('.delete-confirm').onclick=async e=>{
-      const button=e.currentTarget;button.disabled=true;button.textContent='Deleting…';
-      try{await onDeleteRun(baselineId,run.id);dialog.close();toast(`${words.Check} deleted.`);}
-      catch(error){dialog.querySelector('[role="alert"]').textContent=error.message;button.disabled=false;button.textContent='Delete';}
-    };
+    confirmDelete({label:`Delete saved ${words.check}`,title:`Delete this ${words.check}?`,details:new Date(run.created).toLocaleString(),
+      text:`Its result is removed. Your calculation, other checks and the ${words.onScreen} on screen stay.`,
+      done:`${words.Check} deleted.`,remove:()=>onDeleteRun(baselineId,run.id)});
   }
   // Valid edits become the settings, previewed (and saved per character) by the next suggestion request.
   function changed(){

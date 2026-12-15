@@ -1,10 +1,9 @@
-import { escapeHtml as esc, toast } from '../ui.js';
-import { renderBossPanels } from './scouter-bosses.js';
+import { confirmDelete, escapeHtml as esc, toast } from '../ui.js';
+import { signed } from '../format.js';
+import { baselineOptions, showRunResult } from './run-result.js';
 import { buffs, champions, exclusiveBuffs, guildSkills, rings } from './scouter-fields.js';
 import { buffTiles, ringTiles } from './scouter-inputs.js';
 
-const fmt = v => Number(v).toLocaleString(undefined,{maximumFractionDigits:3});
-const signed = v => `${Number(v)>0?'+':''}${fmt(v)}`;
 const clean = changes => Object.fromEntries(Object.entries(changes).filter(([,v])=>Number(v)!==0).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>[k,String(Number(v))]));
 const sameValue = (a,b) => typeof a==='boolean'||typeof b==='boolean' ? !!a===!!b : Number(a||0)===Number(b||0);
 const sorted = o => Object.fromEntries(Object.entries(o).sort(([a],[b])=>a.localeCompare(b)));
@@ -105,21 +104,13 @@ export function createSimulator(view, {onRun,onBaseline,onDeleteRun,loadIcons}) 
     return [...Object.entries(r.changes).map(([k,v])=>`${label(fields.find(f=>f.key===k)||{label:k})} ${signed(v)}`),
       ...Object.entries(r.settings||{}).filter(([k])=>shown.has(k)).map(([k,v])=>`${settingLabel(k)} ${typeof v==='boolean'?(v?'on':'off'):`→ ${v}`}`)].join(', ')||'No changes';
   }
-  function confirmDelete() {
+  function deleteRun() {
     const run=baseline?.simulations?.find(r=>r.id===selected);if(!run||busy)return;
     // The calculation the dialog opened on, even if another one is picked meanwhile.
     const baselineId=baseline.id;
-    const dialog=document.createElement('dialog');dialog.className='delete-character-dialog';
-    dialog.setAttribute('aria-label','Delete saved simulation');
-    dialog.innerHTML=`<h2>Delete this simulation?</h2><p>${esc(new Date(run.created).toLocaleString())} · ${esc(runText(run))}</p><p class="sub">Its result is removed. Your calculation, other simulations and the changes on screen stay. This cannot be undone.</p><p class="warn" role="alert"></p><footer><button class="btn" data-cancel autofocus>Cancel</button><button class="btn delete-confirm">Delete</button></footer>`;
-    document.body.append(dialog);dialog.showModal();
-    dialog.addEventListener('close',()=>dialog.remove(),{once:true});
-    dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();
-    dialog.querySelector('.delete-confirm').onclick=async e=>{
-      const button=e.currentTarget;button.disabled=true;button.textContent='Deleting…';
-      try{await onDeleteRun(baselineId,run.id);dialog.close();toast('Simulation deleted.');}
-      catch(error){dialog.querySelector('[role="alert"]').textContent=error.message;button.disabled=false;button.textContent='Delete';}
-    };
+    confirmDelete({label:'Delete saved simulation',title:'Delete this simulation?',details:`${new Date(run.created).toLocaleString()} · ${runText(run)}`,
+      text:'Its result is removed. Your calculation, other simulations and the changes on screen stay.',
+      done:'Simulation deleted.',remove:()=>onDeleteRun(baselineId,run.id)});
   }
   function render() {
     if(!baseline) {
@@ -128,7 +119,7 @@ export function createSimulator(view, {onRun,onBaseline,onDeleteRun,loadIcons}) 
     }
     const fields=simFields();
     view.innerHTML=`<div class="sc-section-title"><h2>Simulator</h2></div>
-      <div class="card sc-sim-form"><div class="sc-sim-toolbar"><label>Baseline calculation<select class="input" id="sc-sim-baseline">${[...profile.history].reverse().map(r=>`<option value="${esc(r.id)}" ${r.id===baseline.id?'selected':''}>${esc(new Date(r.created).toLocaleString())} · HEXA ${fmt(r.damage?.calculatedData?.boss380_hexaStat)}</option>`).join('')}</select></label><div class="sc-saved"><label>Saved simulations<select class="input" id="sc-sim-history" aria-label="Saved simulation"></select></label><button class="btn sc-delete-snapshot" id="sc-sim-delete" type="button" aria-label="Delete saved simulation">Delete</button></div></div>
+      <div class="card sc-sim-form"><div class="sc-sim-toolbar"><label>Baseline calculation<select class="input" id="sc-sim-baseline">${baselineOptions(profile.history,baseline.id)}</select></label><div class="sc-saved"><label>Saved simulations<select class="input" id="sc-sim-history" aria-label="Saved simulation"></select></label><button class="btn sc-delete-snapshot" id="sc-sim-delete" type="button" aria-label="Delete saved simulation">Delete</button></div></div>
       <div class="sc-sim-subbar"><p class="sub sc-note">Add or subtract stats from this saved baseline. +10 attack % adds 10 percentage points. Additional IED combines as an IED source. Final damage is a relative multiplier.</p><div class="sc-actions"><button class="btn btn-ghost" id="sc-sim-reset">Reset changes</button><button class="btn btn-primary" id="sc-sim-run">Simulate</button></div></div></div>
       <div class="card sc-sim-form sc-sim-changes"><h3>Stat changes</h3><div class="sc-sim-fd"><label for="sc-sim-finalDmg">Custom final damage <small>Relative gain or loss (%)</small></label><input class="input" type="number" id="sc-sim-finalDmg" data-sim-field="finalDmg" min="-99.99" max="75" step="0.01" placeholder="e.g. 3" value="${esc(changes.finalDmg??'')}"><button class="btn" id="sc-sim-fd-only">Compare FD only</button><small>Simulate combines all fields; this button uses only the FD value.</small></div>
       <div class="sc-sim-layout">${['Damage','Stats','Other'].map(group=>`<fieldset data-sim-group="${group}"><legend>${group}</legend><div class="sc-sim-fields">${fields.filter(f=>f.group===group&&f.key!=='finalDmg').map(f=>`<label for="sc-sim-${f.key}"><span>${esc(label(f))}<small>${esc(f.unit)}</small></span><input class="input" type="number" id="sc-sim-${f.key}" data-sim-field="${f.key}" min="${f.min}" max="${f.max}" step="${f.step}" placeholder="0" value="${esc(changes[f.key]??'')}"></label>`).join('')}${group==='Other'?settingFieldsHtml():''}</div></fieldset>`).join('')}
@@ -156,7 +147,7 @@ export function createSimulator(view, {onRun,onBaseline,onDeleteRun,loadIcons}) 
       q('#sc-sim-message').textContent=pendingChanges()?'Changes not simulated yet.':'';
     };
     const records=[...(baseline.simulations||[])].reverse();
-    q('#sc-sim-delete').onclick=confirmDelete;
+    q('#sc-sim-delete').onclick=deleteRun;
     q('#sc-sim-delete').hidden=!records.some(r=>r.id===selected);
     q('#sc-sim-history').innerHTML=records.length?records.map(r=>`<option value="${esc(r.id)}" ${r.id===selected?'selected':''}>${esc(new Date(r.created).toLocaleTimeString())} · ${esc(runText(r))}</option>`).join(''):'<option>No simulations yet</option>';
     q('#sc-sim-history').disabled=!records.length;
@@ -166,9 +157,7 @@ export function createSimulator(view, {onRun,onBaseline,onDeleteRun,loadIcons}) 
   function renderOutput() {
     const result=baseline.simulations?.find(r=>r.id===selected);
     if(!result){q('#sc-sim-output').innerHTML='<div class="card empty">Enter stat changes and press Simulate to compare FD, HEXA scores, and boss estimates.</div>';return;}
-    q('#sc-sim-output').innerHTML=`<div class="sc-sim-score-grid">${['380','300'].map(d=>{const s=result.scores[d];return `<div class="card sc-sim-score"><span>Boss ${d} DEF</span><strong class="${s.fd_percent<0?'sc-loss':'sc-gain'}">${signed(s.fd_percent)}% FD</strong><div><span>HEXA</span><b>${fmt(s.before)} → ${fmt(s.after)}</b><small>${signed(s.after-s.before)}</small></div></div>`;}).join('')}</div>
-    ${renderBossPanels(result.boss_cuts,filter,baseline.boss_cuts,'sc-sim')}`;
-    const picker=q('#sc-sim-boss-filter');if(picker)picker.onchange=e=>{filter=e.target.value;renderOutput();q('#sc-sim-boss-filter')?.focus();};
+    showRunResult(q('#sc-sim-output'),result,{baseline,prefix:'sc-sim',filter,onFilter:value=>{filter=value;renderOutput();}});
     loadIcons();
     q('#sc-sim-message').textContent=pendingChanges()?'Changes not simulated yet.':'Saved comparison · your saved character inputs are unchanged.';
   }

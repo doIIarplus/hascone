@@ -168,7 +168,7 @@ test('the rent dialog asks for default slots from the gear on screen, and delete
  for(const name of ['scouter-swap.js','scouter-simulator.js','scouter-optimizer.js']){
   const page=fs.readFileSync(path.join(__dirname,'../../web/pages',name),'utf8');
   assert.match(page,/const baselineId=(state\.)?baseline\.id;/,name);
-  assert.match(page,/await onDeleteRun\(baselineId,run\.id\)/,name);
+  assert.match(page,/remove:\(\)=>onDeleteRun\(baselineId,run\.id\)/,name);
  }
 });
 

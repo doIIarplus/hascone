@@ -31,7 +31,7 @@ test('a layout with problems is never sent for a preview when restored',()=>{
 });
 
 test('signed never shows -0',async()=>{
- const {signed}=await import('../../web/pages/scouter-optimizer.js');
+ const {signed}=await import('../../web/format.js');
  assert.equal(signed(-0.0001),'0');
  assert.equal(signed(0.0049),'+0.005');
  assert.equal(signed(-0.007),'-0.007');
@@ -40,8 +40,4 @@ test('signed never shows -0',async()=>{
 test('a result for older settings is not drawn while a newer preview runs',()=>{
  assert.ok(source.includes('hooks.fill(state,usable&&!state.previewing&&(hooks.fits?.(result,state)??true)?result:null);'));
  assert.ok(source.includes('else if(!result||state.previewing)body='));
-});
-
-test('a saved check without both scores shows a note instead of failing to draw',()=>{
- assert.ok(source.includes("if(!['380','300'].every(def=>run.scores?.[def])){host.innerHTML="));
 });

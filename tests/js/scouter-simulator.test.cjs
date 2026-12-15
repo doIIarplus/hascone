@@ -97,7 +97,7 @@ test('saved simulations can be deleted like saved swaps and checks',()=>{
  // Beside the saved list, shown only while a saved run is picked.
  assert.match(sim,/id="sc-sim-history"[^]*?<\/label><button class="btn sc-delete-snapshot" id="sc-sim-delete"/);
  assert.match(sim,/q\('#sc-sim-delete'\)\.hidden=!records\.some\(r=>r\.id===selected\);/);
- assert.match(sim,/await onDeleteRun\(baselineId,run\.id\)/);
+ assert.match(sim,/remove:\(\)=>onDeleteRun\(baselineId,run\.id\)/);
  assert.match(scouter,/api\.delete\(`\$\{endpoint\(\)\}\/history\/\$\{encodeURIComponent\(resultId\)\}\/simulations\/\$\{encodeURIComponent\(runId\)\}`\)/);
  // Once deleted, a failed refresh is a toast, not an error in the dialog that offers to delete again.
  assert.match(scouter,/const reloadAfterDelete=\(\)=>load\(\)\.catch\(error=>toast\(error\.message,'danger'\)\);/);

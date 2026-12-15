@@ -1,5 +1,6 @@
-import { escapeHtml as esc } from '../ui.js';
-import { clone, createOptimizerTab, fmt } from './scouter-optimizer.js';
+import { clone, escapeHtml as esc, parseWhole } from '../ui.js';
+import { fmt } from '../format.js';
+import { createOptimizerTab } from './scouter-optimizer.js';
 
 const LOCK = '<svg class="sc-hyper-lock" viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path fill="currentColor" d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7zm2 0h4V5a2 2 0 0 0-4 0z"/></svg>';
 const ARCHER_NOTE = 'Vicious Shot turns overcapped crit into crit damage, which this optimizer doesn’t value. Keep Critical Rate (around level 7–8 is typical).';
@@ -7,12 +8,10 @@ const ARCHER_NOTE = 'Vicious Shot turns overcapped crit into crit damage, which 
 // Exported for tests.
 export function effectText(stat,level){return level?`+${fmt(stat.values[level-1])}${stat.unit}`:'';}
 
-// A typed level box: a whole number within the stat's in-game maximum. The app caps whole-number boxes
-// at their max while typing (ui.js capWholeNumber), so this mainly rejects blanks, decimals and negatives.
+// A typed level box: a whole number within the stat's in-game maximum.
 export function parseLevel(raw,stat){
-  const top=stat.values.length, text=String(raw??'').trim(), n=Number(text);
-  if(text===''||!Number.isInteger(n)||n<0||n>top)return {error:`${stat.label} must be a whole number from 0 to ${top}`};
-  return {level:n};
+  const top=stat.values.length;
+  return parseWhole(raw,0,top,`${stat.label} must be a whole number from 0 to ${top}`);
 }
 
 export function pointsUsed(levels,costs){
