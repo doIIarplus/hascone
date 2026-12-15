@@ -820,6 +820,45 @@ input[type="checkbox"][role="switch"]:disabled { opacity: .4; cursor: not-allowe
 #sc-hyper-points-suggested {font-size:13px;}
 .sc-hyper-lock {color:var(--text-muted);margin-right:5px;vertical-align:-1px;}
 .sc-hyper-none {color:var(--text-muted);font-weight:400;}
+/* Legion stats beside the hyper table, or below it when the tab is too narrow for the table's minimum width. */
+.sc-hyper-options > .sc-legion-switch {display:flex;align-items:center;gap:10px;align-self:center;font-size:12px;color:var(--text);cursor:pointer;}
+.sc-legion-wrap {container-type:inline-size;}
+.sc-legion-layout {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:start;}
+.sc-legion-layout .sc-hyper-table {min-width:480px;}
+@container (max-width: 1052px) { .sc-legion-layout {grid-template-columns:minmax(0,1fr);} }
+.sc-legion-card {padding:14px 16px;margin-bottom:6px;font-variant-numeric:tabular-nums;}
+.sc-legion-card > fieldset {border:0;margin:0;padding:0;min-width:0;}
+.sc-legion-card.is-off {opacity:.45;}
+.sc-legion-card.is-off input,.sc-legion-card.is-off button {cursor:not-allowed;}
+.sc-legion-top {display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin-bottom:12px;}
+.sc-legion-top h3,.sc-hyper-card > h3 {margin:0;font-size:14px;}
+.sc-legion-layout > .sc-hyper-card {padding-top:14px;}
+.sc-hyper-card > h3 {margin-bottom:8px;}
+.sc-legion-points {display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-muted);}
+#sc-legion-remaining {font-size:14px;font-weight:650;}
+#sc-legion-remaining:not(.sc-loss) {color:var(--text);}
+.sc-legion-top input {width:76px;}
+.sc-legion-board {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
+.sc-legion-tile {display:grid;grid-template-rows:auto 1fr auto auto auto;gap:4px;min-width:0;padding:6px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--bg-elev);text-align:center;}
+.sc-legion-tile.is-max {border-color:var(--warn);}
+.sc-legion-tile.is-max [data-count] {color:var(--warn);font-weight:650;}
+.sc-legion-tile.is-locked .sc-legion-name {color:var(--text-muted);}
+.sc-legion-tile.is-changed {background:var(--accent-dim);}
+.sc-legion-head {display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11px;color:var(--text-muted);}
+.sc-legion-lock {display:grid;place-items:center;width:24px;height:24px;padding:0;border:1px solid transparent;border-radius:var(--r-sm);background:none;color:var(--text-muted);cursor:pointer;}
+.sc-legion-lock .sc-hyper-lock {margin:0;color:inherit;opacity:.45;}
+.sc-legion-lock:hover {border-color:var(--border-strong);}
+.sc-legion-lock[aria-pressed="true"] {border-color:var(--accent);background:var(--accent-dim);color:var(--accent);}
+.sc-legion-lock[aria-pressed="true"] .sc-hyper-lock {opacity:1;}
+.sc-legion-lock:focus-visible {outline:2px solid var(--accent);outline-offset:1px;}
+.sc-legion-name {align-self:center;font-size:11px;line-height:1.25;overflow-wrap:anywhere;}
+.sc-legion-tile .input {width:100%;padding-inline:4px;text-align:center;}
+.sc-legion-tile small {min-height:14px;font-size:10px;color:var(--text-muted);}
+.sc-legion-tile > .sc-legion-sug {display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:0 6px;padding:3px;border-radius:4px;}
+.sc-legion-sug {background:color-mix(in srgb,var(--accent) 7%,transparent);}
+.sc-legion-tile.is-changed > .sc-legion-sug {background:color-mix(in srgb,var(--accent) 22%,transparent);}
+.sc-legion-tile [data-suggested] {font-size:15px;font-weight:700;}
+.sc-legion-card input[aria-invalid="true"] {border-color:#ea8b8d;box-shadow:0 0 0 1px #ea8b8d;}
 .sc-hexa-core {margin-top:10px;padding-top:12px;}
 .sc-hexa-core-head {display:flex;align-items:center;gap:10px;}
 .sc-hexa-core-head h3 {margin:0;font-size:14px;}

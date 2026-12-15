@@ -17,6 +17,7 @@ import { createRunPicker, runOptions } from './saved-runs.js';
  *   errors(state)            problems that block a preview   commit(state)?       typed values → settings
  *   fill(state,shown)        draw the suggestion into the form; shown is the usable result or null
  *   fits(result,state)?      whether a result still matches the form (default: yes)
+ *   advice(state)?           text under the estimate instead of the usual one, when not empty
  *   blocked(state)?          a message that replaces the whole tab
  * `words` holds the tab's nouns; see the Hyper and HEXA Stat tabs.
  */
@@ -90,7 +91,7 @@ export function createOptimizerTab(view,{prefix:P,title,path,runsKey,words,hooks
     else if(result.blockers.length)body=result.blockers.map(b=>`<p class="sc-loss" role="alert">${esc(b)}</p>`).join('');
     else if(result.already_optimized)body=`<p class="sc-swap-grand"><strong>Already optimized</strong> · no other ${words.beaten} gains enough FD to measure at ${d} DEF.</p>`;
     else body=`<p class="sc-swap-grand">Local estimate: <strong class="sc-gain">${signed(result.fd_percent[d])}% FD</strong> at ${d} DEF <span class="sub">· ${signed(result.fd_percent[other])}% at ${other} DEF</span></p>
-      <p class="sub">From your saved calculation’s stat efficiencies. Verify runs one MapleScouter calculation with the ${words.suggested}.</p>`;
+      <p class="sub">${esc(hooks.advice?.(state))||`From your saved calculation’s stat efficiencies. Verify runs one MapleScouter calculation with the ${words.suggested}.`}</p>`;
     // While the form has problems Verify stays in view, disabled, so it's clear what unlocks it.
     const verify=invalid.length||usable&&!result.already_optimized;
     q(`#${P}-summary`).innerHTML=`<h3>Suggestion</h3>${body}${(!invalid.length&&!state.previewing&&result?.warnings||[]).map(w=>`<p class="sc-warning">${esc(w)}</p>`).join('')}
