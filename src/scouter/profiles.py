@@ -291,6 +291,10 @@ def snapshot(identifier):
 
     data["simulator_fields"] = fields()
     data["missing"] = sorted(p for p in input_paths(data["class_info"]) if flatten(values)[p] is None)
+    from scouter import input_versions
+
+    data["input_versions"] = input_versions.status(data)
+    data.pop("draft_inputs", None)
     # The inputs stay on the server; the Simulator only needs the values it can change, to prefill them.
     data["history"] = [{**{k: v for k, v in with_boss_cuts(r).items() if k != "input"},
                         **({"settings": settings_of(r["input"])} if "input" in r else {})} for r in data["history"]]
@@ -343,6 +347,15 @@ def _clean_input_value(path, value, allowed, class_info):
     return int(number) if path == "hexa.hexaStat" else str(value)
 
 
+def _change_inputs(data, changes):
+    """Typed or scanned values. Once they change anything, the form holds the current inputs, in place of any
+    put aside (see `input_versions`)."""
+    before = fingerprint(effective(data))
+    data["inputs"].update(changes)
+    if fingerprint(effective(data)) != before:
+        data.pop("draft_inputs", None)
+
+
 def save_inputs(identifier, body):
     if (
         not isinstance(body, dict)
@@ -359,7 +372,7 @@ def save_inputs(identifier, body):
             path: _clean_input_value(path, value, allowed, data["class_info"])
             for path, value in body["changes"].items()
         }
-        data["inputs"].update(cleaned)
+        _change_inputs(data, cleaned)
         for path in cleaned:
             data["scanned"].pop(path, None)
             data.setdefault("manual_versions", {})[path] = data["revision"] + 1
@@ -389,7 +402,7 @@ def save_scan(identifier, readings, errors, started, *, links=None, shine=None):
         # Unread fields stay untouched; scan errors remain visible to the user.
         allowed = flatten(defaults(data["class_info"]))
         data["scanned"] = {p: r for p, r in readings.items() if p in allowed and p not in FIXED}
-        data["inputs"].update({p: r["value"] for p, r in data["scanned"].items()})
+        _change_inputs(data, {p: r["value"] for p, r in data["scanned"].items()})
         # When each field was last scanned (Unix ms): the page drops an unsaved edit typed
         # before it, so an older draft never overwrites a newer scan. Browser and server
         # share the machine's clock.

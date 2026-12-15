@@ -659,6 +659,11 @@ input[type="checkbox"][role="switch"]:disabled { opacity: .4; cursor: not-allowe
   .sc-site-stat-head,.sc-site-stat-row { grid-template-columns:50px repeat(3,minmax(0,1fr)); gap:5px; }
 }
 .sc-save-status { margin-left:auto; font-size:11px; }
+.sc-input-versions { display:flex; align-items:center; gap:8px; min-width:0; margin-left:auto; font-size:11px; color:var(--text-muted); }
+.sc-input-versions[hidden] { display:none; }
+.sc-input-versions .input { width:300px; max-width:100%; min-width:0; }
+.sc-input-versions:not([hidden]) ~ .sc-save-status, .sc-section-title > #sc-input-delete { margin-left:0; }
+#sc-panel-inputs > .sc-section-title { flex-wrap:wrap; }
 /* Locked while scan readings are processed (scouter.js lockInputs). */
 #sc-fields.sc-reading-lock { opacity:.55; }
 .sc-input-tooltip { position:fixed; z-index:10000; max-width:min(280px,calc(100vw - 16px)); padding:9px 12px; border:1px solid var(--border); border-radius:var(--r-sm); background:var(--surface); color:var(--text); box-shadow:0 6px 20px #0008; font-size:12px; line-height:1.45; overflow-wrap:anywhere; pointer-events:none; }

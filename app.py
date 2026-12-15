@@ -744,6 +744,13 @@ def scouter_profile(identifier):
     )
 
 
+@app.post("/api/scouter/characters/<identifier>/inputs/restore")
+def restore_inputs(identifier):
+    from scouter import input_versions
+
+    return jsonify(input_versions.restore(identifier, request.json))
+
+
 @app.post("/api/scouter/characters/<identifier>/calculate")
 def calculate(identifier):
     return jsonify(service.start(identifier))
