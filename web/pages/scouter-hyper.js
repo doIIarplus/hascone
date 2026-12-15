@@ -72,7 +72,7 @@ export function createHyper(view,callbacks) {
     q('#sc-hyper-crit-note').textContent=kept('crit_rate')?'Not used while Critical Rate is kept.':critText.trim()===''?(scanned!=null?`From your scan: ${fmt(scanned)}%`:'From your scan'):'Entered by you';
   }
   const tab=createOptimizerTab(view,{
-    prefix:'sc-hyper', title:'Hyper stats', path:'hyper', runsKey:'hyper_runs',
+    prefix:'sc-hyper', title:'Stat Optimizations', path:'hyper', runsKey:'hyper_runs',
     words:{subject:'hyper stats', name:'hyper stats', check:'hyper stat check', Check:'Hyper stat check', onScreen:'levels',
       layout:'allocation', beaten:'allocation', suggested:'suggested levels', invalid:'Fix the highlighted boxes'},
     hooks:{

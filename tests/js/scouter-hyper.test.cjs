@@ -8,8 +8,8 @@ const table=JSON.parse(fs.readFileSync(path.join(__dirname,'../../src/hyperstats
 const stat=key=>table.stats.find(s=>s.key===key);
 const hyper=()=>import('../../web/pages/scouter-hyper.js');
 
-test('the Hyper stats tab sits after Item swap and is wired like it',()=>{
- assert.match(scouter,/data-sc-tab="swap">Item swap<\/button><button class="btn" id="sc-tab-hyper" role="tab" aria-controls="sc-panel-hyper" data-sc-tab="hyper">Hyper stats</);
+test('the Stat Optimizations tab sits after Item Swap and is wired like it',()=>{
+ assert.match(scouter,/data-sc-tab="swap">Item Swap<\/button><button class="btn" id="sc-tab-hyper" role="tab" aria-controls="sc-panel-hyper" data-sc-tab="hyper">Stat Optimizations</);
  assert.match(scouter,/<section id="sc-panel-hyper" role="tabpanel" aria-labelledby="sc-tab-hyper">/);
  for(const call of ['hyper.update(profile,selectedResult)','hyper.setBusy(!!calc.active)','hyper.dispose()'])assert.ok(scouter.includes(call),call);
  assert.match(scouter,/\/hyper\/verify`,\{result_id:resultId,settings\}/);
@@ -17,7 +17,7 @@ test('the Hyper stats tab sits after Item swap and is wired like it',()=>{
 
 test('the tab is built on the shared optimizer shell',()=>{
  const source=fs.readFileSync(path.join(__dirname,'../../web/pages/scouter-hyper.js'),'utf8');
- assert.match(source,/createOptimizerTab\(view,\{\s*prefix:'sc-hyper', title:'Hyper stats', path:'hyper', runsKey:'hyper_runs'/);
+ assert.match(source,/createOptimizerTab\(view,\{\s*prefix:'sc-hyper', title:'Stat Optimizations', path:'hyper', runsKey:'hyper_runs'/);
 });
 
 test('level boxes take whole numbers within the in-game maximum',async()=>{
