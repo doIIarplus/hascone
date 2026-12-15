@@ -4,7 +4,7 @@ import copy
 import threading
 import uuid
 
-from scouter import browser, client, profiles
+from scouter import browser, client, input_versions, profiles
 from scouter.boss_cuts import RUNS, with_boss_cuts
 
 _lock = threading.RLock()
@@ -60,6 +60,7 @@ def delete_result(identifier, record):
             kept = [row for row in data["history"] if row["id"] != record]
             if len(kept) == len(data["history"]):
                 raise ValueError("Calculation not found")
+            input_versions.forget(data, record)
             data["history"] = kept
             profiles.write(identifier, data)
 
@@ -144,6 +145,7 @@ def _run(identifier, user, digest, cancelled):
             }
             record = with_boss_cuts(record)
             history = data["history"]
+            input_versions.calculated(data, record)
             # The same inputs calculated again replace the latest result rather than piling up, unless that
             # result holds something added to it since: a name, saved runs or HEXA routes.
             if history and _replaceable(history[-1], record, digest):
@@ -240,7 +242,7 @@ def start_simulation(identifier, request):
                                                                                        "settings"}:
         raise ValueError("Choose a saved calculation and enter stat changes")
     changes = simulator.validate(request["changes"])
-    # Level, force, ring skills and buffs that differ from the saved calculation's own inputs.
+    # Level, force, ring and HEXA skills and buffs that differ from the saved calculation's own inputs.
     settings = request.get("settings") or {}
     if settings:
         settings = simulator.clean_settings(settings, _baseline_input(identifier, request["result_id"]))

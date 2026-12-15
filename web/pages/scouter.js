@@ -4,12 +4,13 @@ import {renderEfficiencies} from './scouter-efficiencies.js';
 import { api } from '../api.js';
 import { noteEdits, staleEdits } from '../scouter_drafts.js';
 import { refreshButton } from '../portrait.js';
-import { escapeHtml as esc, toast } from '../ui.js';
+import { confirmDelete, escapeHtml as esc, toast } from '../ui.js';
 import { efficiencySummary } from './scouter-efficiency.js';
 import { createSuggestions } from './scouter-suggestions.js';
 import { createSimulator } from './scouter-simulator.js';
 import { createSwap } from './scouter-swap.js';
 import { createHyper } from './scouter-hyper.js';
+import { loadedVersion, savedInputs, versionOptions } from './input-versions.js';
 import { createHexaStat } from './scouter-hexastat.js';
 import { renderBossPanels } from './scouter-bosses.js';
 import { buffPreset, exclusiveBuffs, guildSkills } from './scouter-fields.js';
@@ -95,7 +96,7 @@ export async function mountScouter(view,{resultId=null}={}) {
       <div class="sc-actions sc-head-actions"><span class="sub sc-calc-reason" id="sc-calc-reason" hidden></span><button class="btn btn-primary sc-run" id="sc-calculate" aria-describedby="sc-calc-reason">Calculate</button><button class="btn btn-danger sc-run" id="sc-stop" hidden>Stop</button><span class="sc-divider" aria-hidden="true"></span><button class="btn" id="sc-scan" title="${esc(PREP)}">Scan stats from game</button>
         <div class="sc-more"><button class="btn btn-ghost" id="sc-more" aria-haspopup="menu" aria-expanded="false" aria-controls="sc-more-menu" aria-label="More Scouter actions" title="More Scouter actions">⋯</button><div class="sc-more-menu" id="sc-more-menu" role="menu" aria-labelledby="sc-more" hidden><button type="button" role="menuitem" id="sc-preset-export">Export to MapleScouter</button><button type="button" role="menuitem" id="sc-prep" title="MapleScouter’s input page, with each class’s preparation steps">Preparation guide ↗</button></div></div></div>
     </div><div id="sc-progress" role="status" aria-live="polite"></div></section>
-    <div id="sc-problem" class="sc-problem" role="alert"></div><nav class="fl-subtabs sc-tabs" role="tablist" aria-label="Scouter view"><button class="btn" id="sc-tab-inputs" role="tab" aria-controls="sc-panel-inputs" data-sc-tab="inputs">Inputs</button><button class="btn" id="sc-tab-results" role="tab" aria-controls="sc-panel-results" data-sc-tab="results">Results</button><button class="btn" id="sc-tab-simulator" role="tab" aria-controls="sc-panel-simulator" data-sc-tab="simulator">Simulator</button><button class="btn" id="sc-tab-swap" role="tab" aria-controls="sc-panel-swap" data-sc-tab="swap">Item swap</button><button class="btn" id="sc-tab-hyper" role="tab" aria-controls="sc-panel-hyper" data-sc-tab="hyper">Hyper stats</button><button class="btn" id="sc-tab-hexastat" role="tab" aria-controls="sc-panel-hexastat" data-sc-tab="hexastat">HEXA Stat</button><button class="btn" id="sc-tab-suggestions" role="tab" aria-controls="sc-panel-suggestions" data-sc-tab="suggestions">Compare upgrades</button><button class="btn" id="sc-tab-efficiencies" role="tab" aria-controls="sc-panel-efficiencies" data-sc-tab="efficiencies">Efficiencies</button></nav><div class="sc-layout"><section class="sc-inputs" id="sc-panel-inputs" role="tabpanel" aria-labelledby="sc-tab-inputs"><div class="sc-section-title"><h2>Inputs</h2><span class="sub" id="sc-missing"></span><span class="sub sc-save-status" id="sc-save-status" role="status" aria-live="polite">Saved</span></div>
+    <div id="sc-problem" class="sc-problem" role="alert"></div><nav class="fl-subtabs sc-tabs" role="tablist" aria-label="Scouter view"><button class="btn" id="sc-tab-inputs" role="tab" aria-controls="sc-panel-inputs" data-sc-tab="inputs">Inputs</button><button class="btn" id="sc-tab-results" role="tab" aria-controls="sc-panel-results" data-sc-tab="results">Results</button><button class="btn" id="sc-tab-simulator" role="tab" aria-controls="sc-panel-simulator" data-sc-tab="simulator">Simulator</button><button class="btn" id="sc-tab-swap" role="tab" aria-controls="sc-panel-swap" data-sc-tab="swap">Item Swap</button><button class="btn" id="sc-tab-hyper" role="tab" aria-controls="sc-panel-hyper" data-sc-tab="hyper">Stat Optimizations</button><button class="btn" id="sc-tab-hexastat" role="tab" aria-controls="sc-panel-hexastat" data-sc-tab="hexastat">HEXA Stat</button><button class="btn" id="sc-tab-suggestions" role="tab" aria-controls="sc-panel-suggestions" data-sc-tab="suggestions">Compare Upgrades</button><button class="btn" id="sc-tab-efficiencies" role="tab" aria-controls="sc-panel-efficiencies" data-sc-tab="efficiencies">Efficiencies</button></nav><div class="sc-layout"><section class="sc-inputs" id="sc-panel-inputs" role="tabpanel" aria-labelledby="sc-tab-inputs"><div class="sc-section-title"><h2>Inputs</h2><span class="sub" id="sc-missing"></span><label class="sc-input-versions" id="sc-input-versions" hidden>Saved inputs<select class="input" id="sc-input-version"></select></label><button class="btn btn-sm sc-delete-snapshot" id="sc-input-delete" type="button" aria-label="Delete saved inputs" hidden>Delete</button><span class="sub sc-save-status" id="sc-save-status" role="status" aria-live="polite">Saved</span></div>
       <div id="sc-missing-links" class="sc-missing-links"></div><p class="sc-warning" id="sc-inputs-locked" role="status" hidden></p><div id="sc-fields"></div></section><section class="sc-results" id="sc-panel-results" role="tabpanel" aria-labelledby="sc-tab-results"><div class="sc-section-title"><h2>Results</h2></div>
       <div class="sub sc-note">Scores come directly from MapleScouter. Calculations save a snapshot of these inputs.</div>
       <div class="sc-snapshot-toolbar"><select class="input" id="sc-history" aria-label="Saved calculation"></select><form id="sc-name-form"><input class="input" id="sc-snapshot-name" aria-label="Snapshot name" maxlength="80" placeholder="Snapshot name (optional)"><button class="btn" type="submit">Save name</button></form><button class="btn sc-delete-snapshot" id="sc-delete-snapshot" type="button" aria-label="Delete saved calculation">Delete</button></div><div id="sc-output"></div></section><section id="sc-panel-simulator" role="tabpanel" aria-labelledby="sc-tab-simulator"></section><section id="sc-panel-swap" role="tabpanel" aria-labelledby="sc-tab-swap"></section><section id="sc-panel-hyper" role="tabpanel" aria-labelledby="sc-tab-hyper"></section><section id="sc-panel-hexastat" role="tabpanel" aria-labelledby="sc-tab-hexastat"></section><section id="sc-panel-suggestions" role="tabpanel" aria-labelledby="sc-tab-suggestions"></section><section id="sc-panel-efficiencies" role="tabpanel" aria-labelledby="sc-tab-efficiencies"></section></div>`;
@@ -224,8 +225,16 @@ export async function mountScouter(view,{resultId=null}={}) {
     if(readsPending>0){q('#sc-inputs-locked').scrollIntoView({block:'center'});toast('The inputs are locked until the scan readings are saved. Edit this field after that.');return;}
     revealSection(field);field?.scrollIntoView({block:'center'});field?.focus({preventScroll:true});
   }
+  // The saved calculation whose inputs are on screen, or the current inputs.
+  function renderVersions() {
+    const select=q('#sc-input-version'), remove=q('#sc-input-delete');
+    q('#sc-input-versions').hidden=!savedInputs(profile).length;
+    remove.hidden=!loadedVersion(profile,dirty);remove.disabled=pending||readsPending>0;
+    select.innerHTML=versionOptions(profile,dirty);
+    select.disabled=pending||readsPending>0;
+  }
   function refreshMissing() {
-    lockInputs();
+    lockInputs();renderVersions();
     q('#sc-fields').querySelectorAll('[data-path]').forEach(el=>{
       const invalid=el.type==='number'&&(el.value===''||!el.validity.valid);
       el.closest('.sc-field')?.classList.toggle('sc-missing',invalid);
@@ -506,6 +515,16 @@ export async function mountScouter(view,{resultId=null}={}) {
     await save();q('#sc-character').value=next;
     localStorage.setItem('hascone.scouter.character',next);window.dispatchEvent(new CustomEvent('character-selected',{detail:next}));selectedResult='';lastSimulation=false;lastSuggestions=false;lastCalculation=false;finishedRun=null;readsPending=0;scanReads=await readQueue(next).catch(()=>null);await load();
   });
+  async function loadVersion(version){
+    await save();
+    profile=await api.post(`${endpoint()}/inputs/restore`,{revision:profile.revision,version});
+    if(!disposed){renderFields();renderResults();}
+  }
+  q('#sc-input-version').onchange=e=>{const version=e.target.value;action(()=>loadVersion(version));};
+  q('#sc-input-delete').onclick=()=>{
+    const version=loadedVersion(profile,dirty);if(!version)return;
+    confirmDeleteCalculation(version.id,'Delete these saved inputs?');
+  };
   q('#sc-scan').onclick=()=>action(async()=>{await save();window.dispatchEvent(new CustomEvent('scouter-guide',{detail:id()}));});
   q('#sc-calculate').onclick=()=>action(async()=>{
     // A new calculation replaces an older one whose result never loaded: that one is no longer the one to show.
@@ -539,23 +558,24 @@ export async function mountScouter(view,{resultId=null}={}) {
     await save();const state=await api.post('/api/scouter/connect',{});
     lastConnection=state.active;status(state.message);
   });}
-  q('#sc-name-form').onsubmit=e=>{e.preventDefault();action(async()=>{const record=selectedResult;const saved=await api.post(`${endpoint()}/history/${encodeURIComponent(record)}/name`,{name:q('#sc-snapshot-name').value});profile.history.find(r=>r.id===record).name=saved.name;renderResults();});};
+  q('#sc-name-form').onsubmit=e=>{e.preventDefault();action(async()=>{const record=selectedResult;const saved=await api.post(`${endpoint()}/history/${encodeURIComponent(record)}/name`,{name:q('#sc-snapshot-name').value});profile.history.find(r=>r.id===record).name=saved.name;
+    renderVersions();renderResults();});};
   q('#sc-history').onchange=()=>{selectedResult=q('#sc-history').value;renderResults();};
   // Delete the selected saved calculation, with its simulations, after confirmation.
-  q('#sc-delete-snapshot').onclick=()=>{
-    const record=profile.history.find(r=>r.id===selectedResult);if(!record)return;
-    const dialog=document.createElement('dialog');dialog.className='delete-character-dialog';
-    dialog.setAttribute('aria-label','Delete calculation');
-    dialog.innerHTML=`<h2>Delete this calculation?</h2><p>${esc(new Date(record.created).toLocaleString())}${record.name?' · '+esc(record.name):''}</p><p class="sub">Its results and simulations are removed. Your inputs and other calculations stay. This cannot be undone.</p><p class="warn" role="alert"></p><footer><button class="btn" data-cancel autofocus>Cancel</button><button class="btn delete-confirm">Delete</button></footer>`;
-    document.body.append(dialog);dialog.showModal();
-    dialog.addEventListener('close',()=>dialog.remove(),{once:true});
-    dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();
-    dialog.querySelector('.delete-confirm').onclick=async e=>{
-      const button=e.currentTarget;button.disabled=true;button.textContent='Deleting…';
-      try{await api.delete(`${endpoint()}/history/${encodeURIComponent(record.id)}`);dialog.close();selectedResult='';await load();toast('Calculation deleted.');}
-      catch(error){dialog.querySelector('[role="alert"]').textContent=error.message;button.disabled=false;button.textContent='Delete';}
-    };
-  };
+  q('#sc-delete-snapshot').onclick=()=>confirmDeleteCalculation(selectedResult,'Delete this calculation?');
+  function confirmDeleteCalculation(recordId,title){
+    const record=profile.history.find(r=>r.id===recordId);if(!record)return;
+    const inputs=loadedVersion(profile,dirty)?.id!==recordId?'Your inputs stay.'
+      :profile.input_versions.current?'Your current inputs come back.':'The inputs on screen stay, as your current inputs.';
+    const checks=['simulations','swap_runs','hyper_runs','hexa_stat_runs'].reduce((n,k)=>n+(record[k]?.length||0),0);
+    confirmDelete({label:'Delete calculation',title,details:[new Date(record.created).toLocaleString(),record.name].filter(Boolean).join(' · '),
+      text:`The whole calculation is removed: its inputs, its results${checks?` and the ${checks===1?'simulation, swap or check':`${checks} simulations, swaps and checks`} saved with it`:''}. Other calculations stay. ${inputs}`,
+      done:'Calculation deleted.',async remove(){
+        await save();await api.delete(`${endpoint()}/history/${encodeURIComponent(record.id)}`);
+        if(selectedResult===record.id)selectedResult='';
+        reloadAfterDelete();
+      }});
+  }
   // The queue's state for one character. `finished` and `failures` count every read that has ended,
   // so a landed read is never missed, even a rescan of a slot that was already done.
   async function readQueue(target){

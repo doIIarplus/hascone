@@ -9,8 +9,8 @@ const stat=key=>table.stats.find(s=>s.key===key);
 const hexa=()=>import('../../web/pages/scouter-hexastat.js');
 const core=(stats,levels)=>({main:{stat:stats[0],level:levels[0]},additional:[{stat:stats[1],level:levels[1]},{stat:stats[2],level:levels[2]}]});
 
-test('the HEXA Stat tab sits after Hyper stats and is wired like it',()=>{
- assert.match(scouter,/data-sc-tab="hyper">Hyper stats<\/button><button class="btn" id="sc-tab-hexastat" role="tab" aria-controls="sc-panel-hexastat" data-sc-tab="hexastat">HEXA Stat</);
+test('the HEXA Stat tab sits after Stat Optimizations and is wired like it',()=>{
+ assert.match(scouter,/data-sc-tab="hyper">Stat Optimizations<\/button><button class="btn" id="sc-tab-hexastat" role="tab" aria-controls="sc-panel-hexastat" data-sc-tab="hexastat">HEXA Stat</);
  assert.match(scouter,/<section id="sc-panel-hexastat" role="tabpanel" aria-labelledby="sc-tab-hexastat">/);
  for(const call of ['hexaStat.update(profile,selectedResult)','hexaStat.setBusy(!!calc.active)','hexaStat.dispose()'])assert.ok(scouter.includes(call),call);
  assert.match(scouter,/\/hexa-stat\/verify`,\{result_id:resultId,settings\}/);

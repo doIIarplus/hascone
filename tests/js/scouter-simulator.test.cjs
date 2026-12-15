@@ -15,8 +15,9 @@ test('character settings list the level, force, ring skills and every saved buff
  assert.equal(rows.find(r=>r.path==='special.restraintRing').max,6);
  assert.equal(rows.find(r=>r.path==='doping.urus').check,true);
  // Demon Avenger's Legendary Hero Potion is the HP one.
- assert.ok(settingRows(saved,true).some(r=>r.path==='doping.legendHp'));
- assert.ok(!settingRows(saved,true).some(r=>r.path==='doping.legendHero'));
+ const avenger={name:'Demon Avenger'};
+ assert.ok(settingRows(saved,avenger).some(r=>r.path==='doping.legendHp'));
+ assert.ok(!settingRows(saved,avenger).some(r=>r.path==='doping.legendHero'));
 });
 
 test('only changed settings are kept, and buffs that cannot stack turn each other off',async()=>{
@@ -81,6 +82,23 @@ test('the Simulator buff tiles are the Inputs tab tiles with their own ids and a
  assert.equal((inputs.match(/sc-site-tile /g)||[]).length,(sim.match(/sc-site-tile /g)||[]).length);
 });
 
+test('the Simulator HEXA tiles are the Inputs tab ones, for the skills this class has and the save holds',async()=>{
+ const {hexaTiles,renderInputs}=await import('../../web/pages/scouter-inputs.js');
+ const {settingRows}=await import('../../web/pages/scouter-simulator.js');
+ const core=(title,url)=>({title,english_title:title,url});
+ const info={name:'Hero',main:'STR',sub:'DEX',sub2:'',cores:{skillCore1:core('Origin','/a/Hero_1.png'),masteryCore1:core('Mastery','/a/Hero_2.png'),skillCore3:core('Unreleased','')}};
+ const values={'hexa.skillCore1':'30','hexa.masteryCore1':'29','hexa.skillCore3':'0','huntSkill.erdaShower':'19'};
+ const include=p=>Object.hasOwn(values,p), order=html=>[...html.matchAll(/data-[a-z-]+="((?:hexa|huntSkill)\.\w+)"/g)].map(m=>m[1]);
+ const sim=hexaTiles(values,info,{attr:'sim-setting',prefix:'sc-set-',title:true,include});
+ assert.deepEqual(order(sim),['hexa.masteryCore1','hexa.skillCore1','huntSkill.erdaShower']);
+ assert.match(sim,/id="sc-set-hexa\.skillCore1" data-sim-setting="hexa\.skillCore1"[^>]* max="30"[^>]* value="30"/);
+ assert.deepEqual(order(renderInputs({class_info:info,scanned:{}},values,{})),['hexa.hexaStat','hexa.masteryCore1','hexa.skillCore1','huntSkill.erdaShower','huntSkill.solJanus']);
+ // A saved run names them too.
+ const rows=settingRows(values,info).filter(r=>r.group==='HEXA');
+ assert.deepEqual(rows.map(r=>r.path),order(sim));
+ assert.match(rows[1].label,/level$/);
+});
+
 test('the Simulator ring tiles are the Inputs tab Oz ring tiles',async()=>{
  const {ringTiles}=await import('../../web/pages/scouter-inputs.js');
  const sim=ringTiles(saved,{attr:'sim-setting',prefix:'sc-set-',title:true});
@@ -96,8 +114,8 @@ test('saved simulations can be deleted like saved swaps and checks',()=>{
  const scouter=fs.readFileSync(path.join(__dirname,'../../web/pages/scouter.js'),'utf8');
  // Beside the saved list, shown only while a saved run is picked.
  assert.match(sim,/id="sc-sim-history"[^]*?<\/label><button class="btn sc-delete-snapshot" id="sc-sim-delete"/);
- assert.match(sim,/q\('#sc-sim-delete'\)\.hidden=!records\.some\(r=>r\.id===selected\);/);
- assert.match(sim,/await onDeleteRun\(baselineId,run\.id\)/);
+ assert.match(sim,/q\('#sc-sim-delete'\)\.hidden=!picker\.selected;/);
+ assert.match(sim,/remove:\(\)=>onDeleteRun\(baselineId,run\.id\)/);
  assert.match(scouter,/api\.delete\(`\$\{endpoint\(\)\}\/history\/\$\{encodeURIComponent\(resultId\)\}\/simulations\/\$\{encodeURIComponent\(runId\)\}`\)/);
  // Once deleted, a failed refresh is a toast, not an error in the dialog that offers to delete again.
  assert.match(scouter,/const reloadAfterDelete=\(\)=>load\(\)\.catch\(error=>toast\(error\.message,'danger'\)\);/);

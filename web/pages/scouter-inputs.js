@@ -16,18 +16,32 @@ export function siteTile(values,path,label,image,{max=30,checkOnly=false,attr='p
       :`<input class="input" type="number" id="${esc(id)}" data-${attr}="${esc(path)}" aria-label="${esc(label)}" min="0" max="${max}" step="1" value="${esc(values[path]??'')}" placeholder="—" inputmode="numeric">`}</div>`;
 }
 
-// The Oz rings section's tiles (special skill ring levels 0-6). `options` work as for `buffTiles`.
-export function ringTiles(values, options={}) {
-  const {note=()=>'',changed=()=>false,include=()=>true,...rest} = options;
-  return rings.filter(([key])=>include(`special.${key}`)).map(([key,label,img])=>siteTile(values,`special.${key}`,label,`seedring_${img}.png`,
-    {...rest,max:6,note:note(`special.${key}`),changed:changed(`special.${key}`)})).join('');
+// Draws a section's tiles. `options` go to every tile; `options.note(path)` and `options.changed(path)` mark
+// single tiles, and `options.include(path)` leaves out the tiles it refuses.
+function tiles(values, {note=()=>'',changed=()=>false,include=()=>true,...rest}={}) {
+  return (path,label,image,extra) => include(path)?siteTile(values,path,label,image,{...rest,...extra,note:note(path),changed:changed(path)}):'';
 }
 
-// The Buffs section's tiles, in the website's order. `options` go to every tile; `options.note(path)` and
-// `options.changed(path)` mark single tiles, and `options.include(path)` leaves out the tiles it refuses.
-export function buffTiles(values, demonAvenger, options={}) {
-  const {note=()=>'',changed=()=>false,include=()=>true,...rest} = options;
-  const tile = (path,label,image,extra) => include(path)?siteTile(values,path,label,image,{...rest,...extra,note:note(path),changed:changed(path)}):'';
+// The Oz rings section's tiles (special skill ring levels 0-6).
+export function ringTiles(values, options) {
+  const tile = tiles(values,options);
+  return rings.map(([key,label,img])=>tile(`special.${key}`,label,`seedring_${img}.png`,{max:6})).join('');
+}
+
+// The skills with a HEXA level that this class has, in the website's order: [input path, name, icon].
+export const hexaSkills = info => [
+  ...hexaOrder.filter(key=>info.cores?.[key]?.url).map(key=>[`hexa.${key}`,coreName(info.cores[key],key),info.cores[key].url.split('/').pop()]),
+  ['huntSkill.erdaShower','Erda Shower','erda.png'],['huntSkill.solJanus','Sol Janus','General_1_0.png'],
+];
+export const hexaTitle = info => info.shine?'Erda Link skills':'HEXA enhancement';
+export function hexaTiles(values, info, options) {
+  const tile = tiles(values,options);
+  return hexaSkills(info).map(([path,label,image])=>tile(path,label,image)).join('');
+}
+
+// The Buffs section's tiles, in the website's order.
+export function buffTiles(values, demonAvenger, options) {
+  const tile = tiles(values,options);
   return `${guildSkills.map(([,l,img,i])=>tile(`doping.nobless.${i}`,l,`doping_v2_${img}.png`,{max:15})).join('')}
     ${tile('doping.stat','Stat potion amount','doping_v2_statpotion.png',{max:30})}
     ${buffs.map(([key,label,img])=>tile(`doping.${demonAvenger&&key==='legendHero'?'legendHp':key}`,demonAvenger&&key==='legendHero'?'Legendary HP Potion':label,`doping_v2_${img}.png`,{checkOnly:true})).join('')}
@@ -111,8 +125,7 @@ export function renderInputs(profile, values, draft) {
       <section class="sc-site-section" data-group="Links and HEXA"><div class="sc-site-heading"><h3>Links / Legion</h3></div>
         <div class="sc-site-tiles">${links.filter(([,,,only])=>!only||only===c.name).map(([key,label,max])=>tile(`linkSkill.${key}`,`${label} link`, `linkskill_${key}.png`,{max})).join('')}</div>
         ${field('stat.wildhunterUnion','Wild Hunter Legion')}</section>
-      <section class="sc-site-section" data-group="HEXA"><h3>${c.shine?"Erda Link skills":"HEXA enhancement"}</h3>${c.shine?`<p class="sub">Scan the top and bottom of Skills → VI. Shared mastery skills use one level. Erda Link stat bonuses are included when scanning Character Info; the level 1 Erda Link Stats skill is not a HEXA Stat core count.</p>${profile.shine_levels?`<p class="sub" data-shine-status>${profile.shine_levels.complete?"Complete VI list scanned.":"Top captured. Scan the bottom to finish checking inactive skills."}</p>`:""}`:""}<div class="sc-hexa-stat-input"><label for="sc-hexa.hexaStat">HEXA Stat cores completed (level 20)<select class="input" id="sc-hexa.hexaStat" data-path="hexa.hexaStat" aria-label="Completed HEXA Stat cores">${[0,1,2,3].map(n=>`<option value="${n}" ${Number(values['hexa.hexaStat']||0)===n?'selected':''}>${n}</option>`).join('')}</select></label><p class="sub">Enter this manually. Scouter models completed cores rather than individual main/additional line levels. After upgrading HEXA Stats, rescan your character stats before calculating.</p></div><div class="sc-site-tiles">${hexaOrder.filter(key=>c.cores[key]?.url).map(key=>tile(`hexa.${key}`,coreName(c.cores[key],key),c.cores[key].url.split('/').pop())).join('')}
-        ${tile('huntSkill.erdaShower','Erda Shower','erda.png')}${tile('huntSkill.solJanus','Sol Janus','General_1_0.png')}</div>
+      <section class="sc-site-section" data-group="HEXA"><h3>${hexaTitle(c)}</h3>${c.shine?`<p class="sub">Scan the top and bottom of Skills → VI. Shared mastery skills use one level. Erda Link stat bonuses are included when scanning Character Info; the level 1 Erda Link Stats skill is not a HEXA Stat core count.</p>${profile.shine_levels?`<p class="sub" data-shine-status>${profile.shine_levels.complete?"Complete VI list scanned.":"Top captured. Scan the bottom to finish checking inactive skills."}</p>`:""}`:""}<div class="sc-hexa-stat-input"><label for="sc-hexa.hexaStat">HEXA Stat cores completed (level 20)<select class="input" id="sc-hexa.hexaStat" data-path="hexa.hexaStat" aria-label="Completed HEXA Stat cores">${[0,1,2,3].map(n=>`<option value="${n}" ${Number(values['hexa.hexaStat']||0)===n?'selected':''}>${n}</option>`).join('')}</select></label><p class="sub">Enter this manually. Scouter models completed cores rather than individual main/additional line levels. After upgrading HEXA Stats, rescan your character stats before calculating.</p></div><div class="sc-site-tiles">${hexaTiles(values,c)}</div>
       </section>
       <div class="sc-site-bottom"><div><section class="sc-site-section"><h3>Artifact</h3>${check('stat.artifact_increaseTarget','Additional EXP (+1 target)')}${field('stat.artifact_finalAttack','Final attack')}</section>
         <section class="sc-site-section"><h3>Special Inner Ability</h3><div class="sc-site-ability" role="radiogroup" aria-label="Special Inner Ability">${[['none','None'],['passiveSkillLevelUp','Passive skill level +1'],['increaseTarget','Targets hit +1']].map(([key,label])=>`<label><input type="radio" class="sc-checkbox" name="sc-ability" data-ability="${key}" ${ability===key?'checked':''} ${key!=='none'&&Number(values['stat.resetCoolDown'])>17.5?'disabled':''}>${label}</label>`).join('')}</div></section></div>

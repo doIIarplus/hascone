@@ -6,7 +6,7 @@ const path=require('node:path');
 const source=fs.readFileSync(path.join(__dirname,'../../web/pages/scouter-optimizer.js'),'utf8');
 
 test('every edit invalidates a preview still in flight, and a gone baseline drops the pending one',()=>{
- assert.match(source,/clearTimeout\(timer\);state\.previewing=true;\s*const mine=\+\+serial;\s*timer=setTimeout\(async\(\)=>\{\s*if\(!state\.baseline\)\{state\.previewing=false;return;\}/);
+ assert.match(source,/clearTimeout\(timer\);state\.previewing=true;waiting=true;\s*const mine=\+\+serial;\s*timer=setTimeout\(async\(\)=>\{\s*waiting=false;\s*if\(!state\.baseline\)\{state\.previewing=false;return;\}/);
  assert.ok(source.includes('if(!state.baseline){clearTimeout(timer);serial++;state.previewing=false;}'));
 });
 
@@ -26,12 +26,18 @@ test('Verify stays visible but disabled while the form has problems',()=>{
  assert.ok(source.includes('q(`#${P}-run`).disabled=state.busy||state.previewing||errors().length>0;'));
 });
 
+test('an edit still waiting to be saved is saved before a check, another character or leaving replaces it',()=>{
+ assert.ok(source.includes('if(e.target.value)flush();'));
+ assert.match(source,/if\(characterChanged\)flush\(\);\s*state\.profile=p;/);
+ assert.match(source,/function dispose\(\)\{flush\(\);/);
+});
+
 test('a layout with problems is never sent for a preview when restored',()=>{
- assert.match(source,/state\.result=null;render\(\);\s*\/\/[^\n]*\n\s*if\(!errors\(\)\.length\)schedule\(0\);/);
+ assert.match(source,/function show\(\)\{\s*render\(\);\s*\/\/[^\n]*\n\s*if\(!errors\(\)\.length\)schedule\(0\);/);
 });
 
 test('signed never shows -0',async()=>{
- const {signed}=await import('../../web/pages/scouter-optimizer.js');
+ const {signed}=await import('../../web/format.js');
  assert.equal(signed(-0.0001),'0');
  assert.equal(signed(0.0049),'+0.005');
  assert.equal(signed(-0.007),'-0.007');
@@ -40,8 +46,4 @@ test('signed never shows -0',async()=>{
 test('a result for older settings is not drawn while a newer preview runs',()=>{
  assert.ok(source.includes('hooks.fill(state,usable&&!state.previewing&&(hooks.fits?.(result,state)??true)?result:null);'));
  assert.ok(source.includes('else if(!result||state.previewing)body='));
-});
-
-test('a saved check without both scores shows a note instead of failing to draw',()=>{
- assert.ok(source.includes("if(!['380','300'].every(def=>run.scores?.[def])){host.innerHTML="));
 });

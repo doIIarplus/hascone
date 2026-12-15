@@ -47,3 +47,13 @@ def test_record_needs_a_finished_calculation():
     for history in ([], [{"id": "base", "input": {}}]):
         with pytest.raises(ValueError, match="saved calculation"):
             checks.record({"history": history}, "base")
+
+
+def test_settings_that_are_only_being_looked_at_are_scored_but_not_kept(saved):
+    checks.suggest(ID, {"n": 1}, "tab", parse, lambda *_: {})
+    seen = checks.suggest(ID, {"n": 2, "save": False}, "tab", parse, lambda info, record, s: {"scored": s})
+    assert seen == {"scored": {"n": 2}} and profiles.load(ID)["tab"] == {"n": 1}
+    checks.suggest(ID, {"n": 3, "save": True}, "tab", parse, lambda *_: {})
+    assert profiles.load(ID)["tab"] == {"n": 3}
+    with pytest.raises(ValueError, match="true or false"):
+        checks.suggest(ID, {"n": 4, "save": "no"}, "tab", parse, lambda *_: {})

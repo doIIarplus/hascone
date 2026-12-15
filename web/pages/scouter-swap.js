@@ -1,11 +1,10 @@
 import { api } from '../api.js';
-import { escapeHtml as esc, toast } from '../ui.js';
+import { clone, confirmDelete, escapeHtml as esc, toast } from '../ui.js';
+import { signed } from '../format.js';
 import { equipGrid, slotLabel } from '../components/equip_grid.js';
-import { renderBossPanels } from './scouter-bosses.js';
+import { baselineOptions, showRunResult } from './run-result.js';
+import { createRunPicker, runOptions } from './saved-runs.js';
 
-const fmt = v => Number(v).toLocaleString(undefined,{maximumFractionDigits:3});
-const signed = v => `${Number(v)>0?'+':''}${fmt(v)}`;
-const clone = v => JSON.parse(JSON.stringify(v));
 const part = slot => slot.split('_')[0];
 // Earlier builds kept unsimulated edits here; only simulated runs are saved now.
 const legacyDraftKey = id => `hascone.scouter.swap.${id}`;
@@ -33,6 +32,13 @@ export function restoreConfig(saved,data){
   config.groups=(Array.isArray(saved.groups)?clone(saved.groups):[]).map(({mode,...g})=>mode!=='lose'?g:
     {...g,fields:Object.fromEntries(Object.entries(g.fields||{}).map(([k,v])=>[k,Number(v)?String(-Number(v)):v]))});
   return config;
+}
+
+// A set-up swap after a new gear scan: the same items to swap in, against the gear worn now.
+export function onNewGear(config,data){
+  const fresh=freshConfig(data);
+  for(const [slot,{enabled,candidate}] of Object.entries(config.slots))if(fresh.slots[slot])Object.assign(fresh.slots[slot],clone({enabled,candidate}));
+  return {...clone(config),slots:fresh.slots};
 }
 
 // "Copy from current": upgrades always; add-ons, stage and custom base only when it is the same item.
@@ -83,7 +89,8 @@ const RING_INPUT={restraint:'restraintRing',continuous:'continuosRing',weapon:'w
 
 export function createSwap(view,{onRun,onBaseline,onDeleteRun,loadIcons}) {
   let profile, baseline, data=null, dataKey='', loading='', config=null, focus='', preview=null, previewing=false;
-  let selected='', count=0, busy=false, timer=0, serial=0, filter='relevant', runKey='';
+  const picker=createRunPicker(), snapshot=()=>clone(config);
+  let busy=false, timer=0, serial=0, filter='relevant', runKey='';
   const openOther=new Set(), openGroups=new Set();
   const q = s => view.querySelector(s);
   const cls = () => data.class;
@@ -101,7 +108,7 @@ export function createSwap(view,{onRun,onBaseline,onDeleteRun,loadIcons}) {
   const characterId = () => profile.character.id;
   const runs = () => [...(baseline?.swap_runs||[])];
   // Saved runs come back with keys sorted, so compare key-order independently.
-  const pendingChanges = () => {const run=runs().find(r=>r.id===selected);return !run||sameConfig(restoreConfig(run.config,data),config)===false;};
+  const pendingChanges = () => {const run=runs().find(r=>r.id===picker.selected);return !run||sameConfig(restoreConfig(run.config,data),config)===false;};
 
   function variantOf(record,side){
     if(!record?.variants)return null;
@@ -302,37 +309,27 @@ export function createSwap(view,{onRun,onBaseline,onDeleteRun,loadIcons}) {
   }
   function renderOutput(){
     const host=q('#sc-swap-output');if(!host)return;
-    const result=runs().find(r=>r.id===selected);
+    const result=runs().find(r=>r.id===picker.selected);
     if(!result){host.innerHTML='<div class="card empty">Set up a swap and press Simulate to see the final damage difference.</div>';return;}
-    host.innerHTML=`<div class="sc-sim-score-grid">${['380','300'].map(d=>{const s=result.scores[d];return `<div class="card sc-sim-score"><span>Boss ${d} DEF</span><strong class="${s.fd_percent<0?'sc-loss':'sc-gain'}">${signed(s.fd_percent)}% FD</strong><div><span>HEXA</span><b>${fmt(s.before)} → ${fmt(s.after)}</b><small>${signed(s.after-s.before)}</small></div></div>`;}).join('')}</div>
-      ${renderBossPanels(result.boss_cuts,filter,baseline.boss_cuts,'sc-swap')}`;
-    const picker=q('#sc-swap-boss-filter');if(picker)picker.onchange=e=>{filter=e.target.value;renderOutput();q('#sc-swap-boss-filter')?.focus();};
+    showRunResult(host,result,{baseline,prefix:'sc-swap',filter,onFilter:value=>{filter=value;renderOutput();}});
     loadIcons();
   }
   const runLabel = r => [...r.enabled_slots.map(slotLabel),...(r.config?.paired?.item?['Paired ring']:[])].join(', ')||'Custom stats only';
   function renderHistory(){
     const el=q('#sc-swap-history');if(!el)return;
-    const records=runs().reverse();
-    el.innerHTML=records.length?records.map(r=>`<option value="${esc(r.id)}" ${r.id===selected?'selected':''}>${esc(new Date(r.created).toLocaleTimeString())} · ${esc(runLabel(r))}</option>`).join(''):'<option>No item swaps yet</option>';
+    const records=runs();
+    el.innerHTML=runOptions(records,picker,pendingChanges(),r=>`${new Date(r.created).toLocaleTimeString()} · ${runLabel(r)}`,{choose:'Select a saved swap',none:'No item swaps yet'});
     el.disabled=busy||!records.length;
-    const remove=q('#sc-swap-delete');if(remove){remove.hidden=!records.some(r=>r.id===selected);remove.disabled=busy;}
+    const remove=q('#sc-swap-delete');if(remove){remove.hidden=!picker.selected;remove.disabled=busy;}
   }
   // Same confirmation as deleting a calculation; the editor keeps what is on screen.
-  function confirmDelete(){
-    const run=runs().find(r=>r.id===selected);if(!run||busy)return;
+  function deleteRun(){
+    const run=runs().find(r=>r.id===picker.selected);if(!run||busy)return;
     // The calculation the dialog opened on, even if another one is picked meanwhile.
     const baselineId=baseline.id;
-    const dialog=document.createElement('dialog');dialog.className='delete-character-dialog';
-    dialog.setAttribute('aria-label','Delete saved item swap');
-    dialog.innerHTML=`<h2>Delete this item swap?</h2><p>${esc(new Date(run.created).toLocaleString())} · ${esc(runLabel(run))}</p><p class="sub">Its result is removed. Your calculation, other swaps and the inputs on screen stay. This cannot be undone.</p><p class="warn" role="alert"></p><footer><button class="btn" data-cancel autofocus>Cancel</button><button class="btn delete-confirm">Delete</button></footer>`;
-    document.body.append(dialog);dialog.showModal();
-    dialog.addEventListener('close',()=>dialog.remove(),{once:true});
-    dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();
-    dialog.querySelector('.delete-confirm').onclick=async e=>{
-      const button=e.currentTarget;button.disabled=true;button.textContent='Deleting…';
-      try{await onDeleteRun(baselineId,run.id);dialog.close();toast('Item swap deleted.');}
-      catch(error){dialog.querySelector('[role="alert"]').textContent=error.message;button.disabled=false;button.textContent='Delete';}
-    };
+    confirmDelete({label:'Delete saved item swap',title:'Delete this item swap?',details:`${new Date(run.created).toLocaleString()} · ${runLabel(run)}`,
+      text:`Its result is removed. Your calculation and other swaps stay${picker.borrowed?', and the inputs you had before picking it come back':' and so do the inputs on screen'}.`,
+      done:'Item swap deleted.',remove:()=>onDeleteRun(baselineId,run.id)});
   }
   // Pick which Red Beryl pieces to rent: any of them on their own. Nothing is ticked at first. Pieces are image tiles
   // like the buff picker; click one to tick it, and pick its slot underneath where there is a choice.
@@ -396,17 +393,21 @@ export function createSwap(view,{onRun,onBaseline,onDeleteRun,loadIcons}) {
   function render(){
     if(!baseline){view.innerHTML='<div class="card empty">Calculate your character first, then use that saved result to compare item swaps.</div>';return;}
     if(!data){view.innerHTML=`<div class="card empty">${loading==='error'?'Could not load the item list.':'Loading the item list…'}</div>`;return;}
-    if(data.blocked){view.innerHTML=`<div class="sc-section-title"><h2>Item swap</h2></div><div class="card sc-swap-blocked" role="note">${esc(data.blocked)}</div>`;return;}
-    view.innerHTML=`<div class="sc-section-title"><h2>Item swap</h2></div>
-      <div class="card sc-sim-form"><div class="sc-sim-toolbar"><label>Baseline calculation<select class="input" id="sc-swap-baseline">${[...profile.history].reverse().map(r=>`<option value="${esc(r.id)}" ${r.id===baseline.id?'selected':''}>${esc(new Date(r.created).toLocaleString())} · HEXA ${fmt(r.damage?.calculatedData?.boss380_hexaStat)}</option>`).join('')}</select></label><div class="sc-saved"><label>Saved swaps<select class="input" id="sc-swap-history" aria-label="Saved item swap"></select></label><button class="btn sc-delete-snapshot" id="sc-swap-delete" type="button" aria-label="Delete saved item swap">Delete</button></div></div>
+    if(data.blocked){view.innerHTML=`<div class="sc-section-title"><h2>Item Swap</h2></div><div class="card sc-swap-blocked" role="note">${esc(data.blocked)}</div>`;return;}
+    view.innerHTML=`<div class="sc-section-title"><h2>Item Swap</h2></div>
+      <div class="card sc-sim-form"><div class="sc-sim-toolbar"><label>Baseline calculation<select class="input" id="sc-swap-baseline">${baselineOptions(profile.history,baseline.id)}</select></label><div class="sc-saved"><label>Saved swaps<select class="input" id="sc-swap-history" aria-label="Saved item swap"></select></label><button class="btn sc-delete-snapshot" id="sc-swap-delete" type="button" aria-label="Delete saved item swap">Delete</button></div></div>
       <div class="sc-sim-subbar"><p class="sub sc-note">Pick a slot, choose the item you would wear instead and fill in its stars, flames and potential. Your current item is filled from the scan; check it, since the scan cannot see scrolls, bonus potential or add-ons. Turn on every slot you want to swap; Simulate sends them together as one change.</p><div class="sc-actions"><button class="btn" id="sc-swap-rent" type="button">Rent Red Beryl gear</button><button class="btn btn-ghost" id="sc-swap-reset">Reset to scanned gear</button></div></div></div>
       <div class="sc-swap-layout"><section class="card sc-swap-gear"><div id="sc-swap-grid"></div><div class="sc-swap-totems sc-actions" id="sc-swap-totems"></div><div class="sc-swap-totems sc-swap-paired sc-actions" id="sc-swap-paired"></div><p class="sub">⇄ marks slots that are swapped. Weapon and Android cannot be swapped.</p></section><section class="card sc-swap-editor" id="sc-swap-editor"></section></div>
       <div class="sc-section-title"><h2>Custom stat groups</h2><button class="btn" id="sc-swap-add-group">Add group</button></div><div id="sc-swap-groups"></div>
       <div class="card sc-swap-summary" id="sc-swap-summary"></div>
       <div class="sc-section-title"><h2>Comparison</h2></div><div id="sc-swap-output"></div>`;
     q('#sc-swap-baseline').onchange=e=>onBaseline(e.target.value);
-    q('#sc-swap-history').onchange=e=>{selected=e.target.value;const run=runs().find(r=>r.id===selected);if(run)config=restoreConfig(run.config,data);render();schedulePreview(0);};
-    q('#sc-swap-delete').onclick=confirmDelete;
+    q('#sc-swap-history').onchange=e=>{
+      const own=picker.choose(e.target.value,snapshot), run=runs().find(r=>r.id===picker.selected);
+      if(run)config=restoreConfig(run.config,data);else if(own)config=own;
+      render();schedulePreview(0);
+    };
+    q('#sc-swap-delete').onclick=deleteRun;
     q('#sc-swap-rent').onclick=openRentals;
     q('#sc-swap-reset').onclick=()=>{if(!confirm('Reset every slot to your scanned gear and remove all custom stat groups?'))return;config=freshConfig(data);render();schedulePreview(0);};
     q('#sc-swap-add-group').onclick=()=>{const id=globalThis.crypto?.randomUUID?.()||String(Date.now()+Math.random());config.groups.push({id,name:'',enabled:true,fields:{}});openGroups.add(id);changed(true);};
@@ -414,7 +415,7 @@ export function createSwap(view,{onRun,onBaseline,onDeleteRun,loadIcons}) {
   }
   function changed(structural){
     if(structural){renderGrid();renderEditor();renderGroups();}
-    previewing=true;renderSummary();schedulePreview();
+    previewing=true;renderSummary();renderHistory();schedulePreview();
   }
   function schedulePreview(delay=250){
     clearTimeout(timer);previewing=true;
@@ -529,7 +530,8 @@ export function createSwap(view,{onRun,onBaseline,onDeleteRun,loadIcons}) {
       if(loading!==key)return;
       data=fresh;dataKey=key;loading='';
       try{localStorage.removeItem(legacyDraftKey(characterId()));}catch{}
-      config=restoreConfig(runs().at(-1)?.config,data);
+      config=restoreConfig(runs().find(r=>r.id===picker.selected)?.config,data);
+      picker.renewOwn(own=>onNewGear(own,data));
       if(!config.slots[focus])focus=enabledSlots(config)[0]||(data.slots.includes('hat')?'hat':data.slots[0]);
       render();schedulePreview(0);
     }catch(e){if(loading===key){loading='error';render();toast(e.message,'danger');}}
@@ -539,13 +541,13 @@ export function createSwap(view,{onRun,onBaseline,onDeleteRun,loadIcons}) {
     profile=p;baseline=p.history.find(r=>r.id===id);
     if(characterChanged){data=null;dataKey='';preview=null;}
     const nextKey=`${p.character.id}:${id}`, records=baseline?.swap_runs||[];
-    // A new baseline shows its own latest run, so the editor must hold that run's inputs too.
+    // A new baseline starts with no saved run picked, so the editor starts from the scanned gear.
     const switched=runKey!==nextKey;
-    if(switched){runKey=nextKey;selected=records.at(-1)?.id||'';count=records.length;}
-    else if(records.length!==count){selected=records.at(-1)?.id||'';count=records.length;}
+    const own=picker.sync(records,{switched});runKey=nextKey;
     if(baseline&&!data){render();loadData();return;}
     if(baseline&&data&&dataKey!==`${p.character.id}:${p.gear_fingerprint||''}`){loadData();}
-    if(switched&&baseline&&data){config=restoreConfig(records.at(-1)?.config,data);preview=null;render();schedulePreview(0);return;}
+    if(switched&&baseline&&data){config=freshConfig(data);preview=null;render();schedulePreview(0);return;}
+    if(own&&data){config=own;render();schedulePreview(0);return;}
     render();
   }
   function dispose(){clearTimeout(timer);serial++;}

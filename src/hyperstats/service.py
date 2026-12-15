@@ -1,4 +1,4 @@
-"""Hyper stats tab data: defaults, saved settings and the no-network suggestion."""
+"""Hyper stats tab data, Legion stats included: defaults, saved settings and the no-network suggestion."""
 
 from hyperstats import optimizer
 from scouter import checks, profiles
@@ -15,6 +15,7 @@ def stored(settings):
         "keep": sorted(cleaned["keep"]),
         "defense": cleaned["defense"],
         "crit_rate": crit,
+        "legion": {**cleaned["legion"], "lock": sorted(cleaned["legion"]["lock"])},
     }
 
 
@@ -32,6 +33,8 @@ def payload(identifier):
     return {
         "stats": optimizer.table()["stats"],
         "costs": optimizer.table()["costs"],
+        "legion_stats": optimizer.legion_table()["stats"],
+        "legion_max_points": optimizer.legion_table()["max_points"],
         "keep": optimizer.default_keep(info),
         "archer": info["name"] in optimizer.ARCHERS,
         "blocked": optimizer.blocked(info),
@@ -50,8 +53,12 @@ def parse(request, info=None):
 
 
 def apply(info, user, result):
-    """Scouter input with a suggestion's hyper stats in place of the current ones."""
-    return optimizer.apply(info, user, result["current"]["levels"], result["suggested"]["levels"])
+    """Scouter input with a suggestion's stats in place of the current ones."""
+    current, suggested = (
+        optimizer.merged(side["levels"], side.get("legion", {}).get("levels", {}))
+        for side in (result["current"], result["suggested"])
+    )
+    return optimizer.apply(info, user, current, suggested)
 
 
 def optimize(identifier, request):

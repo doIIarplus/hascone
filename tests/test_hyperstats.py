@@ -264,24 +264,35 @@ def test_apply_explains_a_blank_scanned_field():
         hyper.apply(SHADOWER, user, levels(damage=10), levels(damage=13))
 
 
-def test_a_gain_too_small_to_confirm_keeps_the_current_allocation(monkeypatch):
+def test_a_gain_too_small_to_confirm_is_still_suggested_with_a_note(monkeypatch):
     keep = ["crit_rate", "status_resistance", "exp"]
-    gain = run(keep=keep, exp=3, **SPREAD)["fd_percent"]["380"]
+    found = run(keep=keep, exp=3, **SPREAD)
+    gain = found["fd_percent"]["380"]
+    assert found["warnings"] == []
     # Raise the bar just above this suggestion's gain: it's now under what MapleScouter can confirm.
     monkeypatch.setattr(hyper, "MIN_GAIN", gain + 0.001)
     result = run(keep=keep, exp=3, **SPREAD)
-    assert result["already_optimized"] and result["suggested"]["levels"] == result["current"]["levels"]
-    assert result["fd_percent"]["380"] == 0
+    assert not result["already_optimized"] and result["suggested"] == found["suggested"]
+    assert result["fd_percent"] == found["fd_percent"]
     assert any("too small for MapleScouter to confirm" in w and f"{gain:+.4f}%" in w for w in result["warnings"])
 
 
+def test_a_gain_that_would_show_as_zero_is_already_optimized(monkeypatch):
+    keep = ["crit_rate", "status_resistance", "exp"]
+    gain = run(keep=keep, exp=3, **SPREAD)["fd_percent"]["380"]
+    monkeypatch.setattr(hyper, "SHOWN_GAIN", gain + 0.001)
+    result = run(keep=keep, exp=3, **SPREAD)
+    assert result["already_optimized"] and result["suggested"]["levels"] == result["current"]["levels"]
+    assert result["fd_percent"]["380"] == 0 and result["warnings"] == []
+
+
 def test_the_minimum_gain_note_only_covers_real_but_tiny_gains():
-    assert hyper.too_small(0, "layout") is None
-    assert hyper.too_small(hyper.MIN_GAIN, "layout") is None
-    assert "+0.0005% FD" in hyper.too_small(0.0005, "layout")
+    assert hyper.too_small(0) is None
+    assert hyper.too_small(hyper.MIN_GAIN) is None
+    assert "+0.0050% FD" in hyper.too_small(0.005)
 
 
-def test_a_tiny_gain_from_lowering_crit_keeps_both_notes(monkeypatch):
+def test_a_tiny_gain_from_lowering_crit_is_still_suggested(monkeypatch):
     # Lowering Critical Rate frees points that buy a little Damage, too little to confirm.
     keep = [k for k in VALUED if k != "damage"]
     args = dict(keep=keep, combat_crit=111, crit_rate=8, **dict.fromkeys(VALUED, 5))
@@ -289,6 +300,5 @@ def test_a_tiny_gain_from_lowering_crit_keeps_both_notes(monkeypatch):
     assert found["suggested"]["levels"]["crit_rate"] < 8 and found["fd_percent"]["380"] > 0
     monkeypatch.setattr(hyper, "MIN_GAIN", found["fd_percent"]["380"] + 0.001)
     result = run(**args)
-    assert result["already_optimized"]
-    assert any("too small for MapleScouter to confirm" in w for w in result["warnings"])
-    assert any("would still keep you at 100%" in w for w in result["warnings"])
+    assert not result["already_optimized"] and result["suggested"] == found["suggested"]
+    assert len(result["warnings"]) == 1 and "too small for MapleScouter to confirm" in result["warnings"][0]

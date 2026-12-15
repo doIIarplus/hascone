@@ -1,0 +1,24 @@
+{
+  "source": "In-game Legion board (4 x 4, listed row by row)",
+  "retrieved_at": "2026-12-14",
+  "note": "Every point costs 1. Max total 440.",
+  "max_points": 440,
+  "stats": [
+    {"key": "str", "label": "STR", "unit": "", "per_point": 5, "max": 15},
+    {"key": "dex", "label": "DEX", "unit": "", "per_point": 5, "max": 15},
+    {"key": "int", "label": "INT", "unit": "", "per_point": 5, "max": 15},
+    {"key": "luk", "label": "LUK", "unit": "", "per_point": 5, "max": 15},
+    {"key": "attack", "label": "Attack Power", "unit": "", "per_point": 1, "max": 15},
+    {"key": "magic_attack", "label": "Magic ATT", "unit": "", "per_point": 1, "max": 15},
+    {"key": "hp", "label": "Max HP", "unit": "", "per_point": 250, "max": 15},
+    {"key": "mp", "label": "Max MP", "unit": "", "per_point": 250, "max": 15},
+    {"key": "crit_damage", "label": "Critical Damage", "unit": "%", "per_point": 0.5, "max": 40},
+    {"key": "boss_damage", "label": "Boss Damage", "unit": "%", "per_point": 1, "max": 40},
+    {"key": "ied", "label": "Ignore Defense", "unit": "%", "per_point": 1, "max": 40},
+    {"key": "crit_rate", "label": "Critical Rate", "unit": "%", "per_point": 1, "max": 40},
+    {"key": "buff_duration", "label": "Buff Duration", "unit": "%", "per_point": 1, "max": 40},
+    {"key": "normal_damage", "label": "Normal Enemy Damage", "unit": "%", "per_point": 1, "max": 40},
+    {"key": "exp", "label": "EXP Obtained", "unit": "%", "per_point": 0.25, "max": 40},
+    {"key": "status_resistance", "label": "Status Resistance", "unit": "", "per_point": 1, "max": 40}
+  ]
+}

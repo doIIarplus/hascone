@@ -5,10 +5,10 @@ const path=require('node:path');
 
 const scouter=fs.readFileSync(path.join(__dirname,'../../web/pages/scouter.js'),'utf8');
 
-test('the Item swap tab is registered everywhere the Scouter tabs are listed',()=>{
+test('the Item Swap tab is registered everywhere the Scouter tabs are listed',()=>{
  assert.match(scouter,/\['results','simulator','swap','hyper','hexastat','suggestions','efficiencies'\]\.includes\(/);
  assert.equal(scouter.match(/\['inputs','results','simulator','swap','hyper','hexastat','suggestions','efficiencies'\]/g).length,2);
- assert.match(scouter,/id="sc-tab-swap" role="tab" aria-controls="sc-panel-swap" data-sc-tab="swap">Item swap</);
+ assert.match(scouter,/id="sc-tab-swap" role="tab" aria-controls="sc-panel-swap" data-sc-tab="swap">Item Swap</);
  assert.match(scouter,/<section id="sc-panel-swap" role="tabpanel" aria-labelledby="sc-tab-swap">/);
  assert.match(scouter,/swap\.setBusy\(!!calc\.active\)/);
  assert.match(scouter,/swap\.update\(profile,selectedResult\)/);
@@ -168,7 +168,7 @@ test('the rent dialog asks for default slots from the gear on screen, and delete
  for(const name of ['scouter-swap.js','scouter-simulator.js','scouter-optimizer.js']){
   const page=fs.readFileSync(path.join(__dirname,'../../web/pages',name),'utf8');
   assert.match(page,/const baselineId=(state\.)?baseline\.id;/,name);
-  assert.match(page,/await onDeleteRun\(baselineId,run\.id\)/,name);
+  assert.match(page,/remove:\(\)=>onDeleteRun\(baselineId,run\.id\)/,name);
  }
 });
 
@@ -202,4 +202,11 @@ test('Rent Red Beryl gear is held while a Scouter job runs, also after its reque
  const source=fs.readFileSync(path.join(__dirname,'../../web/pages/scouter-swap.js'),'utf8');
  assert.ok(source.includes("view.querySelectorAll('#sc-swap-history,#sc-swap-baseline,#sc-swap-reset,#sc-swap-delete,#sc-swap-rent')"));
  assert.ok(source.includes("finally{if(q('#sc-swap-rent'))q('#sc-swap-rent').disabled=busy;}"));
+});
+
+test('a set-up swap keeps its items but compares against newly scanned gear',async()=>{
+ const {onNewGear}=await import('../../web/pages/scouter-swap.js');
+ const data={slots:['hat','ring_1'],current:{hat:{item:'new-hat'},ring_1:{item:'new-ring'}}};
+ const config={slots:{hat:{enabled:true,current:{item:'old-hat'},candidate:{item:'wanted',stars:'22'}},gone:{enabled:true,current:{},candidate:{}}},groups:[{id:'g'}],paired:{item:'p'}};
+ assert.deepEqual(onNewGear(config,data),{slots:{hat:{enabled:true,current:{item:'new-hat'},candidate:{item:'wanted',stars:'22'}},ring_1:{enabled:false,current:{item:'new-ring'},candidate:{}}},groups:[{id:'g'}],paired:{item:'p'}});
 });

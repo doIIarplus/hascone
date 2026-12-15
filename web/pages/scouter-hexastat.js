@@ -1,5 +1,6 @@
-import { escapeHtml as esc } from '../ui.js';
-import { clone, createOptimizerTab, fmt, signed } from './scouter-optimizer.js';
+import { clone, escapeHtml as esc, parseWhole } from '../ui.js';
+import { fmt } from '../format.js';
+import { createOptimizerTab } from './scouter-optimizer.js';
 
 const ROMAN = ['I','II','III'];
 const KINDS = ['main','additional','additional'];
@@ -9,13 +10,8 @@ const LINE_NAMES = ['Main','Additional','Additional'];
 export function lineValue(stat,kind,level,units){return level?Math.round(stat.per_unit*units[kind][level-1]*1e10)/1e10:0;}
 export function effectText(stat,kind,level,units){return level&&stat?`+${fmt(lineValue(stat,kind,level,units))}${stat.unit}`:'';}
 
-// A typed level box: a whole number from 0 to the line maximum. The app caps whole-number boxes at
-// their max while typing (ui.js capWholeNumber), so this mainly rejects blanks, decimals and negatives.
-export function parseLevel(raw,top){
-  const text=String(raw??'').trim(), n=Number(text);
-  if(text===''||!Number.isInteger(n)||n<0||n>top)return {error:`Levels must be whole numbers from 0 to ${top}`};
-  return {level:n};
-}
+// A typed level box: a whole number from 0 to the line maximum.
+export const parseLevel = (raw,top) => parseWhole(raw,0,top,`Levels must be whole numbers from 0 to ${top}`);
 
 export const lines = core => [core.main,...core.additional];
 
@@ -137,6 +133,8 @@ export function createHexaStat(view,callbacks) {
         typed=settings.cores.map(c=>lines(c).map(l=>String(l.level)));
         return settings;
       },
+      typed:()=>clone(typed),
+      retype(boxes){typed=boxes;},
       intro:({data:d})=>`<p class="sub sc-note">Enter the HEXA Stat cores you had when you scanned. Line levels stay as they are (only a reset changes them); the suggestion only moves stats between lines. In-game, every line of a core is a different stat, a stat can be the main line of only one core, and an additional line on at most two cores.</p>
       ${d.note?`<p class="sc-warning" role="note">${esc(d.note)}</p>`:''}<p class="sc-warning" id="sc-hexastat-count" role="note" hidden></p>`,
       form:({data:d})=>`<div id="sc-hexastat-cores">${cores().map(coreCard).join('')}</div>
