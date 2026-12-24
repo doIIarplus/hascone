@@ -200,6 +200,54 @@ def test_appendix_a_items_resolve_once_with_the_listed_stats(slot, name, level, 
     assert {k: found[0]["base"].get(k, 0) for k in stats} == stats
 
 
+# All stats, ATT/MATT and the Star Force cap from each item's maplestorywiki.net page (read 2026-12-23).
+BOSS_SET_ITEMS = [
+    ("face", "Condensed Power Crystal", 110, 5, 5, 10),
+    ("eye", "Aquatic Letter Eye Accessory", 100, 6, 1, 8),
+    ("eye", "Sanguinary Spirit", 250, 20, 5, 30),
+    ("earring", "Dea Sidus Earring", 130, 5, 2, 20),
+    ("earring", "Will o' the Wisps", 130, 7, 2, 20),
+    ("ring", "Silver Blossom Ring", 110, 5, 2, 10),
+    ("ring", "Noble Ifia's Ring", 120, 5, 2, 15),
+    ("pendant", "Horntail Necklace", 120, 7, 0, 15),
+    ("pendant", "Chaos Horntail Necklace", 120, 10, 2, 15),
+    ("pendant", "Mechanator Pendant", 120, 10, 1, 15),
+    ("belt", "Golden Clover Belt", 140, 15, 1, 30),
+    ("belt", "Enraged Zakum Belt", 150, 18, 1, 30),
+    ("shoulder", "Royal Black Metal Shoulder", 120, 10, 6, 15),
+    ("pocket", "Stone of Eternal Life", None, 3, 3, 0),
+    ("earring", "Reinforced Gollux Earrings", 140, 12, 6, 30),
+    ("pendant", "Reinforced Engraved Gollux Pendant", 140, 23, 3, 30),
+    ("belt", "Reinforced Engraved Gollux Belt", 140, 30, 20, 30),
+]
+
+
+@pytest.mark.parametrize("slot, name, level, stat, attack, cap", BOSS_SET_ITEMS)
+def test_boss_set_items_match_the_wiki_and_take_their_star_cap(slot, name, level, stat, attack, cap):
+    from itemswap.contribution import contribution, resolve
+
+    where = f"{slot}_1" if slot in ("ring", "pendant") else slot
+    item = catalog.match(name, where, info("Hero"))
+    assert item["level"] == level
+    assert item["base"] == {**dict.fromkeys(("str", "dex", "int", "luk"), stat), **({"att": attack, "matt": attack} if attack else {})}
+    assert resolve({"item": item["id"]}, where)[3] == cap
+    parts = {}
+    contribution(info("Hero"), where, {"item": item["id"], "stars": cap}, parts)
+    assert bool(parts["starforce"]) == bool(cap)
+    if cap:
+        with pytest.raises(ValueError, match=f"at most {cap} stars"):
+            contribution(info("Hero"), where, {"item": item["id"], "stars": cap + 1})
+
+
+def test_every_boss_and_gollux_set_item_can_be_chosen():
+    from utils.payload_data import read_payload_json
+
+    names = {n for i in catalog.database()["items"] for n in [i["name"], *i["aliases"]]}
+    for group in read_payload_json("src/itemswap/data/set_effects.json")["sets"]:
+        if group["kind"] in ("boss", "gollux"):
+            assert set(group["members"]) <= names, group["label"]
+
+
 def test_class_armor_exists_once_per_job_group():
     for name in ("eternal-{}-hat", "faf-{}-top", "eternal-{}-bottom"):
         for job, word in {"warrior": "warrior", "magician": "mage", "archer": "archer", "thief": "thief",

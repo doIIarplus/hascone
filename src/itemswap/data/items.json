@@ -614,6 +614,80 @@
    "note": "Rental from the Red Beryl event (2 days). Listed stats include 20★; flame and potential are fixed."
   },
   {
+   "id": "golden-clover-belt",
+   "source_id": "golden-clover-belt",
+   "name": "Golden Clover Belt",
+   "aliases": [],
+   "slot": "belt",
+   "level": 140,
+   "set": "bossAcc",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 15,
+    "dex": 15,
+    "int": 15,
+    "luk": 15,
+    "att": 1,
+    "matt": 1
+   },
+   "flame": true,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": true,
+   "set_label": "Boss Accessory"
+  },
+  {
+   "id": "reinforced-gollux-belt",
+   "source_id": "reinforced-gollux-belt",
+   "name": "Reinforced Engraved Gollux Belt",
+   "aliases": [],
+   "slot": "belt",
+   "level": 140,
+   "set": "reinforcedGollux",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 30,
+    "dex": 30,
+    "int": 30,
+    "luk": 30,
+    "att": 20,
+    "matt": 20
+   },
+   "flame": true,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": false,
+   "set_label": "Reinforced Gollux"
+  },
+  {
+   "id": "angry-zakum-belt",
+   "source_id": "angry-zakum-belt",
+   "name": "Enraged Zakum Belt",
+   "aliases": [
+    "Angry Zakum's Belt"
+   ],
+   "slot": "belt",
+   "level": 150,
+   "set": "bossAcc",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 18,
+    "dex": 18,
+    "int": 18,
+    "luk": 18,
+    "att": 1,
+    "matt": 1
+   },
+   "flame": true,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": true,
+   "set_label": "Boss Accessory"
+  },
+  {
    "id": "superior-gollux-belt",
    "source_id": "superior-gollux-belt",
    "name": "Superior Engraved Gollux Belt",
@@ -1346,6 +1420,80 @@
     }
    },
    "note": "Rental from the Red Beryl event (2 days). Listed stats include 20★; flame and potential are fixed."
+  },
+  {
+   "id": "dea-sidus",
+   "source_id": "dea-sidus",
+   "name": "Dea Sidus Earring",
+   "aliases": [
+    "Dea Sidus Earrings"
+   ],
+   "slot": "earring",
+   "level": 130,
+   "set": "bossAcc",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 5,
+    "dex": 5,
+    "int": 5,
+    "luk": 5,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": true,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": true,
+   "set_label": "Boss Accessory"
+  },
+  {
+   "id": "will-o-the-wisps",
+   "source_id": "will-o-the-wisps",
+   "name": "Will o' the Wisps",
+   "aliases": [],
+   "slot": "earring",
+   "level": 130,
+   "set": "bossAcc",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 7,
+    "dex": 7,
+    "int": 7,
+    "luk": 7,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": true,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": true,
+   "set_label": "Boss Accessory"
+  },
+  {
+   "id": "reinforced-gollux-earrings",
+   "source_id": "reinforced-gollux-earrings",
+   "name": "Reinforced Gollux Earrings",
+   "aliases": [],
+   "slot": "earring",
+   "level": 140,
+   "set": "reinforcedGollux",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 12,
+    "dex": 12,
+    "int": 12,
+    "luk": 12,
+    "att": 6,
+    "matt": 6
+   },
+   "flame": true,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": false,
+   "set_label": "Reinforced Gollux"
   },
   {
    "id": "superior-gollux-earrings",
@@ -2674,6 +2822,32 @@
    "note": "Rental from the Red Beryl event (2 days). Listed stats include 20★; flame and potential are fixed."
   },
   {
+   "id": "aqua-letter",
+   "source_id": "aqua-letter",
+   "name": "Aquatic Letter Eye Accessory",
+   "aliases": [
+    "Aqua Letter Eye Decoration"
+   ],
+   "slot": "eye",
+   "level": 100,
+   "set": "bossAcc",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 6,
+    "dex": 6,
+    "int": 6,
+    "luk": 6,
+    "att": 1,
+    "matt": 1
+   },
+   "flame": true,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": true,
+   "set_label": "Boss Accessory"
+  },
+  {
    "id": "black-bean-mark",
    "source_id": "black-bean-mark",
    "name": "Black Bean Mark",
@@ -2791,6 +2965,43 @@
    ]
   },
   {
+   "id": "starving-red-wraith",
+   "source_id": "starving-red-wraith",
+   "name": "Sanguinary Spirit",
+   "aliases": [
+    "Starving Blood-Red Wraith"
+   ],
+   "slot": "eye",
+   "level": 250,
+   "set": "radiantBossAcc",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 20,
+    "dex": 20,
+    "int": 20,
+    "luk": 20,
+    "att": 5,
+    "matt": 5
+   },
+   "flame": true,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": true,
+   "set_label": "Brilliant Boss",
+   "addons": [
+    {
+     "id": "exceptional",
+     "label": "Exceptional enhancements",
+     "max": 3,
+     "per": {
+      "allstat": 15,
+      "att": 10
+     }
+    }
+   ]
+  },
+  {
    "id": "red-beryl-face",
    "source_id": null,
    "name": "Red Beryl Face Accessory",
@@ -2850,6 +3061,32 @@
     }
    },
    "note": "Rental from the Red Beryl event (2 days). Listed stats include 20★; flame and potential are fixed."
+  },
+  {
+   "id": "condensed-crystal",
+   "source_id": "condensed-crystal",
+   "name": "Condensed Power Crystal",
+   "aliases": [
+    "Condensed Strength Crystalline"
+   ],
+   "slot": "face",
+   "level": 110,
+   "set": "bossAcc",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 5,
+    "dex": 5,
+    "int": 5,
+    "luk": 5,
+    "att": 5,
+    "matt": 5
+   },
+   "flame": true,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": true,
+   "set_label": "Boss Accessory"
   },
   {
    "id": "twilight-mark",
@@ -4002,6 +4239,80 @@
    "note": "Rental from the Red Beryl event (2 days). Listed stats include 20★; flame and potential are fixed."
   },
   {
+   "id": "cht-pendant",
+   "source_id": "cht-pendant",
+   "name": "Chaos Horntail Necklace",
+   "aliases": [],
+   "slot": "pendant",
+   "level": 120,
+   "set": "bossAcc",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": true,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": false,
+   "set_label": "Boss Accessory"
+  },
+  {
+   "id": "ht-pendant",
+   "source_id": "ht-pendant",
+   "name": "Horntail Necklace",
+   "aliases": [
+    "Horned Tail Necklace"
+   ],
+   "slot": "pendant",
+   "level": 120,
+   "set": "bossAcc",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 7,
+    "dex": 7,
+    "int": 7,
+    "luk": 7
+   },
+   "flame": true,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": false,
+   "set_label": "Boss Accessory"
+  },
+  {
+   "id": "machinator-pendant",
+   "source_id": "machinator-pendant",
+   "name": "Mechanator Pendant",
+   "aliases": [
+    "Machinator Pendant"
+   ],
+   "slot": "pendant",
+   "level": 120,
+   "set": "bossAcc",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 1,
+    "matt": 1
+   },
+   "flame": true,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": true,
+   "set_label": "Boss Accessory"
+  },
+  {
    "id": "daybreak-pendant",
    "source_id": "daybreak-pendant",
    "name": "Daybreak Pendant",
@@ -4048,6 +4359,30 @@
    "starforce": true,
    "flame_advantaged": true,
    "set_label": "Boss Accessory"
+  },
+  {
+   "id": "reinforced-gollux-pendant",
+   "source_id": "reinforced-gollux-pendant",
+   "name": "Reinforced Engraved Gollux Pendant",
+   "aliases": [],
+   "slot": "pendant",
+   "level": 140,
+   "set": "reinforcedGollux",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 23,
+    "dex": 23,
+    "int": 23,
+    "luk": 23,
+    "att": 3,
+    "matt": 3
+   },
+   "flame": true,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": false,
+   "set_label": "Reinforced Gollux"
   },
   {
    "id": "superior-gollux-pendant",
@@ -4154,6 +4489,30 @@
    "starforce": true,
    "flame_advantaged": true,
    "set_label": "Brilliant Boss"
+  },
+  {
+   "id": "hilla-stone",
+   "source_id": "hilla-stone",
+   "name": "Stone of Eternal Life",
+   "aliases": [],
+   "slot": "pocket",
+   "level": null,
+   "set": "bossAcc",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 3,
+    "dex": 3,
+    "int": 3,
+    "luk": 3,
+    "att": 3,
+    "matt": 3
+   },
+   "flame": true,
+   "potential": false,
+   "starforce": false,
+   "flame_advantaged": true,
+   "set_label": "Boss Accessory"
   },
   {
    "id": "phg",
@@ -4440,6 +4799,30 @@
    "wiki": "https://maplestorywiki.net/w/Risk_Taker_Ring"
   },
   {
+   "id": "sbr",
+   "source_id": "sbr",
+   "name": "Silver Blossom Ring",
+   "aliases": [],
+   "slot": "ring",
+   "level": 110,
+   "set": "bossAcc",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 5,
+    "dex": 5,
+    "int": 5,
+    "luk": 5,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": null,
+   "set_label": "Boss Accessory"
+  },
+  {
    "id": "totalling-ring",
    "source_id": null,
    "name": "Totalling Ring",
@@ -4503,6 +4886,32 @@
    },
    "note": "Special skill ring. Its skill level comes from your Scouter profile; pick a level for a candidate.",
    "wiki": "https://maplestorywiki.net/w/Weapon_Jump_S_Ring"
+  },
+  {
+   "id": "elegant-ifia-ring",
+   "source_id": "elegant-ifia-ring",
+   "name": "Noble Ifia's Ring",
+   "aliases": [
+    "Elegant Ifia's Ring"
+   ],
+   "slot": "ring",
+   "level": 120,
+   "set": "bossAcc",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 5,
+    "dex": 5,
+    "int": 5,
+    "luk": 5,
+    "att": 2,
+    "matt": 2
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": null,
+   "set_label": "Boss Accessory"
   },
   {
    "id": "kanna-ring",
@@ -9986,6 +10395,30 @@
    "starforce": true,
    "flame_advantaged": true,
    "set_label": "Eternal"
+  },
+  {
+   "id": "magnus-shoulder",
+   "source_id": "magnus-shoulder",
+   "name": "Royal Black Metal Shoulder",
+   "aliases": [],
+   "slot": "shoulder",
+   "level": 120,
+   "set": "bossAcc",
+   "job": "common",
+   "classes": [],
+   "base": {
+    "str": 10,
+    "dex": 10,
+    "int": 10,
+    "luk": 10,
+    "att": 6,
+    "matt": 6
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": null,
+   "set_label": "Boss Accessory"
   },
   {
    "id": "archer:abs-shoulder",

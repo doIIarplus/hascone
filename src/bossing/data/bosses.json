@@ -1,5 +1,5 @@
 {
- "source": "Intense Power Crystal values for GMS v270 (1 party member, Interactive worlds) from the MapleStory Wiki; Heroic worlds pay five times these values. Boss categories and party limits follow MapleHub's boss tracker. Boss portraits are the in-game Maple Guide art from the MapleStory Wiki.",
+ "source": "Intense Power Crystal values for GMS v273 (1 party member, Interactive worlds) from the MapleStory Wiki; Heroic worlds pay five times these values. Boss categories and party limits follow MapleHub's boss tracker. Boss portraits are the in-game Maple Guide art from the MapleStory Wiki.",
  "heroic_multiplier": 5,
  "bosses": [
   {
@@ -34,7 +34,7 @@
    "base": "Papulatus",
    "difficulty": "Normal",
    "category": "daily",
-   "mesos": 2664500,
+   "mesos": 2131600,
    "party_max": 6,
    "icon": "papulatus"
   },
@@ -52,7 +52,7 @@
    "base": "Magnus",
    "difficulty": "Normal",
    "category": "daily",
-   "mesos": 2592000,
+   "mesos": 2073600,
    "party_max": 6,
    "icon": "magnus"
   },
@@ -62,6 +62,15 @@
    "difficulty": "Normal",
    "category": "daily",
    "mesos": 800000,
+   "party_max": 6,
+   "icon": "hilla"
+  },
+  {
+   "name": "Hard Hilla",
+   "base": "Hilla",
+   "difficulty": "Hard",
+   "category": "daily",
+   "mesos": 2250000,
    "party_max": 6,
    "icon": "hilla"
   },
@@ -169,7 +178,7 @@
    "base": "Von Leon",
    "difficulty": "Hard",
    "category": "daily",
-   "mesos": 2450000,
+   "mesos": 1960000,
    "party_max": 6,
    "icon": "von-leon"
   },
@@ -187,7 +196,7 @@
    "base": "Arkarium",
    "difficulty": "Normal",
    "category": "daily",
-   "mesos": 2520500,
+   "mesos": 2016400,
    "party_max": 6,
    "icon": "arkarium"
   },
@@ -201,40 +210,22 @@
    "icon": "pink-bean"
   },
   {
-   "name": "Easy Cygnus",
-   "base": "Cygnus",
-   "difficulty": "Easy",
-   "category": "weekly",
-   "mesos": 9112500,
+   "name": "Chaos Pink Bean",
+   "base": "Pink Bean",
+   "difficulty": "Chaos",
+   "category": "daily",
+   "mesos": 2560000,
    "party_max": 6,
-   "icon": "cygnus"
+   "icon": "pink-bean"
   },
   {
    "name": "Normal Cygnus",
    "base": "Cygnus",
    "difficulty": "Normal",
-   "category": "weekly",
-   "mesos": 14450000,
+   "category": "daily",
+   "mesos": 2890000,
    "party_max": 6,
    "icon": "cygnus"
-  },
-  {
-   "name": "Hard Hilla",
-   "base": "Hilla",
-   "difficulty": "Hard",
-   "category": "weekly",
-   "mesos": 11250000,
-   "party_max": 6,
-   "icon": "hilla"
-  },
-  {
-   "name": "Chaos Pink Bean",
-   "base": "Pink Bean",
-   "difficulty": "Chaos",
-   "category": "weekly",
-   "mesos": 12800000,
-   "party_max": 6,
-   "icon": "pink-bean"
   },
   {
    "name": "Chaos Crimson Queen",

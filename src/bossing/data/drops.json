@@ -1,5 +1,5 @@
 {
- "source": "Notable boss drops, following MapleHub's diary item list, with in-game names and icons from maplestory.io (GMS v270).",
+ "source": "Notable boss drops, following MapleHub's diary item list, with in-game names and icons from maplestory.io (GMS v270). Bellona's drops are from the MapleStory Wiki; maplestory.io has no v273 data yet, so Bellonaroid's id is a name rather than a game item id.",
  "items": [
   {
    "name": "Berserked",
@@ -276,6 +276,13 @@
   {
    "name": "Berserk Eternal Armor Box",
    "id": 2832969,
+   "boss": "Bellona",
+   "group": "Other",
+   "classes": []
+  },
+  {
+   "name": "Bellonaroid",
+   "id": "bellonaroid",
    "boss": "Bellona",
    "group": "Other",
    "classes": []
