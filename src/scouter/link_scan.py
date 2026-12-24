@@ -102,9 +102,7 @@ def _link_crops(frame, ox, oy, slots):
     return crops, originals
 
 
-def _retry_uncertain(reader, results, originals):
-    # A second mask retains the faint antialiasing of truncated Windows labels.
-    # Retry only uncertain applied rows; keep the confidence/identity checks.
+def _retry_uncertain(reader, results, crops, originals):
     confirmed = set()
     for index, (_, confidence) in enumerate(results):
         if index % 2:
@@ -112,6 +110,8 @@ def _retry_uncertain(reader, results, originals):
             if accepted:
                 confirmed.add(index)
             continue
+        # A second mask retains the faint antialiasing of truncated Windows labels.
+        # The own-link panel is dark, so another mask would only repeat its glyphs.
         if index >= 2 and confidence < 0.97:
             retry_crop = cv2.cvtColor(
                 (originals[index].min(axis=2) > 180).astype("uint8") * 255, cv2.COLOR_GRAY2BGR
@@ -119,11 +119,16 @@ def _retry_uncertain(reader, results, originals):
             retry = list(reader([retry_crop]))[0]
             if retry[1] > confidence:
                 results[index] = retry
+        # A clean truncated name can still score just under 97%. Accept it only
+        # when a differently framed read identifies the same link.
+        results[index], accepted = verify(reader, crops[index], results[index], link_name)
+        if accepted:
+            confirmed.add(index)
     return confirmed
 
 
-def _parse_link_slot(i, name, nc, level, lc, values, equipped, *, confirmed=False):
-    if nc < 0.97 or lc < (0.90 if confirmed else 0.97):
+def _parse_link_slot(i, name, nc, level, lc, values, equipped, *, name_confirmed=False, level_confirmed=False):
+    if nc < (0.90 if name_confirmed else 0.97) or lc < (0.90 if level_confirmed else 0.97):
         raise ReadError(f"Could not confidently read equipped link slot {i + 1}")
     name = link_name(name)
     match = re.fullmatch(r"Lv\.?\s*(\d{1,2})", level.strip(), re.I)
@@ -148,12 +153,15 @@ def read_links(frame, reader):
     slots = [(537, 355)] + [(748 + 183 * col, 355 + 57 * row) for row in range(3) for col in range(4)]
     crops, originals = _link_crops(frame, ox, oy, slots)
     results = list(reader(crops))
-    confirmed = _retry_uncertain(reader, results, originals)
+    confirmed = _retry_uncertain(reader, results, crops, originals)
     values, errors, equipped = {}, [], []
     for i in range(len(slots)):
         (name, nc), (level, lc) = results[i * 2 : i * 2 + 2]
         try:
-            _parse_link_slot(i, name, nc, level, lc, values, equipped, confirmed=i * 2 + 1 in confirmed)
+            _parse_link_slot(
+                i, name, nc, level, lc, values, equipped,
+                name_confirmed=i * 2 in confirmed, level_confirmed=i * 2 + 1 in confirmed,
+            )
         except ReadError as exc:
             errors.append(str(exc))
     # Only a complete scan can prove a link absent. Unknown/occluded rows never

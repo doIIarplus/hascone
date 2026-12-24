@@ -10,17 +10,17 @@
       "skillCore1": {
         "title": "생사여탈",
         "url": "/assets/hexaskill/NightLord_1.png",
-        "english_title": "Arbiter of Fate"
+        "english_title": "Life and Death"
       },
       "skillCore2": {
         "title": "크루셜 어썰트",
         "url": "/assets/hexaskill/NightLord_10.png",
-        "english_title": "Crucial Assault"
+        "english_title": "Deep Strike"
       },
       "skillCore3": {
         "title": "쉐도우 리츄얼",
         "url": "/assets/hexaskill/NightLord_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Shadow Ritual"
       },
       "skillCore4": {
         "title": "미출시",
@@ -45,37 +45,37 @@
       "masteryCore2": {
         "title": "마크 오브 어쌔신 VI",
         "url": "/assets/hexaskill/NightLord_7.png",
-        "english_title": "Mark of Assassin VI"
+        "english_title": "Assassin's Mark VI"
       },
       "masteryCore3": {
         "title": "다크 플레어 VI/쇼다운 챌린지 VI/다크니스 슈리켄",
         "url": "/assets/hexaskill/NightLord_8.png",
-        "english_title": "Dark Flare VI/Showdown Challenge VI/Darkness Shuriken"
+        "english_title": "Dark Flare VI/Showdown VI/Darkness Shuriken"
       },
       "masteryCore4": {
         "title": "써든레이드 VI/포 시즌 VI",
         "url": "/assets/hexaskill/NightLord_9.png",
-        "english_title": "Sudden Raid VI/Four Seasons VI"
+        "english_title": "Sudden Raid VI/Death Star VI"
       },
       "reinCore1": {
         "title": "스프레드 스로우",
         "url": "/assets/hexaskill/NightLord_3.png",
-        "english_title": "Spread Throw"
+        "english_title": "Throwing Star Barrage"
       },
       "reinCore2": {
         "title": "풍마수리검",
         "url": "/assets/hexaskill/NightLord_4.png",
-        "english_title": "Fuma Shuriken"
+        "english_title": "Shurrikane"
       },
       "reinCore3": {
         "title": "다크로드의 비전서",
         "url": "/assets/hexaskill/NightLord_5.png",
-        "english_title": "Dark Lord's Secret Scroll"
+        "english_title": "Dark Lord's Omen"
       },
       "reinCore4": {
         "title": "스로우 블래스팅",
         "url": "/assets/hexaskill/NightLord_6.png",
-        "english_title": "Explosive Shuriken"
+        "english_title": "Throw Blasting"
       },
       "generalCore3": {
         "title": "얼티밋 다크 사이트 VI",
@@ -120,7 +120,7 @@
       "skillCore3": {
         "title": "싱귤래러티 스로우",
         "url": "/assets/hexaskill/NightWalker_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Umbral Throw"
       },
       "skillCore4": {
         "title": "미출시",
@@ -140,7 +140,7 @@
       "masteryCore1": {
         "title": "퀸터플 스로우 VI",
         "url": "/assets/hexaskill/NightWalker_2.png",
-        "english_title": "Quintuple Toss VI"
+        "english_title": "Quintuple Star VI"
       },
       "masteryCore2": {
         "title": "쉐도우 배트 VI/래버너스 배트 VI",
@@ -165,7 +165,7 @@
       "reinCore2": {
         "title": "쉐도우 서번트 익스텐드",
         "url": "/assets/hexaskill/NightWalker_4.png",
-        "english_title": "Steadfast Shadow"
+        "english_title": "Greater Dark Servant"
       },
       "reinCore3": {
         "title": "쉐도우 바이트",
@@ -180,7 +180,7 @@
       "generalCore3": {
         "title": "시그너스 팔랑크스 VI",
         "url": "/assets/hexaskill/NightWalker_11.png",
-        "english_title": "Cygnus Phalanx VI"
+        "english_title": "Phalanx Charge VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -215,12 +215,12 @@
       "skillCore2": {
         "title": "다크 헬리덤",
         "url": "/assets/hexaskill/DarkKnight_10.png",
-        "english_title": "Dark Helidom"
+        "english_title": "Dark Halidom"
       },
       "skillCore3": {
         "title": "다크니스 오브 그레이스",
         "url": "/assets/hexaskill/DarkKnight_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Darkness's Grace"
       },
       "skillCore4": {
         "title": "미출시",
@@ -245,32 +245,32 @@
       "masteryCore2": {
         "title": "다크 임페일 VI/다크 신서시스 VI",
         "url": "/assets/hexaskill/DarkKnight_7.png",
-        "english_title": "Dark Impale VI/Dark Synthesis VI"
+        "english_title": "Dark Impale VI/Nightshade Explosion VI"
       },
       "masteryCore3": {
         "title": "파이널 어택 VI/비홀더스 리벤지 VI",
         "url": "/assets/hexaskill/DarkKnight_8.png",
-        "english_title": "Final Attack VI/Beholder's Revenge VI"
+        "english_title": "Final Attack VI/Revenge of the Evil Eye VI"
       },
       "masteryCore4": {
         "title": "비홀더 쇼크 VI",
         "url": "/assets/hexaskill/DarkKnight_9.png",
-        "english_title": "Beholder Shock VI"
+        "english_title": "Evil Eye Shock VI"
       },
       "reinCore1": {
         "title": "다크 스피어",
         "url": "/assets/hexaskill/DarkKnight_3.png",
-        "english_title": "Dark Spear"
+        "english_title": "Spear of Darkness"
       },
       "reinCore2": {
         "title": "비홀더 임팩트",
         "url": "/assets/hexaskill/DarkKnight_4.png",
-        "english_title": "Beholder's Impact"
+        "english_title": "Radiant Evil"
       },
       "reinCore3": {
         "title": "피어스 사이클론",
         "url": "/assets/hexaskill/DarkKnight_5.png",
-        "english_title": "Piercing Cyclone"
+        "english_title": "Calamitous Cyclone"
       },
       "reinCore4": {
         "title": "다크니스 오라",
@@ -315,12 +315,12 @@
       "skillCore2": {
         "title": "아메시스틴 인트루젼",
         "url": "/assets/hexaskill/DemonSlayer_10.png",
-        "english_title": "Amethystine Intrusion"
+        "english_title": "Amethystine Incursion"
       },
       "skillCore3": {
         "title": "래쓰 오브 세이튼",
         "url": "/assets/hexaskill/DemonSlayer_12.png",
-        "english_title": "Wrath of Satan"
+        "english_title": "Underworld Wrath"
       },
       "skillCore4": {
         "title": "미출시",
@@ -355,7 +355,7 @@
       "masteryCore4": {
         "title": "서버러스 VI/데모닉 디센트",
         "url": "/assets/hexaskill/DemonSlayer_9.png",
-        "english_title": "Cerburus VI/Demonic Descent"
+        "english_title": "Cerberus Chomp VI/Demonic Plume"
       },
       "reinCore1": {
         "title": "데몬 어웨이크닝",
@@ -365,7 +365,7 @@
       "reinCore2": {
         "title": "요르문간드",
         "url": "/assets/hexaskill/DemonSlayer_4.png",
-        "english_title": "Jormungand"
+        "english_title": "Spirit of Rage"
       },
       "reinCore3": {
         "title": "오르트로스",
@@ -380,7 +380,7 @@
       "generalCore3": {
         "title": "콜 마스테마 VI",
         "url": "/assets/hexaskill/DemonSlayer_11.png",
-        "english_title": "Call Mastema VI"
+        "english_title": "Defender of the Demon VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -415,12 +415,12 @@
       "skillCore2": {
         "title": "레이지본 데어데빌",
         "url": "/assets/hexaskill/DemonAvenger_10.png",
-        "english_title": "Ragebone Daredevil"
+        "english_title": "Rageborne Devil"
       },
       "skillCore3": {
         "title": "래비드 카니지",
         "url": "/assets/hexaskill/DemonAvenger_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Total Carnage"
       },
       "skillCore4": {
         "title": "미출시",
@@ -440,37 +440,37 @@
       "masteryCore1": {
         "title": "실드 체이싱 VI",
         "url": "/assets/hexaskill/DemonAvenger_2.png",
-        "english_title": "Shield Chasing VI"
+        "english_title": "Nether Shield VI"
       },
       "masteryCore2": {
         "title": "익시드 : 엑스큐션 VI",
         "url": "/assets/hexaskill/DemonAvenger_7.png",
-        "english_title": "Exceed : Execution VI"
+        "english_title": "Exceed: Execution VI"
       },
       "masteryCore3": {
         "title": "익시드 : 문라이트 슬래시 VI/오버맥시마이징 익시드",
         "url": "/assets/hexaskill/DemonAvenger_8.png",
-        "english_title": "Exceed : Moonlight Slash VI/Over Maximising Exceed"
+        "english_title": "Exceed: Lunar Slash VI/Maximal Exceed"
       },
       "masteryCore4": {
         "title": "사우전드 소드 VI/인핸스드 익시드 VI",
         "url": "/assets/hexaskill/DemonAvenger_9.png",
-        "english_title": "Thousand Swords VI/Enhanced Exceed VI"
+        "english_title": "Thousand Swords VI/Infernal Exceed VI"
       },
       "reinCore1": {
         "title": "데몬 프렌지",
         "url": "/assets/hexaskill/DemonAvenger_3.png",
-        "english_title": "Demon Frenzy"
+        "english_title": "Demonic Frenzy"
       },
       "reinCore2": {
         "title": "블러드 피스트",
         "url": "/assets/hexaskill/DemonAvenger_4.png",
-        "english_title": "Blood Feast"
+        "english_title": "Demonic Blast"
       },
       "reinCore3": {
         "title": "디멘션 소드",
         "url": "/assets/hexaskill/DemonAvenger_5.png",
-        "english_title": "Dimension Sword"
+        "english_title": "Dimensional Sword"
       },
       "reinCore4": {
         "title": "레버넌트",
@@ -480,7 +480,7 @@
       "generalCore3": {
         "title": "콜 마스테마 VI",
         "url": "/assets/hexaskill/DemonAvenger_11.png",
-        "english_title": "Call Mastema VI"
+        "english_title": "Defender of the Demon VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -515,12 +515,12 @@
       "skillCore2": {
         "title": "야마즈 디크리",
         "url": "/assets/hexaskill/DualBlader_10.png",
-        "english_title": "Yamaz Decree"
+        "english_title": "Yama's Decree"
       },
       "skillCore3": {
         "title": "암영난참",
         "url": "/assets/hexaskill/DualBlader_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Whirlwind of Steel"
       },
       "skillCore4": {
         "title": "미출시",
@@ -545,12 +545,12 @@
       "masteryCore2": {
         "title": "아수라 VI",
         "url": "/assets/hexaskill/DualBlader_7.png",
-        "english_title": "Asura VI"
+        "english_title": "Asura's Anger VI"
       },
       "masteryCore3": {
         "title": "히든 블레이드 VI/생자필멸",
         "url": "/assets/hexaskill/DualBlader_8.png",
-        "english_title": "Hidden Blade VI/inevitable Death"
+        "english_title": "Blade Clone VI/Mortality"
       },
       "masteryCore4": {
         "title": "블레이드 퓨리 VI/써든레이드 VI",
@@ -565,7 +565,7 @@
       "reinCore2": {
         "title": "카르마 퓨리",
         "url": "/assets/hexaskill/DualBlader_4.png",
-        "english_title": "Karmic Fury"
+        "english_title": "Blades of Destiny"
       },
       "reinCore3": {
         "title": "블레이드 토네이도",
@@ -610,17 +610,17 @@
       "skillCore1": {
         "title": "새록새록 꽃누리",
         "url": "/assets/hexaskill/Lara_1.png",
-        "english_title": "Blooming Flower World"
+        "english_title": "Universe in Bloom"
       },
       "skillCore2": {
         "title": "안다미로",
         "url": "/assets/hexaskill/Lara_10.png",
-        "english_title": "Andamiro"
+        "english_title": "Cornucopia"
       },
       "skillCore3": {
         "title": "한아름 아우른 숨결",
         "url": "/assets/hexaskill/Lara_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Harmonious Rhythm"
       },
       "skillCore4": {
         "title": "미출시",
@@ -640,47 +640,47 @@
       "masteryCore1": {
         "title": "정기 뿌리기 VI",
         "url": "/assets/hexaskill/Lara_2.png",
-        "english_title": "Spirit Sprinkling VI"
+        "english_title": "Essence Sprinkle VI"
       },
       "masteryCore2": {
         "title": "용맥 분출 VI/분출 : 너울이는 강 VI/분출 : 돌개바람 VI/분출 : 해돋이 우물 VI",
         "url": "/assets/hexaskill/Lara_7.png",
-        "english_title": "Dragon Vein Eruption VI/Eruption: Rippling River VI/Eruption: Whirlwind VI/Eruption: Sunrise Pond VI"
+        "english_title": "Dragon Vein Eruption VI/Eruption: Heaving River VI/Eruption: Whirlwind VI/Eruption: Sunrise Well VI"
       },
       "masteryCore3": {
         "title": "용맥 흡수 VI/흡수 : 강 웅덩이 물벼락 VI/흡수 : 소소리 바람 VI/흡수 : 햇빛 맹아리 VI",
         "url": "/assets/hexaskill/Lara_8.png",
-        "english_title": "Dragon Vein Absorption VI/Absorption: River Puddle Shower Power VI/Absorption: Sound of Wind VI/Absorption: Sunlight Bud VI"
+        "english_title": "Dragon Vein Absorption VI/Absorption: River Puddle Douse VI/Absorption: Fierce Wind VI/Absorption: Sunlit Grain VI"
       },
       "masteryCore4": {
         "title": "잠 깨우기 VI",
         "url": "/assets/hexaskill/Lara_9.png",
-        "english_title": "Waking Up VI"
+        "english_title": "Wakeup Call VI"
       },
       "reinCore1": {
         "title": "큰 기지개",
         "url": "/assets/hexaskill/Lara_3.png",
-        "english_title": "Elemental Explosion"
+        "english_title": "Big Stretch"
       },
       "reinCore2": {
         "title": "해 강 산 바람",
         "url": "/assets/hexaskill/Lara_4.png",
-        "english_title": "Nature's Wonders"
+        "english_title": "Land's Connection"
       },
       "reinCore3": {
         "title": "용솟음치는 정기",
         "url": "/assets/hexaskill/Lara_5.png",
-        "english_title": "Soaring Spirit"
+        "english_title": "Surging Essence"
       },
       "reinCore4": {
         "title": "산등성이 굽이굽이",
         "url": "/assets/hexaskill/Lara_6.png",
-        "english_title": "Meandering Ridge"
+        "english_title": "Winding Mountain Ridge"
       },
       "generalCore3": {
         "title": "화중군자 VI",
         "url": "/assets/hexaskill/Lara_11.png",
-        "english_title": "Lotus VI"
+        "english_title": "Lotus Flower VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -720,7 +720,7 @@
       "skillCore3": {
         "title": "보이드 오리진",
         "url": "/assets/hexaskill/Lethe_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Devouring Shadow"
       },
       "skillCore4": {
         "title": "미출시",
@@ -810,17 +810,17 @@
       "skillCore1": {
         "title": "창룡파천검 : 승천",
         "url": "/assets/hexaskill/Len_1.png",
-        "english_title": "Blue Dragon Sword: Rising Wave"
+        "english_title": "Rising Azure Dragon: Divided Heavens"
       },
       "skillCore2": {
         "title": "창룡파천검 : 일매낙화 천비인적",
         "url": "/assets/hexaskill/Len_10.png",
-        "english_title": "Blue Dragon Sword : Falling Blossom, Flying Form"
+        "english_title": "Rising Azure Dragon: Heartbound Verse"
       },
       "skillCore3": {
         "title": "창룡파천검 : 만참",
         "url": "/assets/hexaskill/Len_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Rising Azure Dragon: Creation Asunder"
       },
       "skillCore4": {
         "title": "미출시",
@@ -840,47 +840,47 @@
       "masteryCore1": {
         "title": "매화검 본초 : 선참 VI",
         "url": "/assets/hexaskill/Len_2.png",
-        "english_title": "Plum Blossom Sword Base Form: First Slash VI"
+        "english_title": "Plum Blossom Sword: Storm VI"
       },
       "masteryCore2": {
         "title": "망혼검 본초 : 영격 VI/망혼검 2초식 : 연참 VI",
         "url": "/assets/hexaskill/Len_7.png",
-        "english_title": "Lost Soul Sword Base Form: Intercept VI/Lost Soul Sword 2nd Form: Chain Attack VI"
+        "english_title": "Imugi Spirit Sword: Spirit Strike VI/Second Imugi Spirit Sword: Serpent's Fang VI"
       },
       "masteryCore3": {
         "title": "망혼강림 VI/망혼검 절기 : 열지 VI/망혼검 절기 : 망탄 VI/망혼검 절기 : 무량겁 VI",
         "url": "/assets/hexaskill/Len_8.png",
-        "english_title": "Lost Soul Descent VI/Lost Soul Sword Supreme Skill: Earth Splitter VI/Lost Soul Sword Supreme Skill: Ruin Burst VI/Lost Soul Sword Supreme Skill: Boundless Devastation VI"
+        "english_title": "Wish Unending VI/Final Imugi Spirit Sword: Burrowing Earth VI/Final Imugi Spirit Sword: Ravenous Spirit VI/Final Imugi Spirit Sword: Years Uncounted VI"
       },
       "masteryCore4": {
         "title": "매화검 2초식 : 쇄매 VI/매화검 3초식 : 예인 VI",
         "url": "/assets/hexaskill/Len_9.png",
-        "english_title": "Plum Blossom Sword 2nd Form: Deadly Petals VI/Plum Blossom Sword 3rd Form: Artful Blade VI"
+        "english_title": "Second Plum Blossom Sword: Raining Blossoms VI/Third Plum Blossom Sword: Riotous Heart VI"
       },
       "reinCore1": {
         "title": "매화검 절기 : 만리향",
         "url": "/assets/hexaskill/Len_3.png",
-        "english_title": "Plum Blossom Sword Supreme Skill: Thousand-Mile Fragrance"
+        "english_title": "Final Plum Blossom Sword: Thousand Blossom Flurry"
       },
       "reinCore2": {
         "title": "망혼각성",
         "url": "/assets/hexaskill/Len_4.png",
-        "english_title": "Lost Soul Awakening"
+        "english_title": "Soul Immeasurable"
       },
       "reinCore3": {
         "title": "매화검 절기 : 섬무",
         "url": "/assets/hexaskill/Len_5.png",
-        "english_title": "Plum Blossom Sword Supreme Skill: Concentrated Force"
+        "english_title": "Final Plum Blossom Sword: Dancing Annihilation"
       },
       "reinCore4": {
         "title": "망혼검 절기 : 심검",
         "url": "/assets/hexaskill/Len_6.png",
-        "english_title": "Lost Soul Sword Supreme Skill: Mind Blade"
+        "english_title": "Final Imugi Spirit Sword: Blade of the Unbound Heart"
       },
       "generalCore3": {
         "title": "화중군자 VI",
         "url": "/assets/hexaskill/Len_11.png",
-        "english_title": "Lotus VI"
+        "english_title": "Lotus Flower VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -920,7 +920,7 @@
       "skillCore3": {
         "title": "앱솔루트 스페이스",
         "url": "/assets/hexaskill/Luminous_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Absolute Gravity"
       },
       "skillCore4": {
         "title": "미출시",
@@ -950,7 +950,7 @@
       "masteryCore3": {
         "title": "아포칼립스 VI/이터널 라이트니스",
         "url": "/assets/hexaskill/Luminous_8.png",
-        "english_title": "Apocalypse VI/Eternal Lightness"
+        "english_title": "Apocalypse VI/Eternal Light"
       },
       "masteryCore4": {
         "title": "트와일라잇 노바 VI",
@@ -960,17 +960,17 @@
       "reinCore1": {
         "title": "진리의 문",
         "url": "/assets/hexaskill/Luminous_3.png",
-        "english_title": "The Gate of Truth"
+        "english_title": "Gate of Light"
       },
       "reinCore2": {
         "title": "퍼니싱 리소네이터",
         "url": "/assets/hexaskill/Luminous_4.png",
-        "english_title": "Punishing Resonator"
+        "english_title": "Aether Conduit"
       },
       "reinCore3": {
         "title": "빛과 어둠의 세례",
         "url": "/assets/hexaskill/Luminous_5.png",
-        "english_title": "Equinox Exorcism"
+        "english_title": "Baptism of Light and Darkness"
       },
       "reinCore4": {
         "title": "리버레이션 오브",
@@ -980,7 +980,7 @@
       "generalCore3": {
         "title": "프리드의 가호 VI",
         "url": "/assets/hexaskill/Luminous_11.png",
-        "english_title": "Freud's Protection VI"
+        "english_title": "Freud's Wisdom VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -1015,12 +1015,12 @@
       "skillCore2": {
         "title": "엘리멘탈 스피릿",
         "url": "/assets/hexaskill/Mercedes_10.png",
-        "english_title": "Elemental Spirit"
+        "english_title": "Primeval Spirits"
       },
       "skillCore3": {
         "title": "베리안 서지",
         "url": "/assets/hexaskill/Mercedes_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Glory of Belit/Stampede of Belit"
       },
       "skillCore4": {
         "title": "미출시",
@@ -1040,12 +1040,12 @@
       "masteryCore1": {
         "title": "이슈타르의 링 VI",
         "url": "/assets/hexaskill/Mercedes_2.png",
-        "english_title": "Ishtar’s Ring VI"
+        "english_title": "Ishtar's Ring VI"
       },
       "masteryCore2": {
         "title": "리프 토네이도VI/레전드리 스피어 VI/래쓰 오브 엔릴VI",
         "url": "/assets/hexaskill/Mercedes_7.png",
-        "english_title": "Leaf Tornado VI/Spikes Royale VI/Wrath of Enreal VI"
+        "english_title": "Leaf Tornado VI/Spikes Royale VI/Wrath of Enlil VI"
       },
       "masteryCore3": {
         "title": "유니콘 스파이크 VI/거스트 다이브 VI/스트라이크 듀얼샷 VI",
@@ -1060,27 +1060,27 @@
       "reinCore1": {
         "title": "엘리멘탈 고스트",
         "url": "/assets/hexaskill/Mercedes_3.png",
-        "english_title": "Elemental Ghost"
+        "english_title": "Spirit of Elluel"
       },
       "reinCore2": {
         "title": "실피디아",
         "url": "/assets/hexaskill/Mercedes_4.png",
-        "english_title": "Sylvidia"
+        "english_title": "Sylvidia's Flight"
       },
       "reinCore3": {
         "title": "이르칼라의 숨결",
         "url": "/assets/hexaskill/Mercedes_5.png",
-        "english_title": "Irkala's Breath"
+        "english_title": "Irkalla's Wrath"
       },
       "reinCore4": {
         "title": "로얄 나이츠",
         "url": "/assets/hexaskill/Mercedes_6.png",
-        "english_title": "Royal Rumble"
+        "english_title": "Royal Knights"
       },
       "generalCore3": {
         "title": "프리드의 가호 VI",
         "url": "/assets/hexaskill/Mercedes_11.png",
-        "english_title": "Freud's Protection VI"
+        "english_title": "Freud's Wisdom VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -1115,12 +1115,12 @@
       "skillCore2": {
         "title": "메탈아머 : 익스터미네이션",
         "url": "/assets/hexaskill/Mechanic_10.png",
-        "english_title": "Metal Armor"
+        "english_title": "Mechanized Extinction"
       },
       "skillCore3": {
         "title": "버스터 스테이션",
         "url": "/assets/hexaskill/Mechanic_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Barrage Base"
       },
       "skillCore4": {
         "title": "미출시",
@@ -1140,37 +1140,37 @@
       "masteryCore1": {
         "title": "매시브 파이어 : SPLASH-F VI/IRON-B VI",
         "url": "/assets/hexaskill/Mechanic_2.png",
-        "english_title": "Massive Fire: SPLASH-F VI/IRON-B VI"
+        "english_title": "Heavy Salvo Plus VI/AP Salvo Plus VI"
       },
       "masteryCore2": {
         "title": "호밍 미사일 VI",
         "url": "/assets/hexaskill/Mechanic_7.png",
-        "english_title": "Homing Missile VI"
+        "english_title": "Homing Beacon VI"
       },
       "masteryCore3": {
         "title": "디스토션 필드 VI",
         "url": "/assets/hexaskill/Mechanic_8.png",
-        "english_title": "Distortion Field VI"
+        "english_title": "Distortion Bomb VI"
       },
       "masteryCore4": {
         "title": "로봇 런처 : RM7 VI/마그네틱 필드 VI/로봇 팩토리 : RM1 VI",
         "url": "/assets/hexaskill/Mechanic_9.png",
-        "english_title": "Robot Launcher: RM7 VI/Rock 'n Shock VI/Robo Factory: RM1 VI"
+        "english_title": "Robo Launcher RM7 VI/Rock 'n Shock VI/Bots 'n Tots VI"
       },
       "reinCore1": {
         "title": "멀티플 옵션 : M-FL",
         "url": "/assets/hexaskill/Mechanic_3.png",
-        "english_title": "Multiple Options: M-FL"
+        "english_title": "Doomsday Device"
       },
       "reinCore2": {
         "title": "마이크로 미사일 컨테이너",
         "url": "/assets/hexaskill/Mechanic_4.png",
-        "english_title": "Micro Missile Container"
+        "english_title": "Mobile Missile Battery"
       },
       "reinCore3": {
         "title": "메탈아머 전탄발사",
         "url": "/assets/hexaskill/Mechanic_5.png",
-        "english_title": "All Metal Armor Missile Launch"
+        "english_title": "Full Metal Barrage"
       },
       "reinCore4": {
         "title": "메카 캐리어",
@@ -1180,7 +1180,7 @@
       "generalCore3": {
         "title": "레지스탕스 라인 인팬트리 VI",
         "url": "/assets/hexaskill/Mechanic_11.png",
-        "english_title": "Resistance Line Infantry VI"
+        "english_title": "Resistance Infantry VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -1210,17 +1210,17 @@
       "skillCore1": {
         "title": "듀란달",
         "url": "/assets/hexaskill/Mikhail_1.png",
-        "english_title": "Durandal"
+        "english_title": "Durendal"
       },
       "skillCore2": {
         "title": "나이트 임모탈스",
         "url": "/assets/hexaskill/Mikhail_10.png",
-        "english_title": "Knight Immortals"
+        "english_title": "Knights Immortal"
       },
       "skillCore3": {
         "title": "레디언스 오브 발러",
         "url": "/assets/hexaskill/Mikhail_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Radiant Valor"
       },
       "skillCore4": {
         "title": "미출시",
@@ -1250,7 +1250,7 @@
       "masteryCore3": {
         "title": "인스톨 실드 VI/데들리 차지 VI",
         "url": "/assets/hexaskill/Mikhail_8.png",
-        "english_title": "Shield Installation VI/Deadly Charge VI"
+        "english_title": "Install Shield VI/Charging Light VI"
       },
       "masteryCore4": {
         "title": "오펜시브 디펜스 VI/파이널 어택 VI/소울 마제스티 VI",
@@ -1260,17 +1260,17 @@
       "reinCore1": {
         "title": "로 아이아스",
         "url": "/assets/hexaskill/Mikhail_3.png",
-        "english_title": "Rho Aias"
+        "english_title": "Shield of Light"
       },
       "reinCore2": {
         "title": "클라우 솔라스",
         "url": "/assets/hexaskill/Mikhail_4.png",
-        "english_title": "Claimh Solais"
+        "english_title": "Sword of Light"
       },
       "reinCore3": {
         "title": "소드 오브 소울 라이트",
         "url": "/assets/hexaskill/Mikhail_5.png",
-        "english_title": "Sword of Soul Light"
+        "english_title": "Radiant Soul"
       },
       "reinCore4": {
         "title": "라이트 오브 커리지",
@@ -1280,7 +1280,7 @@
       "generalCore3": {
         "title": "시그너스 팔랑크스 VI",
         "url": "/assets/hexaskill/Mikhail_11.png",
-        "english_title": "Cygnus Phalanx VI"
+        "english_title": "Phalanx Charge VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -1310,7 +1310,7 @@
       "skillCore1": {
         "title": "리버레이트 넵투누스",
         "url": "/assets/hexaskill/Viper_1.png",
-        "english_title": "Liberate Neptunes"
+        "english_title": "Unleash Neptunus"
       },
       "skillCore2": {
         "title": "헤이메이커",
@@ -1320,7 +1320,7 @@
       "skillCore3": {
         "title": "넵투누스 어드밴트",
         "url": "/assets/hexaskill/Viper_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Advent of Scylla"
       },
       "skillCore4": {
         "title": "미출시",
@@ -1345,12 +1345,12 @@
       "masteryCore2": {
         "title": "씨 서펜트 VI/씨 서펜트 인레이지VI/씨 서펜트 버스트VI/전함 노틸러스 VI",
         "url": "/assets/hexaskill/Viper_7.png",
-        "english_title": "Sea Serpent VI/Sea Serpent Enrage VI/Sea Serpent Burst VI/Nautilus Strike VI"
+        "english_title": "Sea Serpent VI/Sea Serpent's Rage VI/Sea Serpent Burst VI/Nautilus Strike VI"
       },
       "masteryCore3": {
         "title": "서펜트 스톤 VI",
         "url": "/assets/hexaskill/Viper_8.png",
-        "english_title": "Serpent Stone VI"
+        "english_title": "Serpent Scale VI"
       },
       "masteryCore4": {
         "title": "훅 봄버 VI",
@@ -1365,12 +1365,12 @@
       "reinCore2": {
         "title": "서펜트 스크류",
         "url": "/assets/hexaskill/Viper_4.png",
-        "english_title": "Serpent Screw"
+        "english_title": "Lord of the Deep"
       },
       "reinCore3": {
         "title": "퓨리어스 차지",
         "url": "/assets/hexaskill/Viper_5.png",
-        "english_title": "Furious Charge"
+        "english_title": "Serpent Vortex"
       },
       "reinCore4": {
         "title": "하울링 피스트",
@@ -1380,7 +1380,7 @@
       "generalCore3": {
         "title": "파이렛 플래그 VI",
         "url": "/assets/hexaskill/Viper_11.png",
-        "english_title": "Pirate Flag VI"
+        "english_title": "Pirate's Banner VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -1410,17 +1410,17 @@
       "skillCore1": {
         "title": "크림슨 팩텀",
         "url": "/assets/hexaskill/BattleMage_1.png",
-        "english_title": "Crimson Factum"
+        "english_title": "Crimson Pact"
       },
       "skillCore2": {
         "title": "글루미 오라",
         "url": "/assets/hexaskill/BattleMage_10.png",
-        "english_title": "Gloomy Aura"
+        "english_title": "Duskbound Aura"
       },
       "skillCore3": {
         "title": "모티스 엣지",
         "url": "/assets/hexaskill/BattleMage_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Mortis Edge"
       },
       "skillCore4": {
         "title": "미출시",
@@ -1440,12 +1440,12 @@
       "masteryCore1": {
         "title": "데스 VI",
         "url": "/assets/hexaskill/BattleMage_2.png",
-        "english_title": "Death VI"
+        "english_title": "Condemnation VI"
       },
       "masteryCore2": {
         "title": "피니쉬 블로우 VI/배틀킹 바 VI",
         "url": "/assets/hexaskill/BattleMage_7.png",
-        "english_title": "Finishing Blow VI/Battle King Bar VI"
+        "english_title": "Finishing Blow VI/Sweeping Staff VI"
       },
       "masteryCore3": {
         "title": "다크 라이트닝 VI",
@@ -1460,17 +1460,17 @@
       "reinCore1": {
         "title": "유니온 오라",
         "url": "/assets/hexaskill/BattleMage_3.png",
-        "english_title": "Union Aura"
+        "english_title": "Aura Scythe"
       },
       "reinCore2": {
         "title": "블랙 매직 알터",
         "url": "/assets/hexaskill/BattleMage_4.png",
-        "english_title": "Black Magic Altar"
+        "english_title": "Altar of Annihilation"
       },
       "reinCore3": {
         "title": "그림 리퍼",
         "url": "/assets/hexaskill/BattleMage_5.png",
-        "english_title": "Grim Reaper"
+        "english_title": "Grim Harvest"
       },
       "reinCore4": {
         "title": "어비셜 라이트닝",
@@ -1480,7 +1480,7 @@
       "generalCore3": {
         "title": "레지스탕스 라인 인팬트리 VI",
         "url": "/assets/hexaskill/BattleMage_11.png",
-        "english_title": "Resistance Line Infantry VI"
+        "english_title": "Resistance Infantry VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -1510,17 +1510,17 @@
       "skillCore1": {
         "title": "어센던트 셰이드",
         "url": "/assets/hexaskill/Bowmaster_1.png",
-        "english_title": "Ascendent Shade"
+        "english_title": "Ascendant Shadow"
       },
       "skillCore2": {
         "title": "포인트 제로",
         "url": "/assets/hexaskill/Bowmaster_10.png",
-        "english_title": "Point Zero"
+        "english_title": "Flashpoint"
       },
       "skillCore3": {
         "title": "아이 오브 아퀼라",
         "url": "/assets/hexaskill/Bowmaster_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Eye of Aquila"
       },
       "skillCore4": {
         "title": "미출시",
@@ -1545,7 +1545,7 @@
       "masteryCore2": {
         "title": "애로우 플래터 VI/언카운터블 애로우 VI",
         "url": "/assets/hexaskill/Bowmaster_7.png",
-        "english_title": "Arrow Platter VI/Uncountable Arrow VI"
+        "english_title": "Arrow Blaster VI/Arrow Stream VI"
       },
       "masteryCore3": {
         "title": "퀴버 카트리지 VI/피닉스 VI/엑스트라 퀴버 카트리지",
@@ -1555,22 +1555,22 @@
       "masteryCore4": {
         "title": "플레시 미라주 VI/윈드 오브 프레이 VI",
         "url": "/assets/hexaskill/Bowmaster_9.png",
-        "english_title": "Flash Mirage VI/Wind of Fray VI"
+        "english_title": "Speed Mirage VI/Gritty Gust VI"
       },
       "reinCore1": {
         "title": "애로우 레인",
         "url": "/assets/hexaskill/Bowmaster_3.png",
-        "english_title": "Arrow Rain"
+        "english_title": "Storm of Arrows"
       },
       "reinCore2": {
         "title": "잔영의 시",
         "url": "/assets/hexaskill/Bowmaster_4.png",
-        "english_title": "Illusionary Shot"
+        "english_title": "Inhuman Speed"
       },
       "reinCore3": {
         "title": "퀴버 풀버스트",
         "url": "/assets/hexaskill/Bowmaster_5.png",
-        "english_title": "Full Burst Quiver"
+        "english_title": "Quiver Barrage"
       },
       "reinCore4": {
         "title": "실루엣 미라주",
@@ -1580,7 +1580,7 @@
       "generalCore3": {
         "title": "이볼브 VI",
         "url": "/assets/hexaskill/Bowmaster_11.png",
-        "english_title": "Avian Awakening VI"
+        "english_title": "Fury of the Wild VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -1615,12 +1615,12 @@
       "skillCore2": {
         "title": "뱅가드 임팩트",
         "url": "/assets/hexaskill/Blaster_10.png",
-        "english_title": "Vanguard Impact"
+        "english_title": "Vanguard Strike"
       },
       "skillCore3": {
         "title": "오버히트 펀치",
         "url": "/assets/hexaskill/Blaster_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Overheat Punch"
       },
       "skillCore4": {
         "title": "미출시",
@@ -1640,47 +1640,47 @@
       "masteryCore1": {
         "title": "매그넘 펀치 VI/더블 팡 VI",
         "url": "/assets/hexaskill/Blaster_2.png",
-        "english_title": "Magnum Drive VI/Double Drive VI"
+        "english_title": "Magnum Punch VI/Double Blast VI"
       },
       "masteryCore2": {
         "title": "릴리즈 파일 벙커 VI",
         "url": "/assets/hexaskill/Blaster_7.png",
-        "english_title": "Release Pile Bunker VI"
+        "english_title": "Bunker Buster Explosion VI"
       },
       "masteryCore3": {
         "title": "리볼빙 캐논 마스터리 VI/해머 스매시 VI/쇼크 웨이브 펀치 VI",
         "url": "/assets/hexaskill/Blaster_8.png",
-        "english_title": "Overheat VI/Charging Arm: Smash VI/Shockwave Drive VI"
+        "english_title": "Revolving Cannon Mastery VI/Hammer Smash VI/Shotgun Punch VI"
       },
       "masteryCore4": {
         "title": "리볼빙 캐논 VI/허리케인 믹서 VI",
         "url": "/assets/hexaskill/Blaster_9.png",
-        "english_title": "Revolving Gauntlet VI/Hurricane Blaster VI"
+        "english_title": "Revolving Cannon VI/Ballistic Hurricane VI"
       },
       "reinCore1": {
         "title": "벙커 버스터",
         "url": "/assets/hexaskill/Blaster_3.png",
-        "english_title": "Bunker Buster"
+        "english_title": "Rocket Punch"
       },
       "reinCore2": {
         "title": "발칸 펀치",
         "url": "/assets/hexaskill/Blaster_4.png",
-        "english_title": "Vulcan Punch"
+        "english_title": "Gatling Punch"
       },
       "reinCore3": {
         "title": "버닝 브레이커",
         "url": "/assets/hexaskill/Blaster_5.png",
-        "english_title": "Burning Breaker"
+        "english_title": "Bullet Blast"
       },
       "reinCore4": {
         "title": "애프터이미지 쇼크",
         "url": "/assets/hexaskill/Blaster_6.png",
-        "english_title": "Phantasmal Wave"
+        "english_title": "Afterimage Shock"
       },
       "generalCore3": {
         "title": "레지스탕스 라인 인팬트리 VI",
         "url": "/assets/hexaskill/Blaster_11.png",
-        "english_title": "Resistance Line Infantry VI"
+        "english_title": "Resistance Infantry VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -1715,12 +1715,12 @@
       "skillCore2": {
         "title": "커맨드 오브 헤븐",
         "url": "/assets/hexaskill/Bishop_10.png",
-        "english_title": "Command of Heaven"
+        "english_title": "Commandment of Heaven"
       },
       "skillCore3": {
         "title": "엔젤스 플레지",
         "url": "/assets/hexaskill/Bishop_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Vow of Angels"
       },
       "skillCore4": {
         "title": "미출시",
@@ -1750,7 +1750,7 @@
       "masteryCore3": {
         "title": "엔젤릭 터치 VI/파운틴 포 엔젤 VI/바하뮤트 VI",
         "url": "/assets/hexaskill/Bishop_8.png",
-        "english_title": "Angelic Touch VI/Fountain for Angel VI/Bahamut VI"
+        "english_title": "Angelic Wrath VI/Fountain of Vengeance VI/Bahamut VI"
       },
       "masteryCore4": {
         "title": "제네시스 VI/헤븐즈 도어 VI",
@@ -1760,12 +1760,12 @@
       "reinCore1": {
         "title": "프레이",
         "url": "/assets/hexaskill/Bishop_3.png",
-        "english_title": "Pray"
+        "english_title": "Benediction"
       },
       "reinCore2": {
         "title": "엔젤 오브 리브라",
         "url": "/assets/hexaskill/Bishop_4.png",
-        "english_title": "Angel of Libra"
+        "english_title": "Angel of Balance"
       },
       "reinCore3": {
         "title": "피스메이커",
@@ -1780,7 +1780,7 @@
       "generalCore3": {
         "title": "아르카나 오버라이드 VI",
         "url": "/assets/hexaskill/Bishop_11.png",
-        "english_title": "Arcana Override VI"
+        "english_title": "Arcane Overdrive VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -1820,7 +1820,7 @@
       "skillCore3": {
         "title": "무아지경",
         "url": "/assets/hexaskill/Shadower_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Silent Void"
       },
       "skillCore4": {
         "title": "미출시",
@@ -1855,7 +1855,7 @@
       "masteryCore4": {
         "title": "써든 레이드 VI/베일 오브 섀도우 VI/커버트 쉐도우",
         "url": "/assets/hexaskill/Shadower_9.png",
-        "english_title": "Sudden Raid VI/Shadow Veil VI/Coveted Shadow"
+        "english_title": "Sudden Raid VI/Shadow Veil VI/Covert Edge"
       },
       "reinCore1": {
         "title": "쉐도우 어썰트",
@@ -1865,7 +1865,7 @@
       "reinCore2": {
         "title": "절개",
         "url": "/assets/hexaskill/Shadower_4.png",
-        "english_title": "Eviscerate"
+        "english_title": "Trickblade"
       },
       "reinCore3": {
         "title": "소닉 블로우",
@@ -1875,7 +1875,7 @@
       "reinCore4": {
         "title": "멸귀참영진",
         "url": "/assets/hexaskill/Shadower_6.png",
-        "english_title": "72 Transformations"
+        "english_title": "Slash Shadow Formation"
       },
       "generalCore3": {
         "title": "얼티밋 다크 사이트 VI",
@@ -1920,7 +1920,7 @@
       "skillCore3": {
         "title": "셀레스티얼 클리브",
         "url": "/assets/hexaskill/SoulMaster_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Celestial Cleave"
       },
       "skillCore4": {
         "title": "미출시",
@@ -1940,7 +1940,7 @@
       "masteryCore1": {
         "title": "솔라 슬래시 VI/루나 디바이드 VI",
         "url": "/assets/hexaskill/SoulMaster_2.png",
-        "english_title": "Solar Slash VI/Lunar Divide VI"
+        "english_title": "Solar Slash VI/Luna Divide VI"
       },
       "masteryCore2": {
         "title": "코스믹 샤워 VI",
@@ -1955,7 +1955,7 @@
       "masteryCore4": {
         "title": "솔루나 슬래시 VI/솔루나 파워 II",
         "url": "/assets/hexaskill/SoulMaster_9.png",
-        "english_title": "Soluna's Slash VI/Soluna Power II"
+        "english_title": "Equinox Slash VI/Equinox Power II"
       },
       "reinCore1": {
         "title": "코스모스",
@@ -1965,7 +1965,7 @@
       "reinCore2": {
         "title": "엘리시온",
         "url": "/assets/hexaskill/SoulMaster_4.png",
-        "english_title": "Elysion"
+        "english_title": "Rift of Damnation"
       },
       "reinCore3": {
         "title": "소울 이클립스",
@@ -1975,12 +1975,12 @@
       "reinCore4": {
         "title": "플레어 슬래시",
         "url": "/assets/hexaskill/SoulMaster_6.png",
-        "english_title": "Solar Slash"
+        "english_title": "Flare Slash"
       },
       "generalCore3": {
         "title": "시그너스 팔랑크스 VI",
         "url": "/assets/hexaskill/SoulMaster_11.png",
-        "english_title": "Cygnus Phalanx VI"
+        "english_title": "Phalanx Charge VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -2010,17 +2010,17 @@
       "skillCore1": {
         "title": "뇌명벽해파",
         "url": "/assets/hexaskill/Striker_1.png",
-        "english_title": "Thunderstorm Sea Wave"
+        "english_title": "Thunder Wall Sea Wave"
       },
       "skillCore2": {
         "title": "질도섬멸",
         "url": "/assets/hexaskill/Striker_10.png",
-        "english_title": "Wave of Destruction"
+        "english_title": "Annihilating Rush"
       },
       "skillCore3": {
         "title": "해황폭쇄",
         "url": "/assets/hexaskill/Striker_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Sea Emperor Smash"
       },
       "skillCore4": {
         "title": "미출시",
@@ -2040,47 +2040,47 @@
       "masteryCore1": {
         "title": "섬멸 VI",
         "url": "/assets/hexaskill/Striker_2.png",
-        "english_title": "Annihilation VI/Lightning Strike"
+        "english_title": "Annihilate VI/Thunder Bolt"
       },
       "masteryCore2": {
         "title": "벽력 VI",
         "url": "/assets/hexaskill/Striker_7.png",
-        "english_title": "Bolt Anchor VI"
+        "english_title": "Thunderbolt VI"
       },
       "masteryCore3": {
         "title": "태풍 VI/해신강림 VI",
         "url": "/assets/hexaskill/Striker_8.png",
-        "english_title": "Advanced Whirlwind VI/Tidal Wave VI"
+        "english_title": "Typhoon VI/Deep Rising VI"
       },
       "masteryCore4": {
         "title": "해파 VI/해신강체",
         "url": "/assets/hexaskill/Striker_9.png",
-        "english_title": "Sea Wave VI/Shield of the Sea God"
+        "english_title": "Sea Wave VI/Deep Reinforcement"
       },
       "reinCore1": {
         "title": "신뇌합일",
         "url": "/assets/hexaskill/Striker_3.png",
-        "english_title": "Lightning in Unity"
+        "english_title": "Lightning Cascade"
       },
       "reinCore2": {
         "title": "교아탄",
         "url": "/assets/hexaskill/Striker_4.png",
-        "english_title": "Shark Missile"
+        "english_title": "Shark Torpedo"
       },
       "reinCore3": {
         "title": "뇌신창격",
         "url": "/assets/hexaskill/Striker_5.png",
-        "english_title": "Blitz Lance Attack"
+        "english_title": "Lightning God Spear Strike"
       },
       "reinCore4": {
         "title": "창뇌연격",
         "url": "/assets/hexaskill/Striker_6.png",
-        "english_title": "Relentless Fury"
+        "english_title": "Lightning Spear Multistrike"
       },
       "generalCore3": {
         "title": "시그너스 팔랑크스 VI",
         "url": "/assets/hexaskill/Striker_11.png",
-        "english_title": "Cygnus Phalanx VI"
+        "english_title": "Phalanx Charge VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -2115,12 +2115,12 @@
       "skillCore2": {
         "title": "페이탈 트리거",
         "url": "/assets/hexaskill/Marksman_10.png",
-        "english_title": "Final Trigger"
+        "english_title": "Fatal Trigger"
       },
       "skillCore3": {
         "title": "리썰 퍼니셔",
         "url": "/assets/hexaskill/Marksman_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Lethal Barrage"
       },
       "skillCore4": {
         "title": "미출시",
@@ -2145,42 +2145,42 @@
       "masteryCore2": {
         "title": "피어싱 VI",
         "url": "/assets/hexaskill/Marksman_7.png",
-        "english_title": "Piercing VI"
+        "english_title": "Piercing Arrow VI"
       },
       "masteryCore3": {
         "title": "프리져 VI/볼트 스위프트 VI",
         "url": "/assets/hexaskill/Marksman_8.png",
-        "english_title": "Frostprey VI/Bolt Flash VI"
+        "english_title": "Frostprey VI/Bolt Burst VI"
       },
       "masteryCore4": {
         "title": "파이널 어택 VI/롱 레인지 트루샷 VI",
         "url": "/assets/hexaskill/Marksman_9.png",
-        "english_title": "Final Attack VI/Long Range True Shot VI"
+        "english_title": "Final Attack VI/High Speed Shot VI"
       },
       "reinCore1": {
         "title": "트루 스나이핑",
         "url": "/assets/hexaskill/Marksman_3.png",
-        "english_title": "True Snipe"
+        "english_title": "Perfect Shot"
       },
       "reinCore2": {
         "title": "스플릿 애로우",
         "url": "/assets/hexaskill/Marksman_4.png",
-        "english_title": "Split Arrow"
+        "english_title": "Split Shot"
       },
       "reinCore3": {
         "title": "차지드 애로우",
         "url": "/assets/hexaskill/Marksman_5.png",
-        "english_title": "Charged Arrow"
+        "english_title": "Surge Bolt"
       },
       "reinCore4": {
         "title": "리피팅 크로스보우 카트리지",
         "url": "/assets/hexaskill/Marksman_6.png",
-        "english_title": "Piercing Cartridge"
+        "english_title": "Repeating Crossbow Cartridge"
       },
       "generalCore3": {
         "title": "이볼브 VI",
         "url": "/assets/hexaskill/Marksman_11.png",
-        "english_title": "Avian Awakening VI"
+        "english_title": "Fury of the Wild VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -2220,7 +2220,7 @@
       "skillCore3": {
         "title": "에테르 뤼페",
         "url": "/assets/hexaskill/Adele_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Aether Torrent"
       },
       "skillCore4": {
         "title": "미출시",
@@ -2240,22 +2240,22 @@
       "masteryCore1": {
         "title": "디바이드 VI/샤드 VI/원더 VI",
         "url": "/assets/hexaskill/Adele_2.png",
-        "english_title": "Divide VI/Shard VI/Wonder VI"
+        "english_title": "Cleave VI/Magic Dispatch VI/Aetherial Arms VI"
       },
       "masteryCore2": {
         "title": "오더 VI/트레드 VI",
         "url": "/assets/hexaskill/Adele_7.png",
-        "english_title": "Order VI/Tread VI"
+        "english_title": "Hunting Decree VI/Plummet VI"
       },
       "masteryCore3": {
         "title": "임페일 VI/레조넌스 VI/게더링 VI/블로섬 VI",
         "url": "/assets/hexaskill/Adele_8.png",
-        "english_title": "Impale VI/Resonance VI/Gathering VI/Blossom VI"
+        "english_title": "Impale VI/Resonance Rush VI/Noble Summons VI/Aether Bloom VI"
       },
       "masteryCore4": {
         "title": "크리에이션 VI/테리토리 VI/마커 VI",
         "url": "/assets/hexaskill/Adele_9.png",
-        "english_title": "Creation VI/Territory VI/Marker VI"
+        "english_title": "Aether Forge VI/Reign of Destruction VI/Shardbreaker VI"
       },
       "reinCore1": {
         "title": "루인",
@@ -2265,12 +2265,12 @@
       "reinCore2": {
         "title": "인피니트",
         "url": "/assets/hexaskill/Adele_4.png",
-        "english_title": "Infinite"
+        "english_title": "Infinity Blade"
       },
       "reinCore3": {
         "title": "리스토어",
         "url": "/assets/hexaskill/Adele_5.png",
-        "english_title": "Restore"
+        "english_title": "Legacy Restoration"
       },
       "reinCore4": {
         "title": "스톰",
@@ -2280,7 +2280,7 @@
       "generalCore3": {
         "title": "매직 서킷 풀드라이브 VI",
         "url": "/assets/hexaskill/Adele_11.png",
-        "english_title": "Magic Circuit Full Drive VI"
+        "english_title": "Conversion Overdrive VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -2315,12 +2315,12 @@
       "skillCore2": {
         "title": "프로스트 블러스터",
         "url": "/assets/hexaskill/Aran_10.png",
-        "english_title": "Frost Bluster"
+        "english_title": "Hailstorm Howl"
       },
       "skillCore3": {
         "title": "마하 언리시드",
         "url": "/assets/hexaskill/Aran_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Maha Unleashed"
       },
       "skillCore4": {
         "title": "미출시",
@@ -2345,27 +2345,27 @@
       "masteryCore2": {
         "title": "부스트 엔드-헌터즈 타겟팅 VI",
         "url": "/assets/hexaskill/Aran_7.png",
-        "english_title": "Finisher - Hunter's Targeting VI"
+        "english_title": "Finisher - Hunter's Prey VI"
       },
       "masteryCore3": {
         "title": "하이퍼 부스트 엔드-라스트 스탠드 VI",
         "url": "/assets/hexaskill/Aran_8.png",
-        "english_title": "Hyper Boost End - Last Stand VI"
+        "english_title": "Hyper Finisher - Last Stand VI"
       },
       "masteryCore4": {
         "title": "프로즌 그라운드 VI/아드레날린 맥시멈 VI/파이널 어택 VI",
         "url": "/assets/hexaskill/Aran_9.png",
-        "english_title": "Frozen Ground VI/Adrenaline Maximum VI/Final Attack VI"
+        "english_title": "Permafrost VI/Adrenaline Overload VI/Final Attack VI"
       },
       "reinCore1": {
         "title": "부스트 엔드-아드레날린 서지",
         "url": "/assets/hexaskill/Aran_3.png",
-        "english_title": "Boost End - Adrenaline Surge"
+        "english_title": "Finisher - Adrenaline Surge"
       },
       "reinCore2": {
         "title": "브랜디쉬 마하",
         "url": "/assets/hexaskill/Aran_4.png",
-        "english_title": "Brandish Maha"
+        "english_title": "Maha's Carnage"
       },
       "reinCore3": {
         "title": "파이널 비욘더-백호",
@@ -2380,7 +2380,7 @@
       "generalCore3": {
         "title": "프리드의 가호 VI",
         "url": "/assets/hexaskill/Aran_11.png",
-        "english_title": "Freud's Protection VI"
+        "english_title": "Freud's Wisdom VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -2410,17 +2410,17 @@
       "skillCore1": {
         "title": "가장 오래된 심연",
         "url": "/assets/hexaskill/Ark_1.png",
-        "english_title": "Ancient Abyss"
+        "english_title": "Primordial Abyss"
       },
       "skillCore2": {
         "title": "절대 심연의 속삭임",
         "url": "/assets/hexaskill/Ark_10.png",
-        "english_title": "Whispers of the Abyss"
+        "english_title": "Whisper of Deepest Abyss"
       },
       "skillCore3": {
         "title": "원초의 격류",
         "url": "/assets/hexaskill/Ark_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Primal Tide"
       },
       "skillCore4": {
         "title": "미출시",
@@ -2440,27 +2440,27 @@
       "masteryCore1": {
         "title": "차지드라이브 VI",
         "url": "/assets/hexaskill/Ark_2.png",
-        "english_title": "Plain Charge Drive VI/Scarlet Charge Drive VI/Gust Charge Drive VI/Abyss Charge Drive VI/Awaken Abyss"
+        "english_title": "Basic Charge Drive VI/Scarlet Charge Drive VI/Gust Charge Drive VI/Abyssal Charge Drive VI/Awakened Abyss"
       },
       "masteryCore2": {
         "title": "지워지지 않는 상처 VI/채워지지 않는 굶주림 VI/걷잡을 수 없는 혼돈 VI",
         "url": "/assets/hexaskill/Ark_7.png",
-        "english_title": "Unfading Scar VI/Endless Hunger VI/Uncontrollable Chaos VI"
+        "english_title": "Grievous Wound VI/Insatiable Hunger VI/Unbridled Chaos VI"
       },
       "masteryCore3": {
         "title": "돌아오는 증오 VI/황홀한 구속 VI/끝없는 고통 VI",
         "url": "/assets/hexaskill/Ark_8.png",
-        "english_title": "Returning Hatred VI/Entrancing Confinement VI/Endless Torment VI"
+        "english_title": "Vengeful Hate VI/Blissful Restraint VI/Endless Agony VI"
       },
       "masteryCore4": {
         "title": "잊혀지지 않는 악몽 VI/잊혀지지 않는 흉몽 VI",
         "url": "/assets/hexaskill/Ark_9.png",
-        "english_title": "Unforgettable Nightmare VI/Unforgettable Ominous Dream VI"
+        "english_title": "Ominous Nightmare VI/Ominous Dream VI"
       },
       "reinCore1": {
         "title": "근원의 기억",
         "url": "/assets/hexaskill/Ark_3.png",
-        "english_title": "Memory of the Root"
+        "english_title": "Abyssal Recall"
       },
       "reinCore2": {
         "title": "인피니티 스펠",
@@ -2470,17 +2470,17 @@
       "reinCore3": {
         "title": "새어 나오는 악몽/새어 나오는 흉몽",
         "url": "/assets/hexaskill/Ark_5.png",
-        "english_title": "Released Nightmare/Released Ominous Dream"
+        "english_title": "Devious Nightmare/Devious Dream"
       },
       "reinCore4": {
         "title": "영원히 굶주리는 짐승",
         "url": "/assets/hexaskill/Ark_6.png",
-        "english_title": "Ravenous Beast"
+        "english_title": "Endlessly Starving Beast"
       },
       "generalCore3": {
         "title": "매직 서킷 풀드라이브 VI",
         "url": "/assets/hexaskill/Ark_11.png",
-        "english_title": "Magic Circuit Full Drive VI"
+        "english_title": "Conversion Overdrive VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -2515,12 +2515,12 @@
       "skillCore2": {
         "title": "토렌셜 플레임",
         "url": "/assets/hexaskill/ArchMageFP_10.png",
-        "english_title": "Torrential Flame"
+        "english_title": "Immortal Flame"
       },
       "skillCore3": {
         "title": "인페르날 웨이브",
         "url": "/assets/hexaskill/ArchMageFP_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Infernal Wave"
       },
       "skillCore4": {
         "title": "미출시",
@@ -2550,12 +2550,12 @@
       "masteryCore3": {
         "title": "이그나이트 VI/이프리트 VI/파이어 오라 VI",
         "url": "/assets/hexaskill/ArchMageFP_8.png",
-        "english_title": "Ignite VI/Ifrit VI/Fire Aura VI"
+        "english_title": "Ignite VI/Ifrit VI/Inferno Aura VI"
       },
       "masteryCore4": {
         "title": "포이즌 리젼 VI/메테오 VI/메기도 플레임 VI",
         "url": "/assets/hexaskill/ArchMageFP_9.png",
-        "english_title": "Poison Region VI/Meteor VI/Megido Flame VI"
+        "english_title": "Creeping Toxin VI/Meteor Shower VI/Megiddo Flame VI"
       },
       "reinCore1": {
         "title": "도트 퍼니셔",
@@ -2570,17 +2570,17 @@
       "reinCore3": {
         "title": "퓨리 오브 이프리트",
         "url": "/assets/hexaskill/ArchMageFP_5.png",
-        "english_title": "Ifrit's Fiery Anger"
+        "english_title": "Elemental Fury"
       },
       "reinCore4": {
         "title": "포이즌 체인",
         "url": "/assets/hexaskill/ArchMageFP_6.png",
-        "english_title": "Poison Pandemic"
+        "english_title": "Poison Chain"
       },
       "generalCore3": {
         "title": "아르카나 오버라이드 VI",
         "url": "/assets/hexaskill/ArchMageFP_11.png",
-        "english_title": "Arcana Override VI"
+        "english_title": "Arcane Overdrive VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -2620,7 +2620,7 @@
       "skillCore3": {
         "title": "서브제로 퍼미네이션",
         "url": "/assets/hexaskill/ArchMageTC_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Subzero Flash"
       },
       "skillCore4": {
         "title": "미출시",
@@ -2650,7 +2650,7 @@
       "masteryCore3": {
         "title": "라이트닝 스피어 VI/크라이오 쇼크",
         "url": "/assets/hexaskill/ArchMageTC_8.png",
-        "english_title": "Lightning Sphere VI/Cryo Shock"
+        "english_title": "Lightning Orb VI/Cryo Shock"
       },
       "masteryCore4": {
         "title": "썬더 스피어 VI/엘퀴네스 VI",
@@ -2665,12 +2665,12 @@
       "reinCore2": {
         "title": "썬더 브레이크",
         "url": "/assets/hexaskill/ArchMageTC_4.png",
-        "english_title": "Thunder Break"
+        "english_title": "Bolt Barrage"
       },
       "reinCore3": {
         "title": "스피릿 오브 스노우",
         "url": "/assets/hexaskill/ArchMageTC_5.png",
-        "english_title": "Snow's Cold Embrace"
+        "english_title": "Spirit of Snow"
       },
       "reinCore4": {
         "title": "주피터 썬더",
@@ -2680,7 +2680,7 @@
       "generalCore3": {
         "title": "아르카나 오버라이드 VI",
         "url": "/assets/hexaskill/ArchMageTC_11.png",
-        "english_title": "Arcana Override VI"
+        "english_title": "Arcane Overdrive VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -2715,12 +2715,12 @@
       "skillCore2": {
         "title": "유니온 드라이브",
         "url": "/assets/hexaskill/Evan_10.png",
-        "english_title": "Union Drive"
+        "english_title": "United Horizons"
       },
       "skillCore3": {
         "title": "드래곤 소어/버티컬 피니셔/소어-돌아와!",
         "url": "/assets/hexaskill/Evan_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Dragon Soar/Vertical Plummet/Return Soar"
       },
       "skillCore4": {
         "title": "미출시",
@@ -2740,47 +2740,47 @@
       "masteryCore1": {
         "title": "서클 오브 마나 VI",
         "url": "/assets/hexaskill/Evan_2.png",
-        "english_title": "Circle of Mana VI"
+        "english_title": "Mana Burst VI"
       },
       "masteryCore2": {
         "title": "드래곤 스위프트 VI/서클 오브 썬더 VI/스위프트 오브 썬더 VI/스위프트 오브 윈드 VI",
         "url": "/assets/hexaskill/Evan_7.png",
-        "english_title": "Dragon Swift VI/Circle of Thunder VI/Swift of Thunder VI/Swift of Wind VI"
+        "english_title": "Dragon Flash VI/Thunder Circle VI/Thunder Flash VI/Wind Flash VI"
       },
       "masteryCore3": {
         "title": "드래곤 다이브 VI/다이브 오브 썬더 VI/서클 오브 어스 VI/다이브 오브 어스 VI",
         "url": "/assets/hexaskill/Evan_8.png",
-        "english_title": "Dragon Dive VI/Dive of Thunder VI/Circle of Earth VI/Dive of Earth VI"
+        "english_title": "Dragon Dive VI/Thunder Dive VI/Earth Circle VI/Earth Dive VI"
       },
       "masteryCore4": {
         "title": "서클 오브 윈드 VI/드래곤 스파킹 VI/마법 잔해 VI/드래곤 브레스 VI/브레스 오브 어스 VI/브레스 오브 윈드 VI",
         "url": "/assets/hexaskill/Evan_9.png",
-        "english_title": "Circle of Wind VI/Dragon Spark VI/Magical Residue VI/Dragon Breath VI/Breath of Earth VI/Breath of Wind VI"
+        "english_title": "Wind Circle VI/Dragon Spark VI/Magic Debris VI/Dragon Breath VI/Earth Breath VI/Wind Breath VI"
       },
       "reinCore1": {
         "title": "엘리멘탈 블래스트",
         "url": "/assets/hexaskill/Evan_3.png",
-        "english_title": "Elemental Blast"
+        "english_title": "Elemental Barrage"
       },
       "reinCore2": {
         "title": "드래곤 브레이크",
         "url": "/assets/hexaskill/Evan_4.png",
-        "english_title": "Dragon Break"
+        "english_title": "Dragon Slam"
       },
       "reinCore3": {
         "title": "조디악 레이",
         "url": "/assets/hexaskill/Evan_5.png",
-        "english_title": "Zodiac Ray"
+        "english_title": "Elemental Radiance"
       },
       "reinCore4": {
         "title": "스파이럴 오브 마나",
         "url": "/assets/hexaskill/Evan_6.png",
-        "english_title": "Mana Tornado"
+        "english_title": "Spiral of Mana"
       },
       "generalCore3": {
         "title": "프리드의 가호 VI",
         "url": "/assets/hexaskill/Evan_11.png",
-        "english_title": "Freud's Protection VI"
+        "english_title": "Freud's Wisdom VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -2815,12 +2815,12 @@
       "skillCore2": {
         "title": "제뉴인 앙코르",
         "url": "/assets/hexaskill/AngelicBuster_10.png",
-        "english_title": "Genuine Encore"
+        "english_title": "Surprise Encore"
       },
       "skillCore3": {
         "title": "팝핑 하트",
         "url": "/assets/hexaskill/AngelicBuster_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Hearts in Harmony"
       },
       "skillCore4": {
         "title": "미출시",
@@ -2855,22 +2855,22 @@
       "masteryCore4": {
         "title": "프라이멀 로어 VI/다카포 페투치아",
         "url": "/assets/hexaskill/AngelicBuster_9.png",
-        "english_title": "Celestial Roar VI/Beginning Ribbon"
+        "english_title": "Celestial Roar VI/Encore Ribbon"
       },
       "reinCore1": {
         "title": "에너지 버스트",
         "url": "/assets/hexaskill/AngelicBuster_3.png",
-        "english_title": "Energy Burst"
+        "english_title": "Sparkle Burst"
       },
       "reinCore2": {
         "title": "스포트라이트",
         "url": "/assets/hexaskill/AngelicBuster_4.png",
-        "english_title": "Spotlight"
+        "english_title": "Superstar Spotlight"
       },
       "reinCore3": {
         "title": "마스코트 패밀리어",
         "url": "/assets/hexaskill/AngelicBuster_5.png",
-        "english_title": "Familiar Mascot"
+        "english_title": "Mighty Mascot"
       },
       "reinCore4": {
         "title": "트리니티 퓨전",
@@ -2880,7 +2880,7 @@
       "generalCore3": {
         "title": "판테온 VI",
         "url": "/assets/hexaskill/AngelicBuster_11.png",
-        "english_title": "Pantheon VI"
+        "english_title": "Might of the Nova VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -2910,7 +2910,7 @@
       "skillCore1": {
         "title": "링크드 임팩트",
         "url": "/assets/hexaskill/WildHunter_1.png",
-        "english_title": "Linked Impact"
+        "english_title": "Synchronous Hunt"
       },
       "skillCore2": {
         "title": "기어 스톰",
@@ -2920,7 +2920,7 @@
       "skillCore3": {
         "title": "레조넌스 : 와일드 피어스",
         "url": "/assets/hexaskill/WildHunter_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Resonance: Wild Pierce"
       },
       "skillCore4": {
         "title": "미출시",
@@ -2955,12 +2955,12 @@
       "masteryCore4": {
         "title": "어나더 바이트 VI/파이널 어택 VI/트랩 시더 VI",
         "url": "/assets/hexaskill/WildHunter_9.png",
-        "english_title": "Another Bite VI/Final Attack VI/Trap Seeder VI"
+        "english_title": "Another Bite VI/Final Attack VI/Trap Seed VI"
       },
       "reinCore1": {
         "title": "커맨드 : 프레데터스 아이",
         "url": "/assets/hexaskill/WildHunter_3.png",
-        "english_title": "Enhances Command: Predator's Eye"
+        "english_title": "Command: Predator's Eye"
       },
       "reinCore2": {
         "title": "오버바이트",
@@ -2980,7 +2980,7 @@
       "generalCore3": {
         "title": "레지스탕스 라인 인팬트리 VI",
         "url": "/assets/hexaskill/WildHunter_11.png",
-        "english_title": "Resistance Line Infantry VI"
+        "english_title": "Resistance Infantry VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -3010,7 +3010,7 @@
       "skillCore1": {
         "title": "미스트랄 스프링",
         "url": "/assets/hexaskill/WindBreaker_1.png",
-        "english_title": "Mystral Spring"
+        "english_title": "Mistral Spring"
       },
       "skillCore2": {
         "title": "엘리멘트 템페스트",
@@ -3020,7 +3020,7 @@
       "skillCore3": {
         "title": "실프스 브레스",
         "url": "/assets/hexaskill/WindBreaker_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Sylvan Breath"
       },
       "skillCore4": {
         "title": "미출시",
@@ -3040,22 +3040,22 @@
       "masteryCore1": {
         "title": "천공의 노래 VI",
         "url": "/assets/hexaskill/WindBreaker_2.png",
-        "english_title": "Cyclone VI"
+        "english_title": "Song of Heaven VI"
       },
       "masteryCore2": {
         "title": "트라이플링 윔 VI",
         "url": "/assets/hexaskill/WindBreaker_7.png",
-        "english_title": "Trifling Winds VI"
+        "english_title": "Trifling Wind VI"
       },
       "masteryCore3": {
         "title": "페어리 턴 VI/스톰 브링어 VI/몬순 VI",
         "url": "/assets/hexaskill/WindBreaker_8.png",
-        "english_title": "Wind Flourish VI/Storm Bringer VI/Violent Squall VI"
+        "english_title": "Fairy Spiral VI/Storm Bringer VI/Monsoon VI"
       },
       "masteryCore4": {
         "title": "스톰 윔 VI/아네모이",
         "url": "/assets/hexaskill/WindBreaker_9.png",
-        "english_title": "Storm Winds VI/Anemoi"
+        "english_title": "Storm Whim VI/Anemoi"
       },
       "reinCore1": {
         "title": "하울링 게일",
@@ -3065,12 +3065,12 @@
       "reinCore2": {
         "title": "아이들 윔",
         "url": "/assets/hexaskill/WindBreaker_4.png",
-        "english_title": "Frenzied Winds"
+        "english_title": "Merciless Winds"
       },
       "reinCore3": {
         "title": "윈드 월",
         "url": "/assets/hexaskill/WindBreaker_5.png",
-        "english_title": "Wind Wall"
+        "english_title": "Gale Barrier"
       },
       "reinCore4": {
         "title": "볼텍스 스피어",
@@ -3080,7 +3080,7 @@
       "generalCore3": {
         "title": "시그너스 팔랑크스 VI",
         "url": "/assets/hexaskill/WindBreaker_11.png",
-        "english_title": "Cygnus Phalanx VI"
+        "english_title": "Phalanx Charge VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -3110,17 +3110,17 @@
       "skillCore1": {
         "title": "호신강림",
         "url": "/assets/hexaskill/Eunwol_1.png",
-        "english_title": "Advent of the Protector God"
+        "english_title": "Advent of the Fox"
       },
       "skillCore2": {
         "title": "영월",
         "url": "/assets/hexaskill/Eunwol_10.png",
-        "english_title": "Divine Moon"
+        "english_title": "Promise Unbroken"
       },
       "skillCore3": {
         "title": "연우격풍",
         "url": "/assets/hexaskill/Eunwol_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Loving Downpour"
       },
       "skillCore4": {
         "title": "미출시",
@@ -3150,7 +3150,7 @@
       "masteryCore3": {
         "title": "폭류권 VI/사혼 각인 VI/천귀야참",
         "url": "/assets/hexaskill/Eunwol_8.png",
-        "english_title": "Bomb Punch VI/Death Mark VI/Nightfall Spirit Fist"
+        "english_title": "Bomb Punch VI/Death Mark VI/Dusk Blow"
       },
       "masteryCore4": {
         "title": "소혼 장막 VI",
@@ -3160,27 +3160,27 @@
       "reinCore1": {
         "title": "환혼요호진",
         "url": "/assets/hexaskill/Eunwol_3.png",
-        "english_title": "Fox God Manifestation"
+        "english_title": "Fox God Flash"
       },
       "reinCore2": {
         "title": "귀문진",
         "url": "/assets/hexaskill/Eunwol_4.png",
-        "english_title": "Spirit Summoning Circle"
+        "english_title": "Spiritgate"
       },
       "reinCore3": {
         "title": "진 귀참",
         "url": "/assets/hexaskill/Eunwol_5.png",
-        "english_title": "Spirit Claw Barrage"
+        "english_title": "True Spirit Claw"
       },
       "reinCore4": {
         "title": "파쇄 연권",
         "url": "/assets/hexaskill/Eunwol_6.png",
-        "english_title": "Fox God's Wrath"
+        "english_title": "Smashing Multipunch"
       },
       "generalCore3": {
         "title": "프리드의 가호 VI",
         "url": "/assets/hexaskill/Eunwol_11.png",
-        "english_title": "Freud's Protection VI"
+        "english_title": "Freud's Wisdom VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -3210,17 +3210,17 @@
       "skillCore1": {
         "title": "언리미티드 크리스탈",
         "url": "/assets/hexaskill/Illium_1.png",
-        "english_title": "Unlimited Crystal"
+        "english_title": "Mytocrystal Expanse"
       },
       "skillCore2": {
         "title": "엑시디움",
         "url": "/assets/hexaskill/Illium_10.png",
-        "english_title": "Exidium"
+        "english_title": "Excidium"
       },
       "skillCore3": {
         "title": "글로리 윙 : 스플렌더",
         "url": "/assets/hexaskill/Illium_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Brilliant Wingbeat"
       },
       "skillCore4": {
         "title": "미출시",
@@ -3240,22 +3240,22 @@
       "masteryCore1": {
         "title": "크래프트:자벨린 VI/글로리 윙:자벨린 VI",
         "url": "/assets/hexaskill/Illium_2.png",
-        "english_title": "Invoke: Javelin VI/Glory wing : Javelin VI"
+        "english_title": "Radiant Javelin VI/Winged Javelin VI"
       },
       "masteryCore2": {
         "title": "리액션:도미네이션 VI/리액션:디스트럭션 VI/글로리 윙:모탈 윙비트 VI",
         "url": "/assets/hexaskill/Illium_7.png",
-        "english_title": "Reaction: Domination VI/Reaction: Distruction VI/Glory Wing: Mortal Wing Beat VI"
+        "english_title": "Reaction - Domination VI/Reaction - Destruction VI/Vortex Wings VI"
       },
       "masteryCore3": {
         "title": "리요 VI/마키나 VI/크리스탈 스킬:데우스 VI",
         "url": "/assets/hexaskill/Illium_8.png",
-        "english_title": "Liyo VI/Makina VI/Crystal Skill: Deus VI"
+        "english_title": "Ex VI/Machina VI/Crystal Skill - Deus VI"
       },
       "masteryCore4": {
         "title": "롱기누스 VI/커스 마크 완성 VI/롱기누스 존 VI",
         "url": "/assets/hexaskill/Illium_9.png",
-        "english_title": "Longinus VI/Perfect Curse Mark VI/Longinus Zone VI"
+        "english_title": "Longinus Spear VI/Umbral Brand III VI/Longinus Zone VI"
       },
       "reinCore1": {
         "title": "크리스탈 이그니션",
@@ -3265,12 +3265,12 @@
       "reinCore2": {
         "title": "그람홀더",
         "url": "/assets/hexaskill/Illium_4.png",
-        "english_title": "Gramholder"
+        "english_title": "Templar Knight"
       },
       "reinCore3": {
         "title": "소울 오브 크리스탈",
         "url": "/assets/hexaskill/Illium_5.png",
-        "english_title": "Crystal of Soul"
+        "english_title": "Crystalline Spirit"
       },
       "reinCore4": {
         "title": "크리스탈 게이트",
@@ -3280,7 +3280,7 @@
       "generalCore3": {
         "title": "매직 서킷 풀드라이브 VI",
         "url": "/assets/hexaskill/Illium_11.png",
-        "english_title": "Magic Circuit Full Drive VI"
+        "english_title": "Conversion Overdrive VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -3315,12 +3315,12 @@
       "skillCore2": {
         "title": "네오테릭 트라이스",
         "url": "/assets/hexaskill/Xenon_10.png",
-        "english_title": "Neoteric Trice"
+        "english_title": "Neoteric Snap"
       },
       "skillCore3": {
         "title": "레일 건 캐노네이드",
         "url": "/assets/hexaskill/Xenon_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Railgun Cannonade"
       },
       "skillCore4": {
         "title": "미출시",
@@ -3340,37 +3340,37 @@
       "masteryCore1": {
         "title": "퍼지롭 매스커레이드 VI",
         "url": "/assets/hexaskill/Xenon_2.png",
-        "english_title": "Fuzzy Rob Masquerade VI"
+        "english_title": "Mecha Purge VI"
       },
       "masteryCore2": {
         "title": "트라이앵글 포메이션 VI/홀로그램 그래피티 VI",
         "url": "/assets/hexaskill/Xenon_7.png",
-        "english_title": "Triangle Formation VI/Hologram Graffiti VI"
+        "english_title": "Triangulation VI/Hypogram Field VI"
       },
       "masteryCore3": {
         "title": "로켓 시스템 VI/멜트다운 익스플로젼 VI",
         "url": "/assets/hexaskill/Xenon_8.png",
-        "english_title": "Rocket System VI/Meltdown Explosion VI"
+        "english_title": "Salvo System VI/Orbital Cataclysm VI"
       },
       "masteryCore4": {
         "title": "블레이드 댄싱 VI",
         "url": "/assets/hexaskill/Xenon_9.png",
-        "english_title": "Blade Dancing VI"
+        "english_title": "Beam Dance VI"
       },
       "reinCore1": {
         "title": "메가 스매셔",
         "url": "/assets/hexaskill/Xenon_3.png",
-        "english_title": "Mega Smasher"
+        "english_title": "Omega Blaster"
       },
       "reinCore2": {
         "title": "오버로드 모드",
         "url": "/assets/hexaskill/Xenon_4.png",
-        "english_title": "Surplus Overload"
+        "english_title": "Core Overload"
       },
       "reinCore3": {
         "title": "홀로그램 그래피티 : 융합",
         "url": "/assets/hexaskill/Xenon_5.png",
-        "english_title": "Hologram Graffiti: Fusion"
+        "english_title": "Hypogram Field: Fusion"
       },
       "reinCore4": {
         "title": "포톤 레이",
@@ -3380,7 +3380,7 @@
       "generalCore3": {
         "title": "레지스탕스 라인 인팬트리 VI",
         "url": "/assets/hexaskill/Xenon_11.png",
-        "english_title": "Resistance Line Infantry VI"
+        "english_title": "Resistance Infantry VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -3410,17 +3410,17 @@
       "skillCore1": {
         "title": "크로노 트리거",
         "url": "/assets/hexaskill/Zero_1.png",
-        "english_title": "Chrono Trigger"
+        "english_title": "End Time"
       },
       "skillCore2": {
         "title": "바이템포리스",
         "url": "/assets/hexaskill/Zero_10.png",
-        "english_title": "Bytemporis"
+        "english_title": "Bitemporis"
       },
       "skillCore3": {
         "title": "타임 어소리티",
         "url": "/assets/hexaskill/Zero_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Time's Dominion"
       },
       "skillCore4": {
         "title": "미출시",
@@ -3460,12 +3460,12 @@
       "reinCore1": {
         "title": "리미트 브레이크",
         "url": "/assets/hexaskill/Zero_3.png",
-        "english_title": "Limit Break"
+        "english_title": "Chrono Break"
       },
       "reinCore2": {
         "title": "조인트 어택",
         "url": "/assets/hexaskill/Zero_4.png",
-        "english_title": "Joint Attack"
+        "english_title": "Twin Blades of Time"
       },
       "reinCore3": {
         "title": "쉐도우 플래시",
@@ -3510,17 +3510,17 @@
       "skillCore1": {
         "title": "체인아츠:매서커",
         "url": "/assets/hexaskill/Cadena_1.png",
-        "english_title": "Chain Arts: Massacre"
+        "english_title": "Chain Arts: Grand Arsenal"
       },
       "skillCore2": {
         "title": "브루탈 래비지",
         "url": "/assets/hexaskill/Cadena_10.png",
-        "english_title": "Brutal Ravage"
+        "english_title": "Brutal Rampage"
       },
       "skillCore3": {
         "title": "체인아츠:토렌트",
         "url": "/assets/hexaskill/Cadena_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Chain Arts: Cyclone"
       },
       "skillCore4": {
         "title": "미출시",
@@ -3540,32 +3540,32 @@
       "masteryCore1": {
         "title": "체인아츠:스트로크 VI",
         "url": "/assets/hexaskill/Cadena_2.png",
-        "english_title": "Chain Arts: Stroke VI"
+        "english_title": "Chain Arts: Thrash VI"
       },
       "masteryCore2": {
         "title": "웨폰 버라이어티 VI",
         "url": "/assets/hexaskill/Cadena_7.png",
-        "english_title": "Weapon Variation VI"
+        "english_title": "Muscle Memory VI"
       },
       "masteryCore3": {
         "title": "서먼 커팅 시미터 VI/서먼 스크래칭 클로 VI/서먼 스로잉 윙대거 VI/서먼 비팅 니들배트 VI/체인아츠:크러시 VI",
         "url": "/assets/hexaskill/Cadena_8.png",
-        "english_title": "Weapon Arts: Blade Cut VI/Weapon Arts: Talon Strike VI/Weapon Arts: Shuriken Bomb VI/Weapon Arts: Assault & Battery VI/Chain Arts: Crush VI"
+        "english_title": "Summon Scimitar VI/Summon Claw VI/Summon Shuriken VI/Summon Spiked Bat VI/Chain Arts: Crush VI"
       },
       "masteryCore4": {
         "title": "서먼 슈팅 샷건 VI/서먼 슬래싱 나이프 VI/서먼 릴리싱 봄 VI/서먼 스트라이킹 브릭 VI/체인아츠:테이크다운 VI/프로페셔널 에이전트 VI",
         "url": "/assets/hexaskill/Cadena_9.png",
-        "english_title": "Weapon Arts: Shotgun Blaster VI/Weapon Arts: Dancing Daggers VI/Weapon Arts: Energy Bombs VI/Weapon Arts: Cinderblock Smash VI/Chain Arts: Takedown VI/Professionalism VI"
+        "english_title": "Summon Shotgun VI/Summon Daggers VI/Summon Decoy Bomb VI/Summon Brick VI/Chain Arts: Beatdown VI/Veteran Shadowdealer VI"
       },
       "reinCore1": {
         "title": "체인아츠:퓨리",
         "url": "/assets/hexaskill/Cadena_3.png",
-        "english_title": "Chain Arts: Fury"
+        "english_title": "Chain Arts: Void Strike"
       },
       "reinCore2": {
         "title": "A.D 오드넌스",
         "url": "/assets/hexaskill/Cadena_4.png",
-        "english_title": "A.D Ordnance"
+        "english_title": "Apocalypse Cannon"
       },
       "reinCore3": {
         "title": "체인아츠:메일스트롬",
@@ -3575,12 +3575,12 @@
       "reinCore4": {
         "title": "웨폰 버라이어티 피날레",
         "url": "/assets/hexaskill/Cadena_6.png",
-        "english_title": "Chain Nirvana"
+        "english_title": "Muscle Memory Finale"
       },
       "generalCore3": {
         "title": "판테온 VI",
         "url": "/assets/hexaskill/Cadena_11.png",
-        "english_title": "Pantheon VI"
+        "english_title": "Might of the Nova VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -3610,17 +3610,17 @@
       "skillCore1": {
         "title": "마이트 오브 노바",
         "url": "/assets/hexaskill/Kaiser_1.png",
-        "english_title": "Might of Nova"
+        "english_title": "Nova Triumphant"
       },
       "skillCore2": {
         "title": "파이로 인스팅트",
         "url": "/assets/hexaskill/Kaiser_10.png",
-        "english_title": "Pyro Instinct"
+        "english_title": "Pyroclastic Instinct"
       },
       "skillCore3": {
         "title": "드라코닉 익스팅션",
         "url": "/assets/hexaskill/Kaiser_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Draconic Devastation"
       },
       "skillCore4": {
         "title": "미출시",
@@ -3660,27 +3660,27 @@
       "reinCore1": {
         "title": "가디언 오브 노바",
         "url": "/assets/hexaskill/Kaiser_3.png",
-        "english_title": "Guardian of Nova"
+        "english_title": "Nova Guardians"
       },
       "reinCore2": {
         "title": "윌 오브 소드 : 스트라이크",
         "url": "/assets/hexaskill/Kaiser_4.png",
-        "english_title": "Use Tempest Blades: Strike"
+        "english_title": "Bladefall"
       },
       "reinCore3": {
         "title": "드라코 슬래셔",
         "url": "/assets/hexaskill/Kaiser_5.png",
-        "english_title": "Draco Slasher"
+        "english_title": "Draco Surge"
       },
       "reinCore4": {
         "title": "드래곤 블레이즈",
         "url": "/assets/hexaskill/Kaiser_6.png",
-        "english_title": "Dragon Inferno"
+        "english_title": "Dragonflare"
       },
       "generalCore3": {
         "title": "판테온 VI",
         "url": "/assets/hexaskill/Kaiser_11.png",
-        "english_title": "Pantheon VI"
+        "english_title": "Might of the Nova VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -3710,17 +3710,17 @@
       "skillCore1": {
         "title": "어나일레이션",
         "url": "/assets/hexaskill/Kain_1.png",
-        "english_title": "Annihilation"
+        "english_title": "Total Annihilation"
       },
       "skillCore2": {
         "title": "맬리셔스 플리커",
         "url": "/assets/hexaskill/Kain_10.png",
-        "english_title": "[Revelation/Execution] Malicious Flicker"
+        "english_title": "[Possess/Execute] Churning Malice"
       },
       "skillCore3": {
         "title": "[발현] 스트라이크 임팩트/[처형] 팬텀 레퀴엠",
         "url": "/assets/hexaskill/Kain_12.png",
-        "english_title": "Skill 3"
+        "english_title": "[Possess] Strike Impact/[Execute] Phantom Requiem"
       },
       "skillCore4": {
         "title": "미출시",
@@ -3740,27 +3740,27 @@
       "masteryCore1": {
         "title": "폴링 더스트 VI/포이즌 니들 VI",
         "url": "/assets/hexaskill/Kain_2.png",
-        "english_title": "Falling Dust VI/Poison Needle VI"
+        "english_title": "Falling Dust VI/[Execute] Poison Needle VI"
       },
       "masteryCore2": {
         "title": "스트라이크 애로우 VI/스캐터링 샷 VI/테어링 나이프 VI/체인 시클 VI",
         "url": "/assets/hexaskill/Kain_7.png",
-        "english_title": "Strike Arrow VI/Scattering Shot VI/Tearing Knife VI/Chain Sickle VI"
+        "english_title": "Strike Arrow VI/Scattering Shot VI/[Execute] Tearing Knife VI/[Execute] Chain Sickle VI"
       },
       "masteryCore3": {
         "title": "드래곤 팡 VI/샤프트 브레이크 VI/팬텀 블레이드 VI/리메인 인센스 VI",
         "url": "/assets/hexaskill/Kain_8.png",
-        "english_title": "Dragon Fang VI/Shaft Break VI/Phantom Blade VI/Remain Incense VI"
+        "english_title": "Dragon Fang VI/Shaft Break VI/[Execute] Phantom Blade VI/Lasting Grudge VI"
       },
       "masteryCore4": {
         "title": "데스 블레싱 VI/체이싱 샷 VI/스니키 스나이핑 VI",
         "url": "/assets/hexaskill/Kain_9.png",
-        "english_title": "Death Blessing VI/Chasing Shot VI/Sneaky Sniping VI"
+        "english_title": "Death's Blessing VI/Chasing Shot VI/Unseen Sniper VI"
       },
       "reinCore1": {
         "title": "드래곤 버스트",
         "url": "/assets/hexaskill/Kain_3.png",
-        "english_title": "Dragon Bust"
+        "english_title": "Dragon Burst"
       },
       "reinCore2": {
         "title": "페이탈 블리츠",
@@ -3770,7 +3770,7 @@
       "reinCore3": {
         "title": "타나토스 디센트",
         "url": "/assets/hexaskill/Kain_5.png",
-        "english_title": "Thanatos's Descent"
+        "english_title": "Thanatos Descent"
       },
       "reinCore4": {
         "title": "그립 오브 애거니",
@@ -3780,7 +3780,7 @@
       "generalCore3": {
         "title": "판테온 VI",
         "url": "/assets/hexaskill/Kain_11.png",
-        "english_title": "Pantheon VI"
+        "english_title": "Might of the Nova VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -3810,17 +3810,17 @@
       "skillCore1": {
         "title": "헥스 : 샌드스톰",
         "url": "/assets/hexaskill/Khali_1.png",
-        "english_title": "Hex: Sand Storm"
+        "english_title": "Hex: Sandstorm"
       },
       "skillCore2": {
         "title": "보이드 어웨이크",
         "url": "/assets/hexaskill/Khali_10.png",
-        "english_title": "Void Awake"
+        "english_title": "Wake the Void"
       },
       "skillCore3": {
         "title": "헥스 : 듄 버스트",
         "url": "/assets/hexaskill/Khali_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Hex: Dune Burst"
       },
       "skillCore4": {
         "title": "미출시",
@@ -3840,7 +3840,7 @@
       "masteryCore1": {
         "title": "아츠 : 플러리 VI/아츠 : 크레센텀 VI",
         "url": "/assets/hexaskill/Khali_2.png",
-        "english_title": "Artz: Flurry VI/Artz: Crescentum VI"
+        "english_title": "Arts: Flurry VI/Arts: Crescentum VI"
       },
       "masteryCore2": {
         "title": "보이드 러쉬 VI/보이드 블리츠 VI/헥스 : 차크람 스플릿 VI",
@@ -3855,7 +3855,7 @@
       "masteryCore4": {
         "title": "레조네이트 VI/디시빙 블레이드 VI",
         "url": "/assets/hexaskill/Khali_9.png",
-        "english_title": "Resonate VI/Deceiving Katara VI"
+        "english_title": "Resonate VI/Deceiving Blade VI"
       },
       "reinCore1": {
         "title": "헥스 : 판데모니움",
@@ -3870,7 +3870,7 @@
       "reinCore3": {
         "title": "아츠 : 아스트라",
         "url": "/assets/hexaskill/Khali_5.png",
-        "english_title": "Artz: Astra"
+        "english_title": "Arts: Astra"
       },
       "reinCore4": {
         "title": "레조네이트 : 얼티메이텀",
@@ -3880,7 +3880,7 @@
       "generalCore3": {
         "title": "매직 서킷 풀드라이브 VI",
         "url": "/assets/hexaskill/Khali_11.png",
-        "english_title": "Magic Circuit Full Drive VI"
+        "english_title": "Conversion Overdrive VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -3920,7 +3920,7 @@
       "skillCore3": {
         "title": "메가 캐논 봄바드",
         "url": "/assets/hexaskill/CannonMaster_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Bombastic Bombard"
       },
       "skillCore4": {
         "title": "미출시",
@@ -3945,42 +3945,42 @@
       "masteryCore2": {
         "title": "캐논 바주카 VI/미니 캐논볼 VI/마그네틱 앵커 VI/전함 노틸러스 VI",
         "url": "/assets/hexaskill/CannonMaster_7.png",
-        "english_title": "Cannon Bazooka VI/Mini Cannonball VI/Anchors Away VI/Nautilus Strike VI"
+        "english_title": "Cannon Bazooka VI/Monkey Mortar VI/Anchors Aweigh VI/Nautilus Strike VI"
       },
       "masteryCore3": {
         "title": "롤링 캐논 레인보우 VI",
         "url": "/assets/hexaskill/CannonMaster_8.png",
-        "english_title": "Rolling Cannon Rainbow VI"
+        "english_title": "Rolling Rainbow VI"
       },
       "masteryCore4": {
         "title": "몽키 퓨리어스 VI/서포트 몽키 VI",
         "url": "/assets/hexaskill/CannonMaster_9.png",
-        "english_title": "Monkey's Fury VI/Monkey Militia VI"
+        "english_title": "Monkey Fury VI/Support Monkey VI"
       },
       "reinCore1": {
         "title": "빅 휴즈 기간틱 캐논볼",
         "url": "/assets/hexaskill/CannonMaster_3.png",
-        "english_title": "Big Fuse Gigantic Cannonball"
+        "english_title": "Cannon of Mass Destruction"
       },
       "reinCore2": {
         "title": "ICBM",
         "url": "/assets/hexaskill/CannonMaster_4.png",
-        "english_title": "ICBM"
+        "english_title": "The Nuclear Option"
       },
       "reinCore3": {
         "title": "스페셜 몽키 에스코트",
         "url": "/assets/hexaskill/CannonMaster_5.png",
-        "english_title": "Special Monkey Escort"
+        "english_title": "Monkey Business"
       },
       "reinCore4": {
         "title": "풀 메이커",
         "url": "/assets/hexaskill/CannonMaster_6.png",
-        "english_title": "Crater Maker"
+        "english_title": "Poolmaker"
       },
       "generalCore3": {
         "title": "파이렛 플래그 VI",
         "url": "/assets/hexaskill/CannonMaster_11.png",
-        "english_title": "Pirate Flag VI"
+        "english_title": "Pirate's Banner VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -4010,17 +4010,17 @@
       "skillCore1": {
         "title": "드레드노트",
         "url": "/assets/hexaskill/Captain_1.png",
-        "english_title": "Dreadnought"
+        "english_title": "The Dreadnought"
       },
       "skillCore2": {
         "title": "파이어크래커",
         "url": "/assets/hexaskill/Captain_10.png",
-        "english_title": "Firecracker"
+        "english_title": "Firecracker Fusillade"
       },
       "skillCore3": {
         "title": "에어리얼 봄바드먼트",
         "url": "/assets/hexaskill/Captain_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Tern the Tide"
       },
       "skillCore4": {
         "title": "미출시",
@@ -4045,27 +4045,27 @@
       "masteryCore2": {
         "title": "배틀쉽 봄버 VI/봄바드 템페스트 VI",
         "url": "/assets/hexaskill/Captain_7.png",
-        "english_title": "Battleship Bomber VI"
+        "english_title": "Broadside VI/Tempest Bombardment VI"
       },
       "masteryCore3": {
         "title": "헤드 샷 VI/퍼실레이드 VI",
         "url": "/assets/hexaskill/Captain_8.png",
-        "english_title": "Brain Scrambler VI/Eight-Legs Easton VI/Sign of Bombard VI"
+        "english_title": "Brain Scrambler VI/Eight-Legs Easton VI"
       },
       "masteryCore4": {
         "title": "시즈 봄버 VI/서먼 크루 VI/전함 노틸러스 VI/스트레인지 봄 VI",
         "url": "/assets/hexaskill/Captain_9.png",
-        "english_title": "Siege Bomber VI/Summon Crew VI/Nautilus Strike VI/Strange Bomb VI"
+        "english_title": "Siege Bomber VI/Scurvy Summons VI/Nautilus Strike VI/Ugly Bomb VI"
       },
       "reinCore1": {
         "title": "불릿 파티",
         "url": "/assets/hexaskill/Captain_3.png",
-        "english_title": "Bullet Party"
+        "english_title": "Bullet Barrage"
       },
       "reinCore2": {
         "title": "데드아이",
         "url": "/assets/hexaskill/Captain_4.png",
-        "english_title": "Dead Eye"
+        "english_title": "Target Lock"
       },
       "reinCore3": {
         "title": "노틸러스 어썰트",
@@ -4080,7 +4080,7 @@
       "generalCore3": {
         "title": "파이렛 플래그 VI",
         "url": "/assets/hexaskill/Captain_11.png",
-        "english_title": "Pirate Flag VI"
+        "english_title": "Pirate's Banner VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -4110,7 +4110,7 @@
       "skillCore1": {
         "title": "어나더 렐름",
         "url": "/assets/hexaskill/Kinesis_1.png",
-        "english_title": "Another Realm"
+        "english_title": "From Another Realm"
       },
       "skillCore2": {
         "title": "프렉탈 호라이즌",
@@ -4120,7 +4120,7 @@
       "skillCore3": {
         "title": "그래비티 오브젝트",
         "url": "/assets/hexaskill/Kinesis_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Gravitation"
       },
       "skillCore4": {
         "title": "미출시",
@@ -4155,7 +4155,7 @@
       "masteryCore4": {
         "title": "텔레키네시스 VI",
         "url": "/assets/hexaskill/Kinesis_9.png",
-        "english_title": "Tele Kinesis VI"
+        "english_title": "Kinetic Combo VI"
       },
       "reinCore1": {
         "title": "얼티메이트 : 체크메이트",
@@ -4170,17 +4170,17 @@
       "reinCore3": {
         "title": "싸이킥 불릿",
         "url": "/assets/hexaskill/Kinesis_5.png",
-        "english_title": "Psychic Bullet"
+        "english_title": "Psychic Shockwave"
       },
       "reinCore4": {
         "title": "싸이킥 보드",
         "url": "/assets/hexaskill/Kinesis_6.png",
-        "english_title": "Psychic Board"
+        "english_title": "Psychic Castle"
       },
       "generalCore3": {
         "title": "이계의 잔상 VI",
         "url": "/assets/hexaskill/Kinesis_11.png",
-        "english_title": "Otherworldly Afterimage VI"
+        "english_title": "Afterimage of the Otherworld VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -4215,12 +4215,12 @@
       "skillCore2": {
         "title": "도미누스 오브리온",
         "url": "/assets/hexaskill/Palladin_10.png",
-        "english_title": "Dominus Obrion"
+        "english_title": "Dominus Oblivion"
       },
       "skillCore3": {
         "title": "디바인 컨버전스",
         "url": "/assets/hexaskill/Palladin_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Divine Convergence"
       },
       "skillCore4": {
         "title": "미출시",
@@ -4240,17 +4240,17 @@
       "masteryCore1": {
         "title": "블래스트 VI/디바인 저지먼트 VI",
         "url": "/assets/hexaskill/Palladin_2.png",
-        "english_title": "Blast VI/Divine Judgement VI"
+        "english_title": "Blast VI/Divine Judgment VI"
       },
       "masteryCore2": {
         "title": "디바인 차지 VI/디바인 스티그마 VI/폴링 저스티스",
         "url": "/assets/hexaskill/Palladin_7.png",
-        "english_title": "Divine Charge VI/Divine Stigma VI/Falling Justice"
+        "english_title": "Divine Charge VI/Divine Mark VI/Falling Justice"
       },
       "masteryCore3": {
         "title": "생츄어리 VI",
         "url": "/assets/hexaskill/Palladin_8.png",
-        "english_title": "Sanctuary VI"
+        "english_title": "Heaven's Hammer VI"
       },
       "masteryCore4": {
         "title": "파이널 어택 VI/라이징 저스티스",
@@ -4260,17 +4260,17 @@
       "reinCore1": {
         "title": "홀리 유니티",
         "url": "/assets/hexaskill/Palladin_3.png",
-        "english_title": "Holy Unity"
+        "english_title": "Divine Echo"
       },
       "reinCore2": {
         "title": "블래스드 해머",
         "url": "/assets/hexaskill/Palladin_4.png",
-        "english_title": "Blessed Hammer"
+        "english_title": "Hammers of the Righteous"
       },
       "reinCore3": {
         "title": "그랜드 크로스",
         "url": "/assets/hexaskill/Palladin_5.png",
-        "english_title": "Grand Cross"
+        "english_title": "Grand Guardian"
       },
       "reinCore4": {
         "title": "마이티 묠니르",
@@ -4315,12 +4315,12 @@
       "skillCore2": {
         "title": "렐릭 페네트레이션",
         "url": "/assets/hexaskill/PathFinder_10.png",
-        "english_title": "Relic Penetration"
+        "english_title": "Piercing Relic"
       },
       "skillCore3": {
         "title": "마테리얼 버스트",
         "url": "/assets/hexaskill/PathFinder_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Quintessence Burst"
       },
       "skillCore4": {
         "title": "미출시",
@@ -4340,32 +4340,32 @@
       "masteryCore1": {
         "title": "카디널 블래스트 VI/에디셔널 블래스트 VI",
         "url": "/assets/hexaskill/PathFinder_2.png",
-        "english_title": "Cardinal Blast VI/Additional Blast VI"
+        "english_title": "Cardinal Burst VI/Bountiful Burst VI"
       },
       "masteryCore2": {
         "title": "카디널 디스차지 VI/에디셔널 디스차지 VI",
         "url": "/assets/hexaskill/PathFinder_7.png",
-        "english_title": "Cardinal Discharge VI/Additional Discharge VI"
+        "english_title": "Cardinal Deluge VI/Bountiful Deluge VI"
       },
       "masteryCore3": {
         "title": "카디널 트랜지션 VI/엣지 오브 레조넌스 VI/에인션트 아스트라 VI",
         "url": "/assets/hexaskill/PathFinder_8.png",
-        "english_title": "Cardinal Transition VI/Edge of Resonance VI/Ancient Astra VI"
+        "english_title": "Cardinal Torrent VI/Glyph of Impalement VI/Ancient Astra VI"
       },
       "masteryCore4": {
         "title": "레이븐 VI/콤보 어썰트 VI/렐릭 마테리얼라이즈",
         "url": "/assets/hexaskill/PathFinder_9.png",
-        "english_title": "Raven VI/Combo Assault VI/Relic Materialize"
+        "english_title": "Shadow Raven VI/Combo Assault VI/Manifest Curse"
       },
       "reinCore1": {
         "title": "얼티밋 블래스트",
         "url": "/assets/hexaskill/PathFinder_3.png",
-        "english_title": "Ultimate Blast"
+        "english_title": "Nova Blast"
       },
       "reinCore2": {
         "title": "에인션트 템페스트/프라이멀 템페스트",
         "url": "/assets/hexaskill/PathFinder_4.png",
-        "english_title": "Raven Tempest/Evolve Tempest"
+        "english_title": "Ancient Tempest/Primal Tempest"
       },
       "reinCore3": {
         "title": "옵시디언 배리어",
@@ -4380,7 +4380,7 @@
       "generalCore3": {
         "title": "이볼브 VI",
         "url": "/assets/hexaskill/PathFinder_11.png",
-        "english_title": "Avian Awakening VI"
+        "english_title": "Fury of the Wild VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -4420,7 +4420,7 @@
       "skillCore3": {
         "title": "플레슈 르투르",
         "url": "/assets/hexaskill/Phantom_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Fleche Retour"
       },
       "skillCore4": {
         "title": "미출시",
@@ -4450,27 +4450,27 @@
       "masteryCore3": {
         "title": "느와르 카르트 VI",
         "url": "/assets/hexaskill/Phantom_8.png",
-        "english_title": "Carte Noire VI"
+        "english_title": "Carte Noir VI"
       },
       "masteryCore4": {
         "title": "로즈 카르트 피날레 VI/라모르 카르트",
         "url": "/assets/hexaskill/Phantom_9.png",
-        "english_title": "Rose Carte Finale VI/Carte de La Mort"
+        "english_title": "Rose Carte Finale VI/La Mort Carte"
       },
       "reinCore1": {
         "title": "조커",
         "url": "/assets/hexaskill/Phantom_3.png",
-        "english_title": "Joker"
+        "english_title": "Luck of the Draw"
       },
       "reinCore2": {
         "title": "블랙잭",
         "url": "/assets/hexaskill/Phantom_4.png",
-        "english_title": "Black Jack"
+        "english_title": "Ace in the Hole"
       },
       "reinCore3": {
         "title": "마크 오브 팬텀",
         "url": "/assets/hexaskill/Phantom_5.png",
-        "english_title": "Mark of Phantom"
+        "english_title": "Phantom's Mark"
       },
       "reinCore4": {
         "title": "리프트 브레이크",
@@ -4480,7 +4480,7 @@
       "generalCore3": {
         "title": "프리드의 가호 VI",
         "url": "/assets/hexaskill/Phantom_11.png",
-        "english_title": "Freud's Protection VI"
+        "english_title": "Freud's Wisdom VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -4520,7 +4520,7 @@
       "skillCore3": {
         "title": "이그니스 레퀴엠",
         "url": "/assets/hexaskill/FlameWizard_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Ignis Requiem"
       },
       "skillCore4": {
         "title": "미출시",
@@ -4555,22 +4555,22 @@
       "masteryCore4": {
         "title": "인페르노라이즈 VI",
         "url": "/assets/hexaskill/FlameWizard_9.png",
-        "english_title": "Inferno Rise VI"
+        "english_title": "Towering Inferno VI"
       },
       "reinCore1": {
         "title": "블레이징 오비탈 플레임",
         "url": "/assets/hexaskill/FlameWizard_3.png",
-        "english_title": "Blazing Orbital Flame"
+        "english_title": "Orbital Inferno"
       },
       "reinCore2": {
         "title": "플레임 디스차지",
         "url": "/assets/hexaskill/FlameWizard_4.png",
-        "english_title": "Incarnate's Anger"
+        "english_title": "Savage Flame"
       },
       "reinCore3": {
         "title": "인피니티 플레임 서클",
         "url": "/assets/hexaskill/FlameWizard_5.png",
-        "english_title": "Infinite Flame Circle"
+        "english_title": "Inferno Sphere"
       },
       "reinCore4": {
         "title": "샐리맨더 미스칩",
@@ -4580,7 +4580,7 @@
       "generalCore3": {
         "title": "시그너스 팔랑크스 VI",
         "url": "/assets/hexaskill/FlameWizard_11.png",
-        "english_title": "Cygnus Phalanx VI"
+        "english_title": "Phalanx Charge VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -4610,17 +4610,17 @@
       "skillCore1": {
         "title": "선기 : 파천황",
         "url": "/assets/hexaskill/Hoyeong_1.png",
-        "english_title": "Sage: Heaven's Havoc"
+        "english_title": "Sage: Apotheosis"
       },
       "skillCore2": {
         "title": "천세휘령",
         "url": "/assets/hexaskill/Hoyeong_10.png",
-        "english_title": "Millennial Sweep"
+        "english_title": "Millennium Spirit"
       },
       "skillCore3": {
         "title": "선기 : 사흉해방 도철",
         "url": "/assets/hexaskill/Hoyeong_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Sage: Taotie the Peril Unleashed"
       },
       "skillCore4": {
         "title": "미출시",
@@ -4640,47 +4640,47 @@
       "masteryCore1": {
         "title": "멸화염 : 천 VI/지진쇄 : 지 VI/금고봉 : 인 VI",
         "url": "/assets/hexaskill/Hoyeong_2.png",
-        "english_title": "Conflagration Chain: Heaven VI/Rock Chain: Earth/Gold Cudgel: Human VI"
+        "english_title": "Heaven: Consuming Flames VI/Earth: Stone Tremor VI/Humanity: Gold-Banded Cudgel VI"
       },
       "masteryCore2": {
         "title": "파초풍 : 천 VI/토파류 : 지 VI/여의선 : 인 VI",
         "url": "/assets/hexaskill/Hoyeong_7.png",
-        "english_title": "Buchae Chain: Heaven VI/Earth Chain: Earth VI/Flying Fan: Human VI"
+        "english_title": "Heaven: Iron Fan Gale VI/Earth: Ground-Shattering Wave VI/Humanity: As-You-Will Fan VI"
       },
       "masteryCore3": {
         "title": "환영 분신부 VI/추적 귀화부 VI",
         "url": "/assets/hexaskill/Hoyeong_8.png",
-        "english_title": "Phantasmal Clone Talisman VI/Chasing Ghost Talisman VI"
+        "english_title": "Talisman: Clone VI/Talisman: Seeking Ghost Flame VI"
       },
       "masteryCore4": {
         "title": "권술 : 흡성와류 VI/권술 : 호접지몽 VI",
         "url": "/assets/hexaskill/Hoyeong_9.png",
-        "english_title": "Fist Method: Sucking Vortex VI/Fist Method: Rainbow Butterflies VI"
+        "english_title": "Scroll: Star Vortex VI/Scroll: Butterfly Dream VI"
       },
       "reinCore1": {
         "title": "선기 : 극대 분신난무",
         "url": "/assets/hexaskill/Hoyeong_3.png",
-        "english_title": "Mystic Energy: Extreme Immolation"
+        "english_title": "Sage: Clone Rampage"
       },
       "reinCore2": {
         "title": "권술 : 산령소환",
         "url": "/assets/hexaskill/Hoyeong_4.png",
-        "english_title": "Increases damage of Fist Method: Mountain Spirit Summoning"
+        "english_title": "Scroll: Tiger of Songyu"
       },
       "reinCore3": {
         "title": "선기 : 강림 괴력난신",
         "url": "/assets/hexaskill/Hoyeong_5.png",
-        "english_title": "Mystic Energy: Advent of Rebellious Power"
+        "english_title": "Sage: Wrath of Gods"
       },
       "reinCore4": {
         "title": "선기 : 천지인 환영",
         "url": "/assets/hexaskill/Hoyeong_6.png",
-        "english_title": "Mystic Energy: Illusion of Heaven, Earth and Human"
+        "english_title": "Sage: Three Paths Apparition"
       },
       "generalCore3": {
         "title": "화중군자 VI",
         "url": "/assets/hexaskill/Hoyeong_11.png",
-        "english_title": "Lotus VI"
+        "english_title": "Lotus Flower VI"
       },
       "generalCore4": {
         "title": "미출시",
@@ -4710,17 +4710,17 @@
       "skillCore1": {
         "title": "스피릿 칼리버",
         "url": "/assets/hexaskill/Hero_1.png",
-        "english_title": "Spirit Caliber"
+        "english_title": "Spirit Calibur"
       },
       "skillCore2": {
         "title": "사일런트 클리브",
         "url": "/assets/hexaskill/Hero_10.png",
-        "english_title": "Silent Cleave"
+        "english_title": "Ultrasonic Slash"
       },
       "skillCore3": {
         "title": "레이지 익스플로젼",
         "url": "/assets/hexaskill/Hero_12.png",
-        "english_title": "Skill 3"
+        "english_title": "Exquisite Wrath"
       },
       "skillCore4": {
         "title": "미출시",
@@ -4745,32 +4745,32 @@
       "masteryCore2": {
         "title": "레이지 업라이징 VI",
         "url": "/assets/hexaskill/Hero_7.png",
-        "english_title": "Rage Uprising VI"
+        "english_title": "Rising Rage VI"
       },
       "masteryCore3": {
         "title": "오라 블레이드VI/퓨리어스 엣지",
         "url": "/assets/hexaskill/Hero_8.png",
-        "english_title": "Aura Blade VI/Furious Edge"
+        "english_title": "Beam Blade VI/Rending Edge"
       },
       "masteryCore4": {
         "title": "인사이징 VI/파이널 어택 VI/발할라 VI",
         "url": "/assets/hexaskill/Hero_9.png",
-        "english_title": "Incising VI/Final Attack VI/Valhalla VI"
+        "english_title": "Puncture VI/Final Attack VI/Cry Valhalla VI"
       },
       "reinCore1": {
         "title": "소드 오브 버닝 소울",
         "url": "/assets/hexaskill/Hero_3.png",
-        "english_title": "Sword of Burning Soul"
+        "english_title": "Burning Soul Blade"
       },
       "reinCore2": {
         "title": "콤보 인스팅트",
         "url": "/assets/hexaskill/Hero_4.png",
-        "english_title": "Combo Instincts"
+        "english_title": "Instinctual Combo"
       },
       "reinCore3": {
         "title": "콤보 데스폴트",
         "url": "/assets/hexaskill/Hero_5.png",
-        "english_title": "Deadly Combo Fault"
+        "english_title": "Worldreaver"
       },
       "reinCore4": {
         "title": "소드 일루전",
@@ -4820,7 +4820,7 @@
       "skillCore3": {
         "title": "미출시",
         "url": "",
-        "english_title": "Skill 3"
+        "english_title": "Misty Echo"
       },
       "skillCore4": {
         "title": "미출시",
@@ -4920,7 +4920,7 @@
       "skillCore3": {
         "title": "미출시",
         "url": "",
-        "english_title": "Skill 3"
+        "english_title": "Tooth and Claw"
       },
       "skillCore4": {
         "title": "미출시",
@@ -5020,7 +5020,7 @@
       "skillCore3": {
         "title": "미출시",
         "url": "",
-        "english_title": "Skill 3"
+        "english_title": "Supreme Divine Assault/Divine Art: Sky-Shattering Strike"
       },
       "skillCore4": {
         "title": "미출시",
@@ -5120,7 +5120,7 @@
       "skillCore3": {
         "title": "미출시",
         "url": "",
-        "english_title": "Skill 3"
+        "english_title": "Order: Fly Heavenly Arrow"
       },
       "skillCore4": {
         "title": "미출시",
@@ -5165,7 +5165,7 @@
       "reinCore2": {
         "title": "[영혼] 부분해방 : 연염광인",
         "url": "/assets/hexaskill/Kanna_4.png",
-        "english_title": "(Spirit) Unleash the Radiant Flame"
+        "english_title": "[Spirit] Unleash the Radiant Flame"
       },
       "reinCore3": {
         "title": "[영혼] 부분해방 : 흑익파천",
@@ -5220,7 +5220,7 @@
       "skillCore3": {
         "title": "미출시",
         "url": "",
-        "english_title": "Skill 3"
+        "english_title": "Stellar Remnants"
       },
       "skillCore4": {
         "title": "미출시",
@@ -5320,7 +5320,7 @@
       "skillCore3": {
         "title": "미출시",
         "url": "",
-        "english_title": "Skill 3"
+        "english_title": "Geis of Lugh/Deireadh of Lugh"
       },
       "skillCore4": {
         "title": "미출시",

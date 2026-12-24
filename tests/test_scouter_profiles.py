@@ -342,6 +342,26 @@ def test_released_hexa_cores_have_clean_english_names():
     assert problems == []
 
 
+def test_hexa_cores_use_gms_names():
+    cores = profiles.class_info("Bishop")["cores"]
+    assert cores["reinCore1"]["english_title"] == "Benediction"
+    assert cores["reinCore2"]["english_title"] == "Angel of Balance"
+    assert cores["skillCore3"]["english_title"] == "Vow of Angels"
+    # Korean titles group these skills differently from their old translations.
+    corsair = profiles.class_info("Corsair")["cores"]
+    assert corsair["masteryCore2"]["english_title"] == "Broadside VI/Tempest Bombardment VI"
+    assert corsair["masteryCore3"]["english_title"] == "Brain Scrambler VI/Eight-Legs Easton VI"
+
+
+def test_every_class_names_its_third_skill_core():
+    from utils.payload_data import read_payload_json
+
+    names = {row["name"]: row["cores"]["skillCore3"]["english_title"]
+             for row in read_payload_json("src/scouter/data/classes.json")}
+    assert [name for name, title in names.items() if not title or title == "Skill 3"] == []
+    assert len(set(names.values())) == len(names)
+
+
 @pytest.mark.parametrize("added,replaced", [
     ({}, True),
     ({"name": "Before cubing"}, False),
