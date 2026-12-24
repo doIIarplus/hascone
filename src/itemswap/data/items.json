@@ -144,6 +144,10 @@
    "sha256": "7f8d7f2dab7410bf1958eb8fe67b11590f11876a6f459b4f467d9fd793f6ce70"
   },
   {
+   "url": "https://maplestorywiki.net/w/Astra_Quill?action=raw",
+   "sha256": "3e77d35b131ee88e77f8b3a489f4cab1b8307fa2701c0eb9593ca8d5bd5189f7"
+  },
+  {
    "url": "https://maplestorywiki.net/w/Astra_Raven_Eye?action=raw",
    "sha256": "d3b817f5297649b7a7f0df8f8565b9baa83c3c27c2bbea56e4d1f9762ed6d593"
   },
@@ -5158,9 +5162,32 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null,
    "wiki": "https://maplestorywiki.net/w/Keir"
+  },
+  {
+   "id": "lethe:evolving-nox-quill",
+   "source_id": null,
+   "name": "Evolving Nox Quill",
+   "aliases": [],
+   "slot": "secondary",
+   "level": 100,
+   "set": null,
+   "job": "magician",
+   "classes": [
+    "lethe"
+   ],
+   "base": {
+    "int": 10,
+    "luk": 10,
+    "matt": 5
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null,
+   "wiki": "https://maplestorywiki.net/w/Quill"
   },
   {
    "id": "pirate:evolving-controller",
@@ -5183,8 +5210,31 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
+  },
+  {
+   "id": "kanna:evolving-shikigami-talisman",
+   "source_id": null,
+   "name": "Evolving Shikigami Talisman",
+   "aliases": [],
+   "slot": "secondary",
+   "level": 100,
+   "set": null,
+   "job": "magician",
+   "classes": [
+    "kanna"
+   ],
+   "base": {
+    "matt": 55
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": null,
+   "max_stars": 8,
+   "weapon_like": true,
+   "wiki": "https://maplestorywiki.net/w/Evolving_Shikigami_Talisman"
   },
   {
    "id": "ren:evolving-violet-imugi-gem",
@@ -5205,7 +5255,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null,
    "wiki": "https://maplestorywiki.net/w/Imugi_Gem"
   },
@@ -5228,9 +5278,32 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null,
    "wiki": "https://maplestorywiki.net/w/Imugi_Gem"
+  },
+  {
+   "id": "lethe:frozen-intempestus-quill",
+   "source_id": null,
+   "name": "Frozen Intempestus Quill",
+   "aliases": [],
+   "slot": "secondary",
+   "level": 100,
+   "set": null,
+   "job": "magician",
+   "classes": [
+    "lethe"
+   ],
+   "base": {
+    "int": 8,
+    "luk": 8,
+    "matt": 5
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null,
+   "wiki": "https://maplestorywiki.net/w/Quill"
   },
   {
    "id": "erel_light:frozen-keir",
@@ -5251,9 +5324,32 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null,
    "wiki": "https://maplestorywiki.net/w/Keir"
+  },
+  {
+   "id": "kanna:frozen-talisman",
+   "source_id": null,
+   "name": "Frozen Talisman",
+   "aliases": [],
+   "slot": "secondary",
+   "level": 100,
+   "set": null,
+   "job": "magician",
+   "classes": [
+    "kanna"
+   ],
+   "base": {
+    "matt": 52
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": null,
+   "max_stars": 8,
+   "weapon_like": true,
+   "wiki": "https://maplestorywiki.net/w/Frozen_Talisman"
   },
   {
    "id": "erel_light:imper-keir",
@@ -5274,9 +5370,32 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null,
    "wiki": "https://maplestorywiki.net/w/Keir"
+  },
+  {
+   "id": "lethe:nox-quill",
+   "source_id": null,
+   "name": "Nox Quill",
+   "aliases": [],
+   "slot": "secondary",
+   "level": 100,
+   "set": null,
+   "job": "magician",
+   "classes": [
+    "lethe"
+   ],
+   "base": {
+    "int": 10,
+    "luk": 10,
+    "matt": 3
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null,
+   "wiki": "https://maplestorywiki.net/w/Quill"
   },
   {
    "id": "ren:onyx-imugi-gem",
@@ -5297,9 +5416,32 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null,
    "wiki": "https://maplestorywiki.net/w/Imugi_Gem"
+  },
+  {
+   "id": "lethe:onyx-maple-intempestus-quill",
+   "source_id": null,
+   "name": "Onyx Maple Intempestus Quill",
+   "aliases": [],
+   "slot": "secondary",
+   "level": 100,
+   "set": null,
+   "job": "magician",
+   "classes": [
+    "lethe"
+   ],
+   "base": {
+    "int": 8,
+    "luk": 8,
+    "matt": 5
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null,
+   "wiki": "https://maplestorywiki.net/w/Quill"
   },
   {
    "id": "erel_light:onyx-maple-keir",
@@ -5320,9 +5462,32 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null,
    "wiki": "https://maplestorywiki.net/w/Keir"
+  },
+  {
+   "id": "kanna:onyx-maple-talisman",
+   "source_id": null,
+   "name": "Onyx Maple Talisman",
+   "aliases": [],
+   "slot": "secondary",
+   "level": 100,
+   "set": null,
+   "job": "magician",
+   "classes": [
+    "kanna"
+   ],
+   "base": {
+    "matt": 52
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": null,
+   "max_stars": 8,
+   "weapon_like": true,
+   "wiki": "https://maplestorywiki.net/w/Onyx_Maple_Talisman"
   },
   {
    "id": "warrior:ruin-force-shield",
@@ -5344,9 +5509,32 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null,
    "note": "Innate +10% final damage line."
+  },
+  {
+   "id": "kanna:shikigami-talisman",
+   "source_id": null,
+   "name": "Shikigami Talisman",
+   "aliases": [],
+   "slot": "secondary",
+   "level": 100,
+   "set": null,
+   "job": "magician",
+   "classes": [
+    "kanna"
+   ],
+   "base": {
+    "matt": 50
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": null,
+   "max_stars": 8,
+   "weapon_like": true,
+   "wiki": "https://maplestorywiki.net/w/Shikigami_Talisman"
   },
   {
    "id": "ren:violet-imugi-gem",
@@ -5367,7 +5555,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null,
    "wiki": "https://maplestorywiki.net/w/Imugi_Gem"
   },
@@ -5390,7 +5578,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null,
    "wiki": "https://maplestorywiki.net/w/Keir"
   },
@@ -5504,7 +5692,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -5528,7 +5716,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -5551,7 +5739,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -5575,7 +5763,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -5599,7 +5787,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -5623,7 +5811,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -5646,7 +5834,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -5670,7 +5858,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -5694,7 +5882,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -5719,7 +5907,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -5743,7 +5931,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -5766,7 +5954,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -5791,7 +5979,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -5815,7 +6003,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -5839,7 +6027,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -5863,7 +6051,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -5887,7 +6075,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -5911,7 +6099,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -5938,7 +6126,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -5965,7 +6153,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -5992,7 +6180,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -6019,7 +6207,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -6046,7 +6234,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -6070,7 +6258,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -6094,7 +6282,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -6118,7 +6306,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -6142,7 +6330,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -6166,7 +6354,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -6190,7 +6378,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null,
    "wiki": "https://maplestorywiki.net/w/Imugi_Gem"
   },
@@ -6215,7 +6403,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null,
    "wiki": "https://maplestorywiki.net/w/Keir"
   },
@@ -6240,7 +6428,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -6264,7 +6452,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -6287,7 +6475,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -6311,7 +6499,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -6335,7 +6523,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -6359,7 +6547,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -6383,7 +6571,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -6407,7 +6595,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -6454,8 +6642,33 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
+  },
+  {
+   "id": "lethe:princess-nou-quill",
+   "source_id": null,
+   "name": "Princess No's Quill",
+   "aliases": [
+    "Princess Nou's Quill"
+   ],
+   "slot": "secondary",
+   "level": 140,
+   "set": null,
+   "job": "magician",
+   "classes": [
+    "lethe"
+   ],
+   "base": {
+    "int": 14,
+    "luk": 14,
+    "matt": 9
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": false,
+   "flame_advantaged": null,
+   "wiki": "https://maplestorywiki.net/w/Quill"
   },
   {
    "id": "archer:pnou-relic",
@@ -6478,7 +6691,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -6502,7 +6715,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -6526,7 +6739,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -6549,7 +6762,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -6574,7 +6787,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -6597,8 +6810,35 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
+  },
+  {
+   "id": "kanna:princess-nou-talisman",
+   "source_id": null,
+   "name": "Princess No's Talisman",
+   "aliases": [
+    "Princess Nou's Talisman"
+   ],
+   "slot": "secondary",
+   "level": 140,
+   "set": null,
+   "job": "magician",
+   "classes": [
+    "kanna"
+   ],
+   "base": {
+    "int": 20,
+    "luk": 10,
+    "matt": 60
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": null,
+   "max_stars": 30,
+   "weapon_like": true,
+   "wiki": "https://maplestorywiki.net/w/Princess_No%27s_Talisman"
   },
   {
    "id": "thief:pnou-transmitter",
@@ -6621,7 +6861,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -6645,7 +6885,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -6668,7 +6908,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -6692,7 +6932,7 @@
    },
    "flame": false,
    "potential": true,
-   "starforce": true,
+   "starforce": false,
    "flame_advantaged": null
   },
   {
@@ -6740,32 +6980,6 @@
    "weapon_like": true
   },
   {
-   "id": "magician:faf-fan",
-   "source_id": "faf-fan",
-   "name": "Fafnir Spirit Walker Fan",
-   "aliases": [
-    "Fafnir Yin-Yang Fan"
-   ],
-   "slot": "secondary",
-   "level": 150,
-   "set": null,
-   "job": "magician",
-   "classes": [
-    "kanna"
-   ],
-   "base": {
-    "int": 40,
-    "luk": 40,
-    "att": 126,
-    "matt": 204
-   },
-   "flame": false,
-   "potential": true,
-   "starforce": true,
-   "flame_advantaged": null,
-   "weapon_like": true
-  },
-  {
    "id": "thief:abs-katara",
    "source_id": "abs-katara",
    "name": "AbsoLab Katara",
@@ -6790,12 +7004,10 @@
    "weapon_like": true
   },
   {
-   "id": "magician:abs-fan",
-   "source_id": "abs-fan",
-   "name": "AbsoLab Spirit Walker Fan",
-   "aliases": [
-    "Absolabs Yin-Yang Fan"
-   ],
+   "id": "kanna:pandemonium-talisman",
+   "source_id": null,
+   "name": "Pandemonium Talisman",
+   "aliases": [],
    "slot": "secondary",
    "level": 160,
    "set": null,
@@ -6804,16 +7016,17 @@
     "kanna"
    ],
    "base": {
-    "int": 60,
-    "luk": 60,
-    "att": 143,
-    "matt": 241
+    "int": 40,
+    "luk": 40,
+    "matt": 120
    },
    "flame": false,
    "potential": true,
    "starforce": true,
    "flame_advantaged": null,
-   "weapon_like": true
+   "max_stars": 30,
+   "weapon_like": true,
+   "wiki": "https://maplestorywiki.net/w/Pandemonium_Talisman"
   },
   {
    "id": "warrior:terminus-defender",
@@ -6833,32 +7046,6 @@
    "potential": true,
    "starforce": true,
    "flame_advantaged": null
-  },
-  {
-   "id": "magician:acs-fan",
-   "source_id": "acs-fan",
-   "name": "Arcane Umbra Fan",
-   "aliases": [
-    "Arcaneshade Fan"
-   ],
-   "slot": "secondary",
-   "level": 200,
-   "set": null,
-   "job": "magician",
-   "classes": [
-    "kanna"
-   ],
-   "base": {
-    "int": 100,
-    "luk": 100,
-    "att": 206,
-    "matt": 347
-   },
-   "flame": false,
-   "potential": true,
-   "starforce": true,
-   "flame_advantaged": null,
-   "weapon_like": true
   },
   {
    "id": "thief:acs-katara",
@@ -6882,6 +7069,7 @@
    "potential": true,
    "starforce": true,
    "flame_advantaged": null,
+   "max_stars": 26,
    "weapon_like": true
   },
   {
@@ -9049,6 +9237,65 @@
    "wiki": "https://maplestorywiki.net/w/Astra_Path?action=raw"
   },
   {
+   "id": "lethe:astra-quill",
+   "source_id": null,
+   "name": "Astra Quill",
+   "aliases": [],
+   "slot": "secondary",
+   "level": 200,
+   "set": null,
+   "job": "magician",
+   "classes": [
+    "lethe"
+   ],
+   "base": {
+    "int": 20,
+    "luk": 20,
+    "matt": 7
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": null,
+   "max_stars": 30,
+   "variants": [
+    {
+     "stage": 1,
+     "version": 1,
+     "base": {
+      "int": 10,
+      "luk": 10,
+      "matt": 7
+     },
+     "max_stars": 15,
+     "label": "Stage 1"
+    },
+    {
+     "stage": 2,
+     "version": 1,
+     "base": {
+      "int": 15,
+      "luk": 15,
+      "matt": 7
+     },
+     "max_stars": 20,
+     "label": "Stage 2"
+    },
+    {
+     "stage": 3,
+     "version": 1,
+     "base": {
+      "int": 20,
+      "luk": 20,
+      "matt": 7
+     },
+     "max_stars": 30,
+     "label": "Stage 3"
+    }
+   ],
+   "wiki": "https://maplestorywiki.net/w/Astra_Quill?action=raw"
+  },
+  {
    "id": "pirate:astra-raveneye",
    "source_id": "astra-raveneye",
    "name": "Astra Raven Eye",
@@ -10058,6 +10305,31 @@
     }
    ],
    "wiki": "https://maplestorywiki.net/w/Astra_Wrist_Band?action=raw"
+  },
+  {
+   "id": "kanna:thousand-soul-talisman",
+   "source_id": null,
+   "name": "Thousand Soul Talisman",
+   "aliases": [],
+   "slot": "secondary",
+   "level": 200,
+   "set": null,
+   "job": "magician",
+   "classes": [
+    "kanna"
+   ],
+   "base": {
+    "int": 60,
+    "luk": 60,
+    "matt": 175
+   },
+   "flame": false,
+   "potential": true,
+   "starforce": true,
+   "flame_advantaged": null,
+   "max_stars": 26,
+   "weapon_like": true,
+   "wiki": "https://maplestorywiki.net/w/Thousand_Soul_Talisman"
   },
   {
    "id": "archer:abs-shoes",

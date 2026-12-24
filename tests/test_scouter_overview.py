@@ -99,3 +99,36 @@ def test_profile_backgrounds_do_not_wash_out_level(background):
     values = {}
     vision._parse_overview_field("stat.level", *results[level], values, confirmed="stat.level" in confirmed)
     assert values["stat.level"]["value"] == "290"
+
+
+def test_padlock_is_told_apart_from_numbers():
+    padlock = cv2.imread(str(CHARACTER_INFO / "sacred_locked.png"))
+    assert vision.locked(padlock)
+    assert not vision.locked(cv2.imread(str(CHARACTER_INFO / "arcane_720.png")))
+    assert not vision.locked(np.zeros_like(padlock))
+    covered = padlock.copy()
+    covered[:8] = covered[0, 0]  # Something over the shackle: not a certain padlock.
+    assert not vision.locked(covered)
+
+
+@pytest.mark.parametrize("fields", [("stat.authenticForce",), ("stat.arcaneForce", "stat.authenticForce")])
+def test_locked_arcane_and_sacred_power_read_as_zero(monkeypatch, fields):
+    padlock = cv2.imread(str(CHARACTER_INFO / "sacred_locked.png"))
+    frame = np.zeros((900, 1300, 3), np.uint8)
+    frame[:] = padlock[0, 0]
+    for path in fields:
+        _, cy, right = vision.OVERVIEW_FIELDS[path]
+        frame[cy - 10 : cy + 11, right - padlock.shape[1] : right] = padlock
+    monkeypatch.setattr(vision, "origin", lambda frame: (688, 70))
+    monkeypatch.setattr(vision, "anchor", lambda *args: (900, 310))
+    names = list(vision.OVERVIEW_FIELDS)
+
+    def reader(crops, **kwargs):
+        assert len(crops) == len(names), "A padlock must not be sent for another reading"
+        readings = {"cooldown": ("0 sec / 6%", 1.0), **dict.fromkeys(fields, ("8", .2578))}
+        return [readings.get(name, ("720", 1.0)) for name in names]
+
+    result = vision.overview(frame, reader)
+    assert result["errors"] == []
+    for path in vision.FORCE_FIELDS:
+        assert result["values"][path]["value"] == ("0" if path in fields else "720")

@@ -131,6 +131,11 @@ def class_key(class_info):
     return ((jobs,) if isinstance(jobs, str) else tuple(jobs)), slug
 
 
+def unswappable(class_info=None):
+    """Slot types this class cannot swap. Zero's second sword always changes together with the weapon."""
+    return UNSWAPPABLE | ({"secondary"} if (class_info or {}).get("slug") == "zero" else set())
+
+
 def visible(item, class_info):
     jobs, slug = class_key(class_info)
     if item["classes"]:

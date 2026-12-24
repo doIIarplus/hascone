@@ -120,6 +120,26 @@ def test_accented_character_names_preserve_accents_and_avoid_duplicates(client, 
     assert post(client, "/api/characters", {"name": "Bumble"}).status_code == 400
 
 
+def test_character_missing_from_the_weekly_board_is_found_on_the_all_time_board(client, monkeypatch):
+    boards = {"weekly": [], "legendary": [{"characterName": "NewLethe", "jobName": "Lethe", "level": 283, "worldID": 45}]}
+    lookup = Mock(side_effect=lambda url, params, timeout: Mock(json=lambda: {"ranks": boards[params["id"]]}))
+    monkeypatch.setattr(characters.requests, "get", lookup)
+    # The mocked row has no image, so only ranking boards are requested.
+    result = post(client, "/api/characters", {"name": "newlethe"})
+    assert result.status_code == 200, result.json
+    assert (result.json["name"], result.json["class"]) == ("NewLethe", "Lethe")
+    assert (result.json["level"], result.json["world_id"]) == (283, 45)
+    assert [call.kwargs["params"]["id"] for call in lookup.call_args_list] == ["weekly", "legendary"]
+
+    # A weekly match is used as is; a name on neither board is still refused.
+    boards["weekly"] = [{"characterName": "WeeklyOne", "jobName": "Hero", "level": 280}]
+    lookup.reset_mock()
+    assert post(client, "/api/characters", {"name": "WeeklyOne"}).json["class"] == "Hero"
+    assert lookup.call_count == 1
+    missing = post(client, "/api/characters", {"name": "Nobody"})
+    assert missing.status_code == 400 and "one exact character" in missing.json["error"]
+
+
 def test_refresh_portrait_fetches_latest_sprite_and_level(client, monkeypatch):
     import io
 
@@ -230,6 +250,7 @@ def test_unknown_scan_step_is_still_rejected(client, monkeypatch):
 @pytest.mark.parametrize("job, internal, main, sub, attack", [
     ("Erel Light", "ErelLight", "STR", "DEX", "ATT"),
     ("Sia Astelle", "SiaAstelle", "INT", "LUK", "MATT"),
+    ("Lethe", "Lethe", "INT", "LUK", "MATT"),
 ])
 def test_new_class_profile_creation_and_scouter(client, monkeypatch, job, internal, main, sub, attack):
     from unittest.mock import Mock

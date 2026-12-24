@@ -131,7 +131,8 @@ def catalog_payload(identifier):
     gear = _gear(identifier)
     equipment = gear.get("equipment") or {}
     current, notes = {}, {}
-    for slot in swap.swappable_slots():
+    slots = swap.swappable_slots(info)
+    for slot in slots:
         if slot in swap.TOTEM_SLOTS:
             current[slot], notes[slot] = {"item": None}, [TOTEM_NOTE]
             continue
@@ -149,9 +150,9 @@ def catalog_payload(identifier):
         "equipment": {k: {"name": v.get("name"), "occupied": v.get("occupied"), "updated": v.get("updated")}
                       for k, v in equipment.items()},
         "captured": gear.get("equipment_captured"),
-        "slots": swap.swappable_slots(),
+        "slots": slots,
         "totems": list(swap.TOTEM_SLOTS),
-        "unswappable": sorted(catalog.UNSWAPPABLE),
+        "unswappable": sorted(catalog.unswappable(info)),
         "current": current,
         "notes": notes,
         "rentals": rentals(current),

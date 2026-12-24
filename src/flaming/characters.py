@@ -200,15 +200,23 @@ def add(name):
 
 
 def _ranking(name):
-    """The one public ranking row for this exact character name."""
-    response = requests.get(
-        "https://www.nexon.com/api/maplestory/ranking/v1/no-auth/na/overall",
-        params={"id": "weekly", "character_name": name},
-        timeout=(10, 20),
-    )
-    response.raise_for_status()
-    rows = response.json().get("ranks", [])
-    rows = [r for r in rows if unicodedata.normalize("NFC", r.get("characterName", "")).casefold() == name.casefold()]
+    """The one public ranking row for this exact character name.
+
+    The weekly board can leave out characters the all-time board lists (seen with new Lethes),
+    so the all-time board is asked when the weekly one has no match."""
+    for board in ("weekly", "legendary"):
+        response = requests.get(
+            "https://www.nexon.com/api/maplestory/ranking/v1/no-auth/na/overall",
+            params={"id": board, "character_name": name},
+            timeout=(10, 20),
+        )
+        response.raise_for_status()
+        rows = [
+            r for r in response.json().get("ranks", [])
+            if unicodedata.normalize("NFC", r.get("characterName", "")).casefold() == name.casefold()
+        ]
+        if rows:
+            break
     if len(rows) != 1:
         raise ValueError(
             "Nexon did not return one exact character. Check the spelling and ranking availability."

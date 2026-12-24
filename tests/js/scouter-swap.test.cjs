@@ -74,6 +74,50 @@ test('restoring a saved run brings back every slot and group, and fills new slot
  assert.deepEqual(restoreConfig(null,data).groups,[]);
 });
 
+test('a saved run that swapped a slot no longer swappable says so with its result',async()=>{
+ const {retiredSlotsNote}=await import('../../web/pages/scouter-swap.js');
+ const {showRunResult}=await import('../../web/pages/run-result.js');
+ // Zero's secondary: saved before it was taken out of Item Swap.
+ const saved={slots:{secondary:{enabled:true},hat:{enabled:true}}};
+ const note=retiredSlotsNote(saved,data);
+ assert.match(note,/>Secondary can no longer be swapped for this character\./);
+ assert.match(retiredSlotsNote({slots:{secondary:{enabled:true},weapon:{enabled:true}}},data),/>Secondary, Weapon can no longer/);
+ // Slots that were off, or can still be swapped, are not mentioned.
+ assert.equal(retiredSlotsNote({slots:{secondary:{enabled:false},hat:{enabled:true}}},data),'');
+ assert.equal(retiredSlotsNote(undefined,data),'');
+ const score={before:1,after:2,fd_percent:1}, host={querySelector:()=>null};
+ showRunResult(host,{config:saved,scores:{380:score,300:score}},{baseline:{},prefix:'x',filter:'',note:r=>retiredSlotsNote(r.config,data)});
+ assert.ok(host.innerHTML.startsWith(note));
+ const tab=fs.readFileSync(path.join(__dirname,'../../web/pages/scouter-swap.js'),'utf8');
+ assert.match(tab,/note:run=>retiredSlotsNote\(run\.config,data\)/);
+});
+
+test('stars an item cannot have are left out of what is sent, and kept on the page',async()=>{
+ const {freshConfig,restoreConfig,sentConfig}=await import('../../web/pages/scouter-swap.js');
+ const items=[{id:'feather',starforce:false},{id:'astra',starforce:true}];
+ const scan={slots:['hat'],items,current:{hat:{item:'feather',stars:10,potential:{atkPer:33}}}};
+ // A fresh scan and Reset use freshConfig: scanned stars must not block the swap.
+ const config=freshConfig(scan);
+ assert.deepEqual(sentConfig(config,items).slots.hat.current,{item:'feather',potential:{atkPer:33}});
+ // Comparing with an item that takes no stars, then going back, keeps the typed stars.
+ config.slots.hat.candidate={item:'astra',stars:22};
+ config.slots.hat.candidate.item='feather';
+ assert.deepEqual(sentConfig(config,items).slots.hat.candidate,{item:'feather'});
+ config.slots.hat.candidate.item='astra';
+ assert.deepEqual(sentConfig(config,items).slots.hat.candidate,{item:'astra',stars:22});
+ config.slots.hat.candidate={item:'custom',stars:5};
+ assert.deepEqual(sentConfig(config,items).slots.hat.candidate,{item:'custom',stars:5});
+ const saved={slots:{hat:{enabled:true,current:{item:'feather',stars:10},candidate:{item:'astra',stars:15}}},groups:[]};
+ assert.deepEqual(sentConfig(restoreConfig(saved,scan),items).slots.hat,
+  {enabled:true,current:{item:'feather'},candidate:{item:'astra',stars:15}});
+});
+
+test('previews and simulations send the config without unusable stars',()=>{
+ const tab=fs.readFileSync(path.join(__dirname,'../../web/pages/scouter-swap.js'),'utf8');
+ assert.match(tab,/swap\/preview`,\{result_id:baseline\.id,config:sentConfig\(config,data\.items\)\}/);
+ assert.match(tab,/onRun\(baseline\.id,sentConfig\(config,data\.items\)\)/);
+});
+
 test('only a simulation saves a swap: the tab keeps no draft in browser storage, and swaps can be deleted',()=>{
  const tab=fs.readFileSync(path.join(__dirname,'../../web/pages/scouter-swap.js'),'utf8');
  assert.doesNotMatch(tab,/localStorage\.setItem/);

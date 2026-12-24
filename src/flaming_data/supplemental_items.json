@@ -236,6 +236,459 @@
         "tier_basis": "https://www.whackybeanz.com/api/getEquips/warrior/zero",
         "checked_at": "2026-09-29"
       }
+    },
+    {
+      "id": "gms_fafnir_edict",
+      "source_id": "fafnir-edict",
+      "name": "Fafnir Edict",
+      "aliases": [],
+      "alias_evidence": null,
+      "slot": "weapon",
+      "job_group": "magician",
+      "source_classes": [
+        "lethe"
+      ],
+      "level": 150,
+      "source_level": 150,
+      "flameable": true,
+      "flame_advantaged": true,
+      "flame_category": "advantaged",
+      "rollable_line_pool": "weapon",
+      "flame_models": [
+        "brf"
+      ],
+      "base_attack": 119,
+      "base_magic_attack": 201,
+      "source_region": "GMS",
+      "icon_url": "https://media.maplestorywiki.net/yetidb/Eqp_Fafnir_Edict.png",
+      "set": "faf",
+      "classification_basis": "Same set, level and flame tier metadata as Whackybeanz's magician weapons in this set.",
+      "metadata_status": "verified_supplement",
+      "metadata_evidence": {
+        "url": "https://maplestorywiki.net/w/Fafnir_Edict",
+        "tier_basis": "https://www.whackybeanz.com/api/getEquips/magician/lynn",
+        "checked_at": "2026-12-23"
+      }
+    },
+    {
+      "id": "gms_absolab_treatise",
+      "source_id": "absolab-treatise",
+      "name": "AbsoLab Treatise",
+      "aliases": [],
+      "alias_evidence": null,
+      "slot": "weapon",
+      "job_group": "magician",
+      "source_classes": [
+        "lethe"
+      ],
+      "level": 160,
+      "source_level": 160,
+      "flameable": true,
+      "flame_advantaged": true,
+      "flame_category": "advantaged",
+      "rollable_line_pool": "weapon",
+      "flame_models": [
+        "brf"
+      ],
+      "base_attack": 143,
+      "base_magic_attack": 241,
+      "source_region": "GMS",
+      "icon_url": "https://media.maplestorywiki.net/yetidb/Eqp_AbsoLab_Treatise.png",
+      "set": "abs",
+      "classification_basis": "Same set, level and flame tier metadata as Whackybeanz's magician weapons in this set.",
+      "metadata_status": "verified_supplement",
+      "metadata_evidence": {
+        "url": "https://maplestorywiki.net/w/AbsoLab_Treatise",
+        "tier_basis": "https://www.whackybeanz.com/api/getEquips/magician/lynn",
+        "checked_at": "2026-12-23"
+      }
+    },
+    {
+      "id": "gms_arcane_umbra_dictio",
+      "source_id": "arcane-umbra-dictio",
+      "name": "Arcane Umbra Dictio",
+      "aliases": [],
+      "alias_evidence": null,
+      "slot": "weapon",
+      "job_group": "magician",
+      "source_classes": [
+        "lethe"
+      ],
+      "level": 200,
+      "source_level": 200,
+      "flameable": true,
+      "flame_advantaged": true,
+      "flame_category": "advantaged",
+      "rollable_line_pool": "weapon",
+      "flame_models": [
+        "brf"
+      ],
+      "base_attack": 206,
+      "base_magic_attack": 347,
+      "source_region": "GMS",
+      "icon_url": "https://media.maplestorywiki.net/yetidb/Eqp_Arcane_Umbra_Dictio.png",
+      "set": "acs",
+      "classification_basis": "Same set, level and flame tier metadata as Whackybeanz's magician weapons in this set.",
+      "metadata_status": "verified_supplement",
+      "metadata_evidence": {
+        "url": "https://maplestorywiki.net/w/Arcane_Umbra_Dictio",
+        "tier_basis": "https://www.whackybeanz.com/api/getEquips/magician/lynn",
+        "checked_at": "2026-12-23"
+      }
+    },
+    {
+      "id": "gms_genesis_dominium",
+      "source_id": "genesis-dominium",
+      "name": "Genesis Dominium",
+      "aliases": [],
+      "alias_evidence": null,
+      "slot": "weapon",
+      "job_group": "magician",
+      "source_classes": [
+        "lethe"
+      ],
+      "level": 200,
+      "source_level": 200,
+      "flameable": true,
+      "flame_advantaged": true,
+      "flame_category": "advantaged",
+      "rollable_line_pool": "weapon",
+      "flame_models": [
+        "brf"
+      ],
+      "base_attack": 237,
+      "base_magic_attack": 400,
+      "source_region": "GMS",
+      "icon_url": "https://media.maplestorywiki.net/yetidb/Eqp_Genesis_Dominium.png",
+      "set": "eternal",
+      "classification_basis": "Same set, level and flame tier metadata as Whackybeanz's magician weapons in this set.",
+      "metadata_status": "verified_supplement",
+      "metadata_evidence": {
+        "url": "https://maplestorywiki.net/w/Genesis_Dominium",
+        "tier_basis": "https://www.whackybeanz.com/api/getEquips/magician/lynn",
+        "checked_at": "2026-12-23"
+      }
+    },
+    {
+      "id": "gms_destiny_dominium",
+      "source_id": "destiny-dominium",
+      "name": "Destiny Dominium",
+      "aliases": [],
+      "alias_evidence": null,
+      "slot": "weapon",
+      "job_group": "magician",
+      "source_classes": [
+        "lethe"
+      ],
+      "level": 250,
+      "source_level": 250,
+      "flameable": true,
+      "flame_advantaged": true,
+      "flame_category": "advantaged",
+      "rollable_line_pool": "weapon",
+      "flame_models": [
+        "brf"
+      ],
+      "base_attack": 260,
+      "base_magic_attack": 439,
+      "source_region": "GMS",
+      "icon_url": "https://media.maplestorywiki.net/yetidb/Eqp_Destiny_Dominium.png",
+      "set": "eternal",
+      "classification_basis": "Same set, level and flame tier metadata as Whackybeanz's magician weapons in this set.",
+      "metadata_status": "verified_supplement",
+      "metadata_evidence": {
+        "url": "https://maplestorywiki.net/w/Destiny_Dominium",
+        "tier_basis": "https://www.whackybeanz.com/api/getEquips/magician/lynn",
+        "checked_at": "2026-12-23"
+      }
+    },
+    {
+      "id": "gms_utgard_decree",
+      "source_id": "utgard-decree",
+      "name": "Utgard Decree",
+      "aliases": [],
+      "alias_evidence": null,
+      "slot": "weapon",
+      "job_group": "magician",
+      "source_classes": [
+        "lethe"
+      ],
+      "level": 140,
+      "source_level": 140,
+      "flameable": true,
+      "flame_advantaged": false,
+      "flame_category": "normal",
+      "rollable_line_pool": "weapon",
+      "flame_models": [
+        "brf"
+      ],
+      "base_attack": 93,
+      "base_magic_attack": 153,
+      "source_region": "GMS",
+      "icon_url": "https://media.maplestorywiki.net/yetidb/Eqp_Utgard_Decree.png",
+      "set": "none",
+      "classification_basis": "Wiki item page does not mark it Flame Advantaged.",
+      "metadata_status": "verified_supplement",
+      "metadata_evidence": {
+        "url": "https://maplestorywiki.net/w/Utgard_Decree",
+        "checked_at": "2026-12-24"
+      }
+    },
+    {
+      "id": "gms_dragon_tail_decree",
+      "source_id": "dragon-tail-decree",
+      "name": "Dragon Tail Decree",
+      "aliases": [],
+      "alias_evidence": null,
+      "slot": "weapon",
+      "job_group": "magician",
+      "source_classes": [
+        "lethe"
+      ],
+      "level": 140,
+      "source_level": 140,
+      "flameable": true,
+      "flame_advantaged": true,
+      "flame_category": "advantaged",
+      "rollable_line_pool": "weapon",
+      "flame_models": [
+        "brf"
+      ],
+      "base_attack": 95,
+      "base_magic_attack": 161,
+      "source_region": "GMS",
+      "icon_url": "https://media.maplestorywiki.net/yetidb/Eqp_Dragon_Tail_Decree.png",
+      "set": "none",
+      "classification_basis": "Wiki item page marks it Flame Advantaged.",
+      "metadata_status": "verified_supplement",
+      "metadata_evidence": {
+        "url": "https://maplestorywiki.net/w/Dragon_Tail_Decree",
+        "checked_at": "2026-12-24"
+      }
+    },
+    {
+      "id": "gms_meister_decree",
+      "source_id": "meister-decree",
+      "name": "Meister Decree",
+      "aliases": [],
+      "alias_evidence": null,
+      "slot": "weapon",
+      "job_group": "magician",
+      "source_classes": [
+        "lethe"
+      ],
+      "level": 145,
+      "source_level": 145,
+      "flameable": true,
+      "flame_advantaged": true,
+      "flame_category": "advantaged",
+      "rollable_line_pool": "weapon",
+      "flame_models": [
+        "brf"
+      ],
+      "base_attack": 110,
+      "base_magic_attack": 186,
+      "source_region": "GMS",
+      "icon_url": "https://media.maplestorywiki.net/yetidb/Eqp_Meister_Decree.png",
+      "set": "meister",
+      "classification_basis": "Wiki item page marks it Flame Advantaged.",
+      "metadata_status": "verified_supplement",
+      "metadata_evidence": {
+        "url": "https://maplestorywiki.net/w/Meister_Decree",
+        "checked_at": "2026-12-24"
+      }
+    },
+    {
+      "id": "gms_commerci_dominium",
+      "source_id": "commerci-dominium",
+      "name": "Commerci Dominium",
+      "aliases": [],
+      "alias_evidence": null,
+      "slot": "weapon",
+      "job_group": "magician",
+      "source_classes": [
+        "lethe"
+      ],
+      "level": 150,
+      "source_level": 150,
+      "flameable": true,
+      "flame_advantaged": false,
+      "flame_category": "normal",
+      "rollable_line_pool": "weapon",
+      "flame_models": [
+        "brf"
+      ],
+      "base_attack": 97,
+      "base_magic_attack": 164,
+      "source_region": "GMS",
+      "icon_url": "https://media.maplestorywiki.net/yetidb/Eqp_Commerci_Dominium.png",
+      "set": "none",
+      "classification_basis": "Wiki item page does not mark it Flame Advantaged.",
+      "metadata_status": "verified_supplement",
+      "metadata_evidence": {
+        "url": "https://maplestorywiki.net/w/Commerci_Dominium",
+        "checked_at": "2026-12-24"
+      }
+    },
+    {
+      "id": "gms_ame_no_uzumes_dominium",
+      "source_id": "ame-no-uzumes-dominium",
+      "name": "Ame-no-Uzume's Dominium",
+      "aliases": [],
+      "alias_evidence": null,
+      "slot": "weapon",
+      "job_group": "magician",
+      "source_classes": [
+        "lethe"
+      ],
+      "level": 150,
+      "source_level": 150,
+      "flameable": true,
+      "flame_advantaged": false,
+      "flame_category": "normal",
+      "rollable_line_pool": "weapon",
+      "flame_models": [
+        "brf"
+      ],
+      "base_attack": 109,
+      "base_magic_attack": 185,
+      "source_region": "GMS",
+      "icon_url": "https://media.maplestorywiki.net/yetidb/Eqp_Ame-no-Uzume%27s_Dominium.png",
+      "set": "none",
+      "classification_basis": "Wiki item page does not mark it Flame Advantaged.",
+      "metadata_status": "verified_supplement",
+      "metadata_evidence": {
+        "url": "https://maplestorywiki.net/w/Ame-no-Uzume%27s_Dominium",
+        "checked_at": "2026-12-24"
+      }
+    },
+    {
+      "id": "gms_sweetwater_dominium",
+      "source_id": "sweetwater-dominium",
+      "name": "Sweetwater Dominium",
+      "aliases": [],
+      "alias_evidence": null,
+      "slot": "weapon",
+      "job_group": "magician",
+      "source_classes": [
+        "lethe"
+      ],
+      "level": 160,
+      "source_level": 160,
+      "flameable": true,
+      "flame_advantaged": false,
+      "flame_category": "normal",
+      "rollable_line_pool": "weapon",
+      "flame_models": [
+        "brf"
+      ],
+      "base_attack": 126,
+      "base_magic_attack": 208,
+      "source_region": "GMS",
+      "icon_url": "https://media.maplestorywiki.net/yetidb/Eqp_Sweetwater_Dominium.png",
+      "set": "none",
+      "classification_basis": "Wiki item page does not mark it Flame Advantaged.",
+      "metadata_status": "verified_supplement",
+      "metadata_evidence": {
+        "url": "https://maplestorywiki.net/w/Sweetwater_Dominium",
+        "checked_at": "2026-12-24"
+      }
+    },
+    {
+      "id": "gms_terminus_dominium",
+      "source_id": "terminus-dominium",
+      "name": "Terminus Dominium",
+      "aliases": [],
+      "alias_evidence": null,
+      "slot": "weapon",
+      "job_group": "magician",
+      "source_classes": [
+        "lethe"
+      ],
+      "level": 160,
+      "source_level": 160,
+      "flameable": true,
+      "flame_advantaged": false,
+      "flame_category": "normal",
+      "rollable_line_pool": "weapon",
+      "flame_models": [
+        "brf"
+      ],
+      "base_attack": 125,
+      "base_magic_attack": 213,
+      "source_region": "GMS",
+      "icon_url": "https://media.maplestorywiki.net/yetidb/Eqp_Terminus_Dominium.png",
+      "set": "none",
+      "classification_basis": "Wiki item page does not mark it Flame Advantaged.",
+      "metadata_status": "verified_supplement",
+      "metadata_evidence": {
+        "url": "https://maplestorywiki.net/w/Terminus_Dominium",
+        "checked_at": "2026-12-24"
+      }
+    },
+    {
+      "id": "gms_ame_no_uzumes_lupine_dominium",
+      "source_id": "ame-no-uzumes-lupine-dominium",
+      "name": "Ame-no-Uzume's Lupine Dominium",
+      "aliases": [],
+      "alias_evidence": null,
+      "slot": "weapon",
+      "job_group": "magician",
+      "source_classes": [
+        "lethe"
+      ],
+      "level": 160,
+      "source_level": 160,
+      "flameable": true,
+      "flame_advantaged": true,
+      "flame_category": "advantaged",
+      "rollable_line_pool": "weapon",
+      "flame_models": [
+        "brf"
+      ],
+      "base_attack": 143,
+      "base_magic_attack": 241,
+      "source_region": "GMS",
+      "icon_url": "https://media.maplestorywiki.net/yetidb/Eqp_Ame-no-Uzume%27s_Lupine_Dominium.png",
+      "set": "none",
+      "classification_basis": "Wiki item page marks it Flame Advantaged.",
+      "metadata_status": "verified_supplement",
+      "metadata_evidence": {
+        "url": "https://maplestorywiki.net/w/Ame-no-Uzume%27s_Lupine_Dominium",
+        "checked_at": "2026-12-24"
+      }
+    },
+    {
+      "id": "gms_challengers_treatise",
+      "source_id": "challengers-treatise",
+      "name": "Challenger's Treatise",
+      "aliases": [],
+      "alias_evidence": null,
+      "slot": "weapon",
+      "job_group": "magician",
+      "source_classes": [
+        "lethe"
+      ],
+      "level": 160,
+      "source_level": 160,
+      "flameable": true,
+      "flame_advantaged": true,
+      "flame_category": "advantaged",
+      "rollable_line_pool": "weapon",
+      "flame_models": [
+        "brf"
+      ],
+      "base_attack": 143,
+      "base_magic_attack": 241,
+      "source_region": "GMS",
+      "icon_url": "https://media.maplestorywiki.net/yetidb/Eqp_Challenger%27s_Treatise.png",
+      "set": "none",
+      "classification_basis": "Wiki item page marks it Flame Advantaged.",
+      "metadata_status": "verified_supplement",
+      "metadata_evidence": {
+        "url": "https://maplestorywiki.net/w/Challenger%27s_Treatise",
+        "checked_at": "2026-12-24"
+      }
     }
   ]
 }

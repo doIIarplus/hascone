@@ -320,6 +320,16 @@
     "att": "MATT"
   },
   {
+    "class": "Lethe",
+    "main_stats": [
+      "INT"
+    ],
+    "secondary_stats": [
+      "LUK"
+    ],
+    "att": "MATT"
+  },
+  {
     "class": "Luminous",
     "main_stats": [
       "INT"

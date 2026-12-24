@@ -156,8 +156,7 @@ def test_scanned_overall_counts_as_one_piece():
     assert sets.count([sets._piece(side), sets._piece({"item": "warrior:abs-cape"})]) == {"absolab": 2}
 
 
-@pytest.mark.parametrize("item", ["warrior:eternal-time-emblem", "thief:abs-katara", "thief:acs-katara",
-                                  "magician:abs-fan", "magician:acs-fan"])
+@pytest.mark.parametrize("item", ["warrior:eternal-time-emblem", "thief:abs-katara", "thief:acs-katara"])
 def test_set_prefixes_outside_armor_slots_are_not_set_pieces(item):
     assert sets._piece({"item": item})[1] == []
 

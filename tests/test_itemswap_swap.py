@@ -160,6 +160,22 @@ def test_prefill_flags_unlisted_items_and_astra_stage():
     assert prefill.side("hat", None, HERO) == ({"item": None, "scanned_name": None}, [])
 
 
+def test_zero_cannot_swap_the_secondary_but_other_classes_can(monkeypatch):
+    info = profiles.class_info("Zero")
+    assert set(swap.swappable_slots(HERO)) - set(swap.swappable_slots(info)) == {"secondary"}
+    entry = {"enabled": True, "current": {"item": None}, "candidate": {"item": "warrior:astra-hourglass"}}
+    with pytest.raises(ValueError, match="secondary cannot be swapped"):
+        swap.compute(info, config(secondary=entry))
+    assert swap.compute(info, config(ring_1=ring_swap()))["blockers"] == []
+    gear = {"equipment": {"weapon": {"name": "Lazuli Type 9"}, "secondary": {"name": "Lapis Type 9"}}}
+    monkeypatch.setattr(swap_service, "_gear", lambda _: gear)
+    for job, disabled in (("Zero", True), ("Hero", False)):
+        monkeypatch.setattr(profiles, "load", lambda _, job=job: {"class_info": profiles.class_info(job), "inputs": {}})
+        data = swap_service.catalog_payload("x")
+        assert ("secondary" in data["unswappable"]) is disabled
+        assert ("secondary" not in data["slots"]) is disabled and ("secondary" not in data["current"]) is disabled
+
+
 def test_scanned_fairy_heart_is_a_listed_item():
     heart = {"name": "Fairy Heart", "starforce": {"status": "scanned", "stars": 8}}
     side, notes = prefill.side("heart", heart, HERO)
