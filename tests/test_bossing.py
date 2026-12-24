@@ -1,4 +1,6 @@
+import json
 from datetime import UTC, datetime
+from pathlib import Path
 
 import pytest
 from test_app import BASE, ID, client, get  # noqa: F401  (client is a fixture)
@@ -155,6 +157,84 @@ def test_early_saves_keyed_by_boss_alone_still_load():
     tracker.PATH.write_text('{"characters": {"' + A + '": {"world": null, "bosses": {"Damien": {"difficulty": "Hard", "party": 1}}, "clears": {}}}, "drops": []}')
     assert tracker.read()["characters"][A]["bosses"] == {"weekly:Damien": {"difficulty": "Hard", "party": 1}}
     assert [b["name"] for b in tracker.summary([profile()], NOW)["characters"][0]["bosses"]] == ["Hard Damien"]
+
+
+def test_choices_follow_bosses_that_changed_category():
+    # v.272 made these weekly bosses daily; the moved choice replaces an easier daily one.
+    old = {"daily:Hilla": {"difficulty": "Normal", "party": 1}, "weekly:Hilla": {"difficulty": "Hard", "party": 1},
+           "weekly:Cygnus": {"difficulty": "Normal", "party": 2}, "weekly:Zakum": {"difficulty": "Chaos", "party": 1}}
+    expected = {"daily:Hilla": old["weekly:Hilla"], "daily:Cygnus": old["weekly:Cygnus"], "weekly:Zakum": old["weekly:Zakum"]}
+    for choices in (old, dict(reversed(old.items()))):
+        tracker.PATH.write_text(json.dumps({"characters": {A: {"world": None, "bosses": choices, "clears": {}}}, "drops": []}))
+        assert tracker.read()["characters"][A]["bosses"] == expected
+
+
+def test_past_income_from_a_removed_boss_is_kept():
+    clears = {"2026-09-17T00:00:00+00:00": {"Easy Cygnus": {"count": 1, "mesos": 45_562_500, "on": "2026-09-20T00:00:00+00:00"}}}
+    tracker.PATH.write_text(json.dumps({"characters": {A: {"world": None, "bosses": {"weekly:Cygnus": {"difficulty": "Easy", "party": 1}}, "clears": clears}}, "drops": []}))
+    data = tracker.summary([profile()], NOW)
+    assert data["history"][1]["mesos"] == 45_562_500 and data["characters"][0]["bosses"] == []
+
+
+def test_past_clears_keep_the_weekly_limit_after_a_boss_becomes_daily():
+    top, seen = [], set()
+    for boss in sorted(tracker.catalog()[1].values(), key=lambda b: -b["mesos"]):
+        if boss["category"] == "weekly" and boss["base"] not in seen:
+            seen.add(boss["base"])
+            top.append(boss)
+    on = "2026-09-20T00:00:00+00:00"
+    clears = {b["name"]: {"count": 1, "mesos": b["mesos"], "on": on} for b in top[:tracker.WEEKLY_LIMIT]}
+    expected = sum(c["mesos"] for c in clears.values())
+    clears |= {name: {"count": 1, "mesos": 11_250_000, "on": on} for name in tracker.FORMERLY_WEEKLY}
+    tracker.PATH.write_text(json.dumps({"characters": {A: {"world": None, "bosses": {}, "clears": {"2026-09-17T00:00:00+00:00": clears}}}, "drops": []}))
+    assert tracker.summary([profile()], NOW)["history"][1]["mesos"] == expected
+
+
+def test_new_clears_remember_their_category():
+    tracker.configure(A, bosses={"daily:Cygnus": {"difficulty": "Normal", "party": 1}})
+    tracker.set_clear(A, "Normal Cygnus", 3, profile(), NOW)
+    row = tracker.summary([profile()], NOW)["characters"][0]
+    assert row["earned"] == row["bosses"][0]["value"] * 3 and row["unlisted"] == []
+
+
+def test_clears_of_replaced_or_removed_bosses_stay_visible_and_removable():
+    on, week = "2026-09-28T00:00:00+00:00", "2026-09-24T00:00:00+00:00"
+    clears = {"Normal Hilla": {"count": 7, "mesos": 4_000_000, "on": on}, "Hard Hilla": {"count": 1, "mesos": 56_250_000, "on": on},
+              "Easy Cygnus": {"count": 1, "mesos": 45_562_500, "on": on}}
+    bosses = {"daily:Hilla": {"difficulty": "Normal", "party": 1}, "weekly:Hilla": {"difficulty": "Hard", "party": 1}}
+    tracker.PATH.write_text(json.dumps({"characters": {A: {"world": None, "bosses": bosses, "clears": {week: clears}}}, "drops": []}))
+    row = tracker.summary([profile()], NOW)["characters"][0]
+    assert row["unlisted"] == [{"name": "Easy Cygnus", "count": 1, "mesos": 45_562_500}, {"name": "Normal Hilla", "count": 7, "mesos": 28_000_000}]
+    assert row["earned"] == 129_812_500 <= row["possible"]
+    with pytest.raises(ValueError, match="Add this boss"):
+        tracker.set_clear(A, "Normal Hilla", 6, profile(), NOW)
+    tracker.set_clear(A, "Normal Hilla", 0, profile(), NOW)
+    tracker.set_clear(A, "Easy Cygnus", 0, profile(), NOW)
+    row = tracker.summary([profile()], NOW)["characters"][0]
+    assert row["unlisted"] == [] and row["earned"] == 56_250_000
+
+
+def test_bellona_is_a_weekly_boss_for_up_to_three():
+    _, bosses = tracker.catalog()
+    assert [(bosses[f"{d} Bellona"]["category"], bosses[f"{d} Bellona"]["party_max"]) for d in ("Easy", "Normal", "Hard")] == [("weekly", 3)] * 3
+
+
+def test_bellona_is_listed_between_malefic_star_and_limbo():
+    order = list(dict.fromkeys(b["base"] for b in tracker.catalog()[0]["bosses"]))
+    at = order.index("Bellona")
+    assert order[at - 1:at + 2] == ["Malefic Star", "Bellona", "Limbo"]
+
+
+def test_every_boss_has_a_portrait():
+    for boss in tracker.catalog()[0]["bosses"]:
+        assert (Path(app.__file__).parent / "web" / "bosses" / f"{boss['icon']}.png").is_file(), boss["name"]
+
+
+def test_every_drop_has_an_icon_and_a_known_boss():
+    bases = {boss["base"] for boss in tracker.catalog()[0]["bosses"]}
+    for item in tracker.drop_items()[0]:
+        assert (Path(app.__file__).parent / "web" / "items" / f"{item['id']}.png").is_file(), item["name"]
+        assert not item["boss"] or item["boss"] in bases, item["name"]
 
 
 @pytest.mark.parametrize("job,expected", [("Hero", ["warrior"]), ("Kanna", ["magician"]), ("Mercedes", ["bowman"]), ("Shadower", ["thief"]), ("Corsair", ["pirate"]), ("MoXuan", ["pirate"]), ("Xenon", ["thief", "pirate"]), ("ErelLight", ["warrior"]), ("DemonAvenger", ["warrior"])])

@@ -58,6 +58,15 @@ export async function mountBossing(root,character,onSelect){
   </li>`;
  }
 
+ // Clears this week of bosses no longer on the list still count, so they can be seen and removed.
+ function unlistedClears(c){
+  if(!c.unlisted.length)return '';
+  return `<h3>No longer on your list</h3><ul class="boss-list">${c.unlisted.map(u=>`<li class="boss-row">
+   <button class="btn boss-remove" data-remove-clear="${esc(u.name)}" aria-label="Remove ${esc(u.name)} clears">Remove</button>
+   <span class="boss-name"><strong>${esc(u.name)}</strong></span><span class="boss-party">${u.count} ${u.count===1?'clear':'clears'}</span>
+   <span class="boss-value" title="${full(u.mesos)} mesos this week">${mesos(u.mesos)}</span></li>`).join('')}</ul>`;
+ }
+
  function characterCard(c){
   const worlds=model.world_names.map(w=>`<option ${w===c.world?'selected':''}>${w}</option>`).join('');
   // Only the most valuable weekly crystals sell; the rows arrive sorted by value.
@@ -72,6 +81,7 @@ export async function mountBossing(root,character,onSelect){
     <button class="btn" data-edit>Edit bosses</button></header>
    ${c.world?'':'<p class="sc-warning">Choose this character\'s world. Heroic worlds (Kronos, Hyperion, Challenger (Heroic)) sell crystals for five times the Interactive price.</p>'}
    ${c.bosses.length?`<p class="boss-progress"><strong title="${full(c.earned)} of ${full(c.possible)} mesos">${mesos(c.earned)}</strong> <span class="sub">of ${mesos(c.possible)} this week</span></p>`+groups+`<div class="boss-actions"><button class="btn" data-all="1">Clear all weekly</button><button class="btn" data-all="0">Uncheck weekly</button></div>`:'<div class="boss-empty"><p>No bosses yet.</p><button class="btn btn-primary" data-edit>Choose bosses</button></div>'}
+   ${unlistedClears(c)}
   </section>`;
  }
 
@@ -171,6 +181,7 @@ export async function mountBossing(root,character,onSelect){
    row.classList.add('is-toggle');
    row.onclick=e=>{if(e.target.closest('input,select,button,label'))return;box.checked=!box.checked;box.dispatchEvent(new Event('change'));};
   });
+  root.querySelectorAll('[data-remove-clear]').forEach(b=>b.onclick=()=>save(api.put(base+'/clears',{boss:b.dataset.removeClear,count:0})));
   root.querySelectorAll('[data-count]').forEach(b=>b.onclick=()=>{const boss=c.bosses.find(x=>x.name===b.dataset.count);save(api.put(base+'/clears',{boss:boss.name,count:boss.count+Number(b.dataset.step)}));});
   root.querySelectorAll('[data-party]').forEach(select=>select.onchange=()=>save(api.put(base,{bosses:{...bosses(),[select.dataset.party]:{...bosses()[select.dataset.party],party:Number(select.value)}}})));
   root.querySelectorAll('[data-all]').forEach(b=>b.onclick=async()=>{

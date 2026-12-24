@@ -36,6 +36,9 @@ WEEKLY_LIMIT = 14
 WORLD_LIMIT = 180
 DAILY_MAX = 7
 HISTORY_WEEKS = 8
+# Older saved clears have no category of their own. These bosses were weekly
+# until GMS v.272 made them daily (or, for Easy Cygnus, removed it).
+FORMERLY_WEEKLY = {"Easy Cygnus", "Normal Cygnus", "Hard Hilla", "Chaos Pink Bean"}
 
 
 @lru_cache(maxsize=1)
@@ -89,11 +92,16 @@ def read():
         data.setdefault("drops", [])
         by_name = catalog()[1]
         for state in data["characters"].values():
-            # Early saves keyed choices by boss alone; key them by category too.
-            state["bosses"] = {
-                key if ":" in key or f"{choice.get('difficulty')} {key}" not in by_name else group(by_name[f"{choice['difficulty']} {key}"]): choice
-                for key, choice in state.get("bosses", {}).items()
-            }
+            # Early saves keyed choices by boss alone, and game updates move bosses
+            # between categories (v.272 made Normal Cygnus daily): use today's key.
+            # If that key is already taken, the choice that moved wins.
+            bosses = {}
+            for key, choice in state.get("bosses", {}).items():
+                boss = by_name.get(f"{choice.get('difficulty')} {key.rpartition(':')[2]}")
+                current = group(boss) if boss else key
+                if current != key or current not in bosses:
+                    bosses[current] = choice
+            state["bosses"] = bosses
         return data
 
 
@@ -210,27 +218,37 @@ def _monthly_clear_week(state, name, now):
 
 
 def set_clear(identifier, name, count, profile, now=None):
-    """Record how many times NAME was cleared this week (dailies up to 7)."""
+    """Record how many times NAME was cleared this week (dailies up to 7).
+
+    A clear of a boss no longer on the character's list can only be removed (count 0).
+    """
     now = now or datetime.now(UTC)
     _, by_name = catalog()
     boss = by_name.get(name)
     with lock:
         data = read()
         state = _character(data, identifier)
+        week = week_start(now).isoformat()
         enabled = state["bosses"].get(group(boss)) if boss else None
+        listed = enabled and enabled["difficulty"] == boss["difficulty"]
+        if not listed and type(count) is int and count == 0 and name in state["clears"].get(week, {}):
+            state["clears"][week].pop(name)
+            if not state["clears"][week]:
+                state["clears"].pop(week)
+            _write(data)
+            return
         if not boss or not enabled or enabled["difficulty"] != boss["difficulty"]:
             raise ValueError("Add this boss to the character's list first.")
         limit = DAILY_MAX if boss["category"] == "daily" else 1
         if type(count) is not int or not 0 <= count <= limit:
             raise ValueError(f"{name} can be cleared 0 to {limit} times a week.")
-        week = week_start(now).isoformat()
         if boss["category"] == "monthly" and count:
             earlier = _monthly_clear_week(state, name, now)
             if earlier and earlier != week:
                 raise ValueError(f"{name} was already cleared this month.")
         clears = state["clears"].setdefault(week, {})
         if count:
-            clears[name] = {"count": count, "mesos": value(boss, enabled["party"], world_name(profile, state)), "on": now.isoformat()}
+            clears[name] = {"category": boss["category"], "count": count, "mesos": value(boss, enabled["party"], world_name(profile, state)), "on": now.isoformat()}
         else:
             clears.pop(name, None)
         if not clears:
@@ -238,12 +256,19 @@ def set_clear(identifier, name, count, profile, now=None):
         _write(data)
 
 
+def _clear_category(name, clear, by_name):
+    """The category a boss had when it was cleared; game updates can change it later."""
+    if clear.get("category"):
+        return clear["category"]
+    return "weekly" if name in FORMERLY_WEEKLY else by_name.get(name, {}).get("category")
+
+
 def _earned(clears, by_name):
     """Crystal values a character can sell from one week's clears."""
-    weekly = sorted((c["mesos"] for name, c in clears.items() if by_name.get(name, {}).get("category") == "weekly"), reverse=True)
+    weekly = sorted((c["mesos"] for name, c in clears.items() if _clear_category(name, c, by_name) == "weekly"), reverse=True)
     crystals = weekly[:WEEKLY_LIMIT]
     for name, clear in clears.items():
-        category = by_name.get(name, {}).get("category")
+        category = _clear_category(name, clear, by_name)
         if category == "daily":
             crystals += [clear["mesos"]] * clear["count"]
         elif category == "monthly":
@@ -278,8 +303,15 @@ def summary(profiles, now=None):
                 "cleared_this_month": bool(earlier),
             })
         bosses.sort(key=lambda b: ({"weekly": 0, "monthly": 1, "daily": 2}[b["category"]], -b["value"], b["name"]))
-        weekly_values = sorted((b["value"] for b in bosses if b["category"] == "weekly"), reverse=True)
-        possible = sum(weekly_values[:WEEKLY_LIMIT])
+        # Clears this week of bosses no longer on the list (another difficulty was picked, or a game
+        # update moved or removed the boss) still count as income, so the page lists them too.
+        shown = {b["name"] for b in bosses}
+        unlisted = {name: clear for name, clear in clears.items() if name not in shown}
+        extra = {name: _clear_category(name, clear, by_name) for name, clear in unlisted.items()}
+        weekly_values = [b["value"] for b in bosses if b["category"] == "weekly"]
+        sellable = sorted(weekly_values + [c["mesos"] for name, c in unlisted.items() if extra[name] == "weekly"], reverse=True)
+        possible = sum(sellable[:WEEKLY_LIMIT])
+        possible += sum(c["mesos"] * c["count"] for name, c in unlisted.items() if extra[name] in ("daily", "monthly"))
         possible += sum(b["value"] * DAILY_MAX for b in bosses if b["category"] == "daily")
         possible += sum(b["value"] for b in bosses if b["category"] == "monthly" and not b["cleared_this_month"])
         crystals = _earned(clears, by_name)
@@ -293,6 +325,7 @@ def summary(profiles, now=None):
             "world": world,
             "world_chosen": state.get("world") is not None,
             "bosses": bosses,
+            "unlisted": [{"name": name, "count": c["count"], "mesos": c["mesos"] * c["count"]} for name, c in sorted(unlisted.items())],
             "earned": sum(crystals),
             "possible": possible,
             "weekly_selected": len(weekly_values),
