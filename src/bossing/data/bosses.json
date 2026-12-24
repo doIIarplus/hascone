@@ -642,6 +642,33 @@
    "icon": "malefic-star"
   },
   {
+   "name": "Easy Bellona",
+   "base": "Bellona",
+   "difficulty": "Easy",
+   "category": "weekly",
+   "mesos": 233000000,
+   "party_max": 3,
+   "icon": "bellona"
+  },
+  {
+   "name": "Normal Bellona",
+   "base": "Bellona",
+   "difficulty": "Normal",
+   "category": "weekly",
+   "mesos": 346080000,
+   "party_max": 3,
+   "icon": "bellona"
+  },
+  {
+   "name": "Hard Bellona",
+   "base": "Bellona",
+   "difficulty": "Hard",
+   "category": "weekly",
+   "mesos": 827000000,
+   "party_max": 3,
+   "icon": "bellona"
+  },
+  {
    "name": "Normal Limbo",
    "base": "Limbo",
    "difficulty": "Normal",

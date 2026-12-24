@@ -183,6 +183,13 @@
    "classes": []
   },
   {
+   "name": "Sanguinary Spirit",
+   "id": 1022397,
+   "boss": "Bellona",
+   "group": "Pitched & Brilliant",
+   "classes": []
+  },
+  {
    "name": "Exceptional Hammer (Belt)",
    "id": 2644204,
    "boss": "Black Mage",
@@ -263,6 +270,13 @@
    "name": "Eternal Twisted Armor Box",
    "id": 2831106,
    "boss": "Jupiter",
+   "group": "Other",
+   "classes": []
+  },
+  {
+   "name": "Berserk Eternal Armor Box",
+   "id": 2832969,
+   "boss": "Bellona",
    "group": "Other",
    "classes": []
   },
