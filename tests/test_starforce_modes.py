@@ -81,6 +81,24 @@ def test_zero_swords_use_weapon_star_force_from_their_own_base_attack():
             stats.metadata("weapon", {"name": name, "required_level": level})
 
 
+def test_zero_weapon_stars_count_from_both_swords_for_one_price():
+    item = {"name": "Lazuli Type 9", "required_level": 200, "starforce": {"status": "scanned", "stars": 16, "max_stars": 30}}
+    weights = {"STR": 0.001, "DEX": 0.0001, "Attack Power": 0.01}
+    one = stats.gains(stats.metadata("weapon", item), 16, 17)
+    zero_row, other = (suggestions("weapon", item, weights, {"class": job, "equipment": {"weapon": item}})[0]
+                       for job in ("Zero", "Hero"))
+    assert other["stat_gains"] == one
+    assert zero_row["stat_gains"] == {key: 2 * value for key, value in one.items()}
+    assert zero_row["expected_fd"] == pytest.approx(2 * other["expected_fd"])
+    assert zero_row["expected_mesos"] == other["expected_mesos"]
+    assert any("both of Zero's swords" in note for note in zero_row["notes"])
+    assert not any("Zero" in note for note in other["notes"])
+    # Zero's other gear is worn once.
+    hat = {"name": "Royal Dunwitch Hat", "required_level": 150, "starforce": {"status": "scanned", "stars": 16, "max_stars": 30}}
+    gains = [suggestions("hat", hat, weights, {"class": job, "equipment": {"hat": hat}})[0]["stat_gains"] for job in ("Zero", "Hero")]
+    assert gains[0] == gains[1]
+
+
 def test_modes_route_saves_and_clears(client):
     p = characters.load(ID)
     p["equipment"]["hat"] = {"name": "Hat", "starforce": {"status": "scanned", "stars": 17, "max_stars": 30}}

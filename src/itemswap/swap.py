@@ -27,11 +27,12 @@ PAIRABLE = ("restraint", "continuous")
 PAIR_LEVEL = 4
 
 
-def swappable_slots():
+def swappable_slots(class_info=None):
     from utils.payload_data import read_payload_json
 
     layout = read_payload_json("src/flaming_data/equipment_layout.json")["slots"]
-    return [s for s in layout if s.split("_")[0] not in catalog.UNSWAPPABLE] + list(TOTEM_SLOTS)
+    fixed = catalog.unswappable(class_info)
+    return [s for s in layout if s.split("_")[0] not in fixed] + list(TOTEM_SLOTS)
 
 
 def blocked(class_info):
@@ -40,12 +41,12 @@ def blocked(class_info):
     return None
 
 
-def validate_config(config):
+def validate_config(config, class_info=None):
     if not isinstance(config, dict) or not isinstance(config.get("slots", {}), dict):
         raise ValueError("Send the item swap as an object with slots and groups")
     if not isinstance(config.get("groups", []), list):
         raise ValueError("Custom stat groups must be a list")
-    allowed = set(swappable_slots())
+    allowed = set(swappable_slots(class_info))
     for slot, entry in config.get("slots", {}).items():
         if slot not in allowed:
             raise ValueError(f"{slot} cannot be swapped")
@@ -380,7 +381,7 @@ def compute(class_info, config, context=None):
     `context` comes from the saved character: `fixed` (names of unswappable items such as the weapon, for set
     counts), `interactive` (Interactive world: rental bonus potential) and `rings` ({ring type: skill level})."""
     context = context or {}
-    validate_config(config)
+    validate_config(config, class_info)
     class_info = {**class_info, "interactive": bool(context.get("interactive"))}
     result = {"slots": {}, "groups": [], "group_total": {}, "delta": {}, "changes": {}, "blockers": [],
               "warnings": [], "errors": {}, "set_hint": [], "sets": [], "set_total": {}, "rings": [],

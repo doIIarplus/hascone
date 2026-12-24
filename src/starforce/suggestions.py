@@ -1,5 +1,6 @@
 """Value deterministic star targets using the character's Scouter efficiencies."""
 
+import zero
 from starforce import cost, stats
 
 
@@ -37,10 +38,12 @@ def suggestions(slot, item, weights, gear, settings=None):
     end = min(wanted, cap) if wanted is not None and wanted > current else current + 1
     clamped = wanted if wanted is not None and wanted > cap else None
     strategies = [("custom", "Your modes")] if modes else [("mesos", "Least mesos"), ("booms", "Fewest booms")]
+    # Zero's two swords are enhanced as one: each star is paid for once and its stats count from both.
+    copies = zero.copies(gear["class"], slot)
     rows, previous, stopped = [], {}, None
     for start in range(current, end):
         target = start + 1
-        delta = stats.gains(meta, start, target)
+        delta = {key: value * copies for key, value in stats.gains(meta, start, target).items()}
         gain = sum(weights.get(key, 0) * value for key, value in delta.items())
         if gain <= 0:
             if start == current:
@@ -52,6 +55,8 @@ def suggestions(slot, item, weights, gear, settings=None):
     chain_target = current + steps
     for row in rows:
         row.update(steps=steps, chain_target=chain_target)
+        if copies > 1:
+            row["notes"].append("Counts the star's stats from both of Zero's swords; you pay for it once.")
         if clamped is not None:
             row["notes"].append(f"Your {clamped}★ target is above this item's {cap}★ limit; ranked up to {cap}★.")
         if stopped is not None:

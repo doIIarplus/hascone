@@ -338,7 +338,7 @@ def test_every_drop_has_an_icon_and_a_known_boss():
         assert not item["boss"] or item["boss"] in bases, item["name"]
 
 
-@pytest.mark.parametrize("job,expected", [("Hero", ["warrior"]), ("Kanna", ["magician"]), ("Mercedes", ["bowman"]), ("Shadower", ["thief"]), ("Corsair", ["pirate"]), ("MoXuan", ["pirate"]), ("Xenon", ["thief", "pirate"]), ("ErelLight", ["warrior"]), ("DemonAvenger", ["warrior"])])
+@pytest.mark.parametrize("job,expected", [("Hero", ["warrior"]), ("Kanna", ["magician"]), ("Mercedes", ["bowman"]), ("Shadower", ["thief"]), ("Corsair", ["pirate"]), ("MoXuan", ["pirate"]), ("Xenon", ["thief", "pirate"]), ("ErelLight", ["warrior"]), ("Lethe", ["magician"]), ("DemonAvenger", ["warrior"])])
 def test_class_branches_for_class_locked_drops(job, expected):
     assert tracker.branches(job) == expected
 

@@ -103,6 +103,31 @@ OVERVIEW_FIELDS = {
     "cooldown": (843, 587, 920),
     "stat.level": (899, 109, 950),
 }
+# Arcane and Sacred Power show this white padlock instead of a number until the character unlocks them.
+FORCE_FIELDS = ("stat.arcaneForce", "stat.authenticForce")
+PADLOCK = np.array([[c == "#" for c in row] for row in (
+    "...###...",
+    "..#####..",
+    ".###.###.",
+    ".##...##.",
+    "#########",
+    "#########",
+    "####.####",
+    "####.####",
+    "####.####",
+    "#########",
+    "#########",
+)])
+
+
+def locked(crop):
+    """Whether a value cell holds only the padlock. It is taller than any digit, so numbers never match."""
+    mask = foreground(crop)[:, :, 0] > 0
+    rows, columns = np.flatnonzero(mask.any(axis=1)), np.flatnonzero(mask.any(axis=0))
+    if not rows.size:
+        return False
+    glyph = mask[rows[0] : rows[-1] + 1, columns[0] : columns[-1] + 1]
+    return glyph.shape == PADLOCK.shape and np.count_nonzero(glyph != PADLOCK) <= 4
 
 
 def _overview_crops(frame, ox, oy):
@@ -186,6 +211,9 @@ def overview(frame, reader):
         raise ReadError("Keep the expanded stats panel fully visible.")
     crops, originals = _overview_crops(frame, ox, oy)
     results = list(reader(crops))
+    for i, path in enumerate(OVERVIEW_FIELDS):
+        if path in FORCE_FIELDS and locked(originals[i]):
+            results[i] = ("0", 1.0)  # Not unlocked yet, so the character has none.
     confirmed = _retry_uncertain_overview(reader, results, originals)
     values, errors = {}, []
     for path, (text, confidence) in zip(OVERVIEW_FIELDS, results, strict=True):

@@ -63,7 +63,7 @@ def test_flames_map_attack_by_class_and_all_stat_percent():
         ("Bishop", "ring_1", "giant-fear", 23, "shared"),
         ("Hero", "pendant_2", "daybreak-pendant", 15, "shared"),
         ("Hero", "heart", "complete-under-control", 19, "shared"),
-        ("Hero", "secondary", "warrior:pnou-medal", 10, "warrior"),
+        ("Hero", "secondary", "warrior:deimos-warrior-shield", 10, "warrior"),
     ],
 )
 def test_star_force_matches_the_existing_tables(class_name, slot, item_id, stars, job):
@@ -91,6 +91,11 @@ def test_weapon_like_secondaries_use_the_weapon_formula():
     assert katara["starforce"]["atk"] == 5  # floor(225 * 2% + 1)
     _, talisman = parts("Kanna", "secondary", {"item": "magician:astra-kanna-talisman", "stars": 1})
     assert talisman["starforce"]["atk"] == 6  # floor(260 * 2% + 1), MATT for Kanna
+    _, talisman = parts("Kanna", "secondary", {"item": "kanna:thousand-soul-talisman", "stars": 1})
+    assert talisman["base"] == {"mainStat": 60, "subStat": 60, "atk": 175}
+    assert talisman["starforce"]["atk"] == 4  # floor(175 * 2% + 1)
+    with pytest.raises(ValueError, match="at most 26 stars"):
+        parts("Kanna", "secondary", {"item": "kanna:thousand-soul-talisman", "stars": 27})
     _, shield = parts("Hero", "secondary", {"item": "warrior:astra-medal", "stars": 1})
     assert shield["starforce"].get("atk", 0) == 0  # armor table: no attack below 16 stars
 

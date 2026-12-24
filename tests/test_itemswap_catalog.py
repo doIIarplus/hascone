@@ -90,6 +90,19 @@ def test_newer_classes_get_their_job_items_secondaries_and_emblems():
     assert "Princess No's Keir" in names("Erel Light", "secondary")
     # Ren is the API's "len"; its KMS-named Lv. 140 secondary duplicates the hand-kept Princess No's Imugi Gem.
     assert "The Immortal Dragon Crystal" not in names("Ren", "secondary")
+    assert names("Lethe", "secondary") == [
+        "Astra Quill", "Evolving Nox Quill", "Frozen Intempestus Quill", "Nox Quill",
+        "Onyx Maple Intempestus Quill", "Princess No's Quill",
+    ]
+    # Of the Quills and Keirs, only the Astra ones can be Star Forced.
+    for job, astra in (("Lethe", "Astra Quill"), ("Erel Light", "Astra Keir")):
+        kind = astra.split()[-1]
+        starred = [i["name"] for i in catalog.for_class(info(job)) if i["name"].endswith(kind) and i["starforce"]]
+        assert starred == [astra]
+    quill = catalog.match("Astra Quill", "secondary", info("Lethe"))
+    assert [(v["base"], v["max_stars"]) for v in quill["variants"]] == [
+        ({"int": n, "luk": n, "matt": 7}, stars) for n, stars in ((10, 15), (15, 20), (20, 30))
+    ]
     assert names("Ren", "emblem") == ["Gold Sword Emblem", "Mitra's Rage: Warrior"]
     assert names("Erel Light", "emblem") == ["Gold Knight Emblem", "Mitra's Rage: Warrior"]
     assert names("Lethe", "emblem") == ["Gold Summoner Emblem", "Mitra's Rage: Magician"]
@@ -279,6 +292,52 @@ def test_upgrade_flags_follow_the_item_rules():
     assert items["warrior:ruin-force-shield"]["base"]["finalDmg"] == 10
     assert items["warrior:astra-force-shield"]["addons"] == [
         {"id": "rfs_infused", "label": "RFS infused (Astra Infusion skill)", "max": 1, "per": {"finalDmg": 10}}]
+
+
+# The only secondaries that can be Star Forced, besides the Astra ones, with their star limit.
+STAR_FORCED = {
+    "warrior:deimos-warrior-shield": 20, "magician:deimos-sage-shield": 20, "thief:deimos-darkness-shield": 20,
+    "thief:dragon-khanjar": 15, "warrior:terminus-defender": 30, "thief:pnou-katara": 30, "thief:meister-katara": 30,
+    "thief:faf-katara": 30, "thief:abs-katara": 30, "thief:acs-katara": 26,
+    "kanna:shikigami-talisman": 8, "kanna:evolving-shikigami-talisman": 8, "kanna:onyx-maple-talisman": 8,
+    "kanna:frozen-talisman": 8, "kanna:princess-nou-talisman": 30, "kanna:pandemonium-talisman": 30,
+    "kanna:thousand-soul-talisman": 26,
+}
+
+
+def test_only_some_shields_kataras_and_talismans_can_be_star_forced():
+    from itemswap.contribution import resolve
+
+    secondaries = [i for i in catalog.database()["items"] if i["slot"] == "secondary"]
+    assert all(i["starforce"] for i in secondaries if i["name"].startswith("Astra "))  # Kanna's Talisman too.
+    caps = {i["id"]: resolve({"item": i["id"]}, "secondary")[3] for i in secondaries if not i["name"].startswith("Astra ")}
+    assert {item_id: cap for item_id, cap in caps.items() if cap} == STAR_FORCED
+
+
+def test_kannas_fans_are_weapons_not_secondaries():
+    from flaming.item_database import lookup
+
+    # The equipment API lists them a second time as secondaries; a fan is Kanna's main weapon.
+    assert names("Kanna", "secondary") == [
+        "Astra Talisman", "Evolving Shikigami Talisman", "Frozen Talisman", "Onyx Maple Talisman", "Pandemonium Talisman",
+        "Princess No's Talisman", "Shikigami Talisman", "Thousand Soul Talisman",
+    ]
+    for name in ("Fafnir Spirit Walker Fan", "AbsoLab Spirit Walker Fan", "Arcane Umbra Spirit Walker Fan"):
+        assert lookup(name, "weapon")["flameable"]
+
+
+@pytest.mark.parametrize("class_name, name", [
+    ("Night Lord", "Princess No's Charm"), ("Hero", "Princess No's Medal"), ("Ren", "Frozen Imugi Gem"),
+    ("Lynn", "Princess No's Leaf"), ("Mihile", "Princess No's Soul Shield"), ("Demon Slayer", "Princess No's Demon Aegis"),
+    ("Xenon", "Evolving Octo Core Controller"),
+])
+def test_ordinary_secondaries_take_no_stars(class_name, name):
+    from itemswap.contribution import contribution
+
+    item = catalog.match(name, "secondary", info(class_name))
+    contribution(info(class_name), "secondary", {"item": item["id"]})
+    with pytest.raises(ValueError, match="cannot be Star Forced"):
+        contribution(info(class_name), "secondary", {"item": item["id"], "stars": 1})
 
 
 def stages(item_id):

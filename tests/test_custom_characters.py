@@ -33,6 +33,16 @@ def test_custom_character_is_saved_without_nexon(client, offline):
     offline.assert_not_called()
 
 
+def test_custom_lethe_can_be_added(client, offline):
+    assert {"key": "Lethe", "label": "Lethe"} in get(client, "/api/classes").json["classes"]
+    result = post(client, "/api/characters/custom", {**CUSTOM, "class": "Lethe"})
+    assert result.status_code == 200, result.json
+    assert characters.load(result.json["id"])["class"] == "Lethe"
+    info = profiles.load(result.json["id"])["class_info"]
+    assert (info["key"], info["main"], info["sub"]) == ("레테", "INT", "LUK")
+    offline.assert_not_called()
+
+
 @pytest.mark.parametrize(
     "change",
     [{"class": "NotAClass"}, {"class": None}, {"level": 0}, {"level": 301}, {"level": "285"}, {"level": True},

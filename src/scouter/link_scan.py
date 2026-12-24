@@ -51,6 +51,7 @@ PASSIVE = (
     "Grounded Body",
     "Focus Spirit",
     "Spirit Guide Blessing",
+    "Covenant",
 )
 
 

@@ -22,6 +22,16 @@ export function freshConfig(data){
   return {slots:Object.fromEntries(data.slots.map(s=>[s,{enabled:false,current:clone(data.current[s]||{item:null}),candidate:{}}])),groups:[]};
 }
 
+// Stars on an item that cannot be Star Forced (typed for another item, scanned or saved): its Stars box is hidden.
+const unusableStars = (side,items) => !!side?.stars&&items?.find(i=>i.id===side.item)?.starforce===false;
+
+// The config as the server gets it, without unusable stars. The page keeps them for when a starred item is picked again.
+export function sentConfig(config,items){
+  const sent=clone(config);
+  for(const entry of Object.values(sent.slots))for(const side of [entry.current,entry.candidate])if(unusableStars(side,items))delete side.stars;
+  return sent;
+}
+
 // A saved run keeps its inputs; slots added since then start from the scan.
 export function restoreConfig(saved,data){
   const config=freshConfig(data);
@@ -32,6 +42,13 @@ export function restoreConfig(saved,data){
   config.groups=(Array.isArray(saved.groups)?clone(saved.groups):[]).map(({mode,...g})=>mode!=='lose'?g:
     {...g,fields:Object.fromEntries(Object.entries(g.fields||{}).map(([k,v])=>[k,Number(v)?String(-Number(v)):v]))});
   return config;
+}
+
+// Shown with a saved run whose result counts slots that can no longer be swapped; restoring it leaves them out.
+export function retiredSlotsNote(saved,data){
+  const names=enabledSlots(saved).filter(s=>!data.slots.includes(s)).map(slotLabel);
+  if(!names.length)return '';
+  return `<p class="sc-warning" role="note">${esc(names.join(', '))} can no longer be swapped for this character. This saved result still counts ${names.length>1?'those swaps':'that swap'}, but the inputs above leave ${names.length>1?'them':'it'} out, so simulating again gives a different result.</p>`;
 }
 
 // A set-up swap after a new gear scan: the same items to swap in, against the gear worn now.
@@ -108,7 +125,7 @@ export function createSwap(view,{onRun,onBaseline,onDeleteRun,loadIcons}) {
   const characterId = () => profile.character.id;
   const runs = () => [...(baseline?.swap_runs||[])];
   // Saved runs come back with keys sorted, so compare key-order independently.
-  const pendingChanges = () => {const run=runs().find(r=>r.id===picker.selected);return !run||sameConfig(restoreConfig(run.config,data),config)===false;};
+  const pendingChanges = () => {const run=runs().find(r=>r.id===picker.selected);return !run||sameConfig(sentConfig(restoreConfig(run.config,data),data.items),sentConfig(config,data.items))===false;};
 
   function variantOf(record,side){
     if(!record?.variants)return null;
@@ -230,7 +247,7 @@ export function createSwap(view,{onRun,onBaseline,onDeleteRun,loadIcons}) {
     const host=q('#sc-swap-grid');if(!host)return;
     host.innerHTML=equipGrid({characterId:characterId(),name:profile.character.name,slots:data.layout,equipment:data.equipment,captured:data.captured,selected:focus,
       slotClass:key=>config.slots[key]?.enabled?'sc-swap-on':'',
-      badge:key=>{const e=config.slots[key];if(!e)return '';const stars=Number(e.current?.stars)||0;return `${e.enabled?'<span class="sc-swap-mark" title="Swap on">⇄</span>':''}${stars?`<span class="score">${stars}*</span>`:''}`;},
+      badge:key=>{const e=config.slots[key];if(!e)return '';const stars=unusableStars(e.current,data.items)?0:Number(e.current?.stars)||0;return `${e.enabled?'<span class="sc-swap-mark" title="Swap on">⇄</span>':''}${stars?`<span class="score">${stars}*</span>`:''}`;},
       disabled:key=>data.unswappable.includes(part(key))?`${slotLabel(key)} cannot be swapped`:''});
     const totems=q('#sc-swap-totems');
     if(totems)totems.innerHTML=`<span class="sub">Totems</span>${data.totems.map(key=>{const e=config.slots[key],name=e?.current?.item?itemLabel(e.current):'None';return `<button type="button" class="btn btn-sm ${key===focus?'btn-primary':''} ${e?.enabled?'sc-swap-on':''}" data-slot="${key}" aria-label="${esc(slotLabel(key))}">${e?.enabled?'⇄ ':''}${esc(slotLabel(key))}: ${esc(name)}</button>`;}).join('')}`;
@@ -311,7 +328,7 @@ export function createSwap(view,{onRun,onBaseline,onDeleteRun,loadIcons}) {
     const host=q('#sc-swap-output');if(!host)return;
     const result=runs().find(r=>r.id===picker.selected);
     if(!result){host.innerHTML='<div class="card empty">Set up a swap and press Simulate to see the final damage difference.</div>';return;}
-    showRunResult(host,result,{baseline,prefix:'sc-swap',filter,onFilter:value=>{filter=value;renderOutput();}});
+    showRunResult(host,result,{baseline,prefix:'sc-swap',filter,note:run=>retiredSlotsNote(run.config,data),onFilter:value=>{filter=value;renderOutput();}});
     loadIcons();
   }
   const runLabel = r => [...r.enabled_slots.map(slotLabel),...(r.config?.paired?.item?['Paired ring']:[])].join(', ')||'Custom stats only';
@@ -422,7 +439,7 @@ export function createSwap(view,{onRun,onBaseline,onDeleteRun,loadIcons}) {
     timer=setTimeout(async()=>{
       const mine=++serial, target=characterId();
       try{
-        const result=await api.post(`/api/scouter/characters/${encodeURIComponent(target)}/swap/preview`,{result_id:baseline.id,config});
+        const result=await api.post(`/api/scouter/characters/${encodeURIComponent(target)}/swap/preview`,{result_id:baseline.id,config:sentConfig(config,data.items)});
         if(mine!==serial||target!==characterId())return;
         preview=result;previewing=false;
         renderSummary();
@@ -446,7 +463,7 @@ export function createSwap(view,{onRun,onBaseline,onDeleteRun,loadIcons}) {
     const invalid=[...view.querySelectorAll('input[type=number]')].find(i=>!i.checkValidity());
     if(invalid){invalid.closest('details')?.setAttribute('open','');invalid.reportValidity();return;}
     setBusy(true);
-    try{await onRun(baseline.id,clone(config));}
+    try{await onRun(baseline.id,sentConfig(config,data.items));}
     catch(e){setBusy(false);q('#sc-swap-message').textContent=e.message;toast(e.message,'danger');}
   }
   view.addEventListener('click',e=>{
