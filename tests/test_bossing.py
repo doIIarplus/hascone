@@ -214,6 +214,41 @@ def test_clears_of_replaced_or_removed_bosses_stay_visible_and_removable():
     assert row["unlisted"] == [] and row["earned"] == 56_250_000
 
 
+def test_possible_income_counts_a_boss_once_after_its_difficulty_changes():
+    def row():
+        return tracker.summary([profile()], NOW)["characters"][0]
+
+    def pick(key, difficulty):
+        tracker.configure(A, bosses={key: {"difficulty": difficulty, "party": 1}})
+
+    pick("weekly:Limbo", "Normal")
+    tracker.set_clear(A, "Normal Limbo", 1, profile(), NOW)
+    cleared = row()["earned"]
+    pick("weekly:Limbo", "Hard")
+    assert (row()["earned"], row()["possible"]) == (cleared, cleared)  # This week's Limbo clear is used up.
+    tracker.set_clear(A, "Normal Limbo", 0, profile(), NOW)
+    assert row()["possible"] == row()["bosses"][0]["value"] > cleared
+
+    pick("daily:Hilla", "Normal")
+    tracker.set_clear(A, "Normal Hilla", 3, profile(), NOW)
+    cleared = row()["earned"]
+    pick("daily:Hilla", "Hard")
+    assert row()["possible"] == cleared + 4 * row()["bosses"][0]["value"]
+    # Marking more clears than the game allows never shows more earned than possible.
+    tracker.set_clear(A, "Hard Hilla", 7, profile(), NOW)
+    assert row()["possible"] == row()["earned"]
+
+
+def test_a_daily_and_a_weekly_zakum_do_not_share_clears():
+    tracker.configure(A, bosses={"weekly:Zakum": {"difficulty": "Chaos", "party": 1}, "daily:Zakum": {"difficulty": "Easy", "party": 1}})
+    tracker.set_clear(A, "Easy Zakum", 2, profile(), NOW)
+    before = tracker.summary([profile()], NOW)["characters"][0]
+    values = {b["name"]: b["value"] for b in before["bosses"]}
+    tracker.configure(A, bosses={"weekly:Zakum": {"difficulty": "Chaos", "party": 1}})
+    after = tracker.summary([profile()], NOW)["characters"][0]
+    assert after["possible"] == values["Chaos Zakum"] + 2 * values["Easy Zakum"]
+
+
 def test_bellona_is_a_weekly_boss_for_up_to_three():
     _, bosses = tracker.catalog()
     assert [(bosses[f"{d} Bellona"]["category"], bosses[f"{d} Bellona"]["party_max"]) for d in ("Easy", "Normal", "Hard")] == [("weekly", 3)] * 3

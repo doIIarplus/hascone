@@ -276,6 +276,23 @@ def _earned(clears, by_name):
     return crystals
 
 
+def _possible(clears, bosses, unlisted, by_name):
+    """This week's income if every clear the listed bosses have left is also made.
+
+    A boss's difficulties share its clears, so those made on a difficulty no longer listed use them up."""
+    used = {}
+    for name, clear in unlisted.items():
+        if name in by_name:
+            key = (_clear_category(name, clear, by_name), by_name[name]["base"])
+            used[key] = used.get(key, 0) + clear["count"]
+    projected = dict(clears)
+    for boss in bosses:
+        left = 0 if boss["cleared_this_month"] else boss["limit"] - boss["count"] - used.get((boss["category"], boss["base"]), 0)
+        if left > 0:
+            projected[f"{boss['name']} left"] = {"category": boss["category"], "count": left, "mesos": boss["value"]}
+    return sum(_earned(projected, by_name))
+
+
 def summary(profiles, now=None):
     """Everything the Bossing page shows for the current week."""
     now = now or datetime.now(UTC)
@@ -307,14 +324,8 @@ def summary(profiles, now=None):
         # update moved or removed the boss) still count as income, so the page lists them too.
         shown = {b["name"] for b in bosses}
         unlisted = {name: clear for name, clear in clears.items() if name not in shown}
-        extra = {name: _clear_category(name, clear, by_name) for name, clear in unlisted.items()}
-        weekly_values = [b["value"] for b in bosses if b["category"] == "weekly"]
-        sellable = sorted(weekly_values + [c["mesos"] for name, c in unlisted.items() if extra[name] == "weekly"], reverse=True)
-        possible = sum(sellable[:WEEKLY_LIMIT])
-        possible += sum(c["mesos"] * c["count"] for name, c in unlisted.items() if extra[name] in ("daily", "monthly"))
-        possible += sum(b["value"] * DAILY_MAX for b in bosses if b["category"] == "daily")
-        possible += sum(b["value"] for b in bosses if b["category"] == "monthly" and not b["cleared_this_month"])
         crystals = _earned(clears, by_name)
+        possible = _possible(clears, bosses, unlisted, by_name)
         worlds.setdefault(world or "Unknown", []).extend(crystals)
         rows.append({
             "id": profile["id"],
@@ -328,7 +339,7 @@ def summary(profiles, now=None):
             "unlisted": [{"name": name, "count": c["count"], "mesos": c["mesos"] * c["count"]} for name, c in sorted(unlisted.items())],
             "earned": sum(crystals),
             "possible": possible,
-            "weekly_selected": len(weekly_values),
+            "weekly_selected": sum(1 for b in bosses if b["category"] == "weekly"),
             "weekly_cleared": sum(1 for b in bosses if b["category"] == "weekly" and b["count"]),
             "done": bool(bosses) and all(b["count"] >= b["limit"] or b["cleared_this_month"] for b in bosses),
         })
