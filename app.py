@@ -286,7 +286,7 @@ def bossing_configure(identifier):
 
     characters.load(identifier)
     body = request.get_json(silent=True) or {}
-    tracker.configure(identifier, **{key: body[key] for key in ("world", "bosses") if key in body})
+    tracker.configure(identifier, **{key: body[key] for key in ("world", "bosses", "remove_clears") if key in body})
     return jsonify(_bossing())
 
 

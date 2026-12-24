@@ -177,8 +177,12 @@ def value(boss, party, world):
     return boss["mesos"] * multiplier // party
 
 
-def configure(identifier, *, world=..., bosses=...):
-    """Save the character's world and enabled bosses ({"category:base": {difficulty, party}})."""
+def configure(identifier, *, world=..., bosses=..., remove_clears=(), now=None):
+    """Save the character's world and enabled bosses ({"category:base": {difficulty, party}}).
+
+    `remove_clears` names bosses whose clears this week are dropped in the same save."""
+    if not isinstance(remove_clears, (list, tuple)) or not all(isinstance(name, str) for name in remove_clears):
+        raise ValueError("Invalid clears to remove")
     _, by_name = catalog()
     with lock:
         data = read()
@@ -203,8 +207,25 @@ def configure(identifier, *, world=..., bosses=...):
                     raise ValueError(f"{boss['name']} allows a party of 1 to {boss['party_max']}.")
                 chosen[key] = {"difficulty": boss["difficulty"], "party": party}
             state["bosses"] = chosen
+        week = week_start(now or datetime.now(UTC)).isoformat()
+        for name in remove_clears:
+            _remove_clear(state, week, name)
         _write(data)
         return state
+
+
+def _remove_clear(state, week, name):
+    clears = state["clears"].get(week, {})
+    clears.pop(name, None)
+    if not clears:
+        state["clears"].pop(week, None)
+
+
+def _shared(boss, clears, by_name):
+    """This week's clears of BOSS on its other difficulties: they use up the same weekly (or daily) clears."""
+    return {name: clear["count"] for name, clear in clears.items()
+            if name != boss["name"] and name in by_name and by_name[name]["base"] == boss["base"]
+            and _clear_category(name, clear, by_name) == boss["category"]}
 
 
 def _monthly_clear_week(state, name, now):
@@ -232,9 +253,7 @@ def set_clear(identifier, name, count, profile, now=None):
         enabled = state["bosses"].get(group(boss)) if boss else None
         listed = enabled and enabled["difficulty"] == boss["difficulty"]
         if not listed and type(count) is int and count == 0 and name in state["clears"].get(week, {}):
-            state["clears"][week].pop(name)
-            if not state["clears"][week]:
-                state["clears"].pop(week)
+            _remove_clear(state, week, name)
             _write(data)
             return
         if not boss or not enabled or enabled["difficulty"] != boss["difficulty"]:
@@ -242,18 +261,35 @@ def set_clear(identifier, name, count, profile, now=None):
         limit = DAILY_MAX if boss["category"] == "daily" else 1
         if type(count) is not int or not 0 <= count <= limit:
             raise ValueError(f"{name} can be cleared 0 to {limit} times a week.")
+        saved = state["clears"].get(week, {})
+        shared = _shared(boss, saved, by_name)
+        if shared and count > max(saved.get(name, {}).get("count", 0), limit - sum(shared.values())):
+            raise ValueError(f"This week's clears of {' and '.join(shared)} count toward {name}'s limit. Remove them to add more.")
         if boss["category"] == "monthly" and count:
             earlier = _monthly_clear_week(state, name, now)
             if earlier and earlier != week:
                 raise ValueError(f"{name} was already cleared this month.")
         clears = state["clears"].setdefault(week, {})
         if count:
-            clears[name] = {"category": boss["category"], "count": count, "mesos": value(boss, enabled["party"], world_name(profile, state)), "on": now.isoformat()}
+            price = value(boss, enabled["party"], world_name(profile, state))
+            before = clears.get(name)
+            # Clears already made keep their income when the party size changed since; only added ones use today's price.
+            # One saved while the boss was still weekly is priced again: weekly and daily crystals differ.
+            kept = _prices(before)[:count] if before and _clear_category(name, before, by_name) == boss["category"] else []
+            prices = kept + [price] * (count - len(kept))
+            clears[name] = {"category": boss["category"], "count": count, "mesos": prices[-1], "on": now.isoformat()}
+            if len(set(prices)) > 1:
+                clears[name]["prices"] = prices
         else:
             clears.pop(name, None)
         if not clears:
             state["clears"].pop(week)
         _write(data)
+
+
+def _prices(clear):
+    """What each clear of one saved entry pays; `prices` is only saved when they differ."""
+    return clear.get("prices") or [clear["mesos"]] * clear["count"]
 
 
 def _clear_category(name, clear, by_name):
@@ -270,24 +306,17 @@ def _earned(clears, by_name):
     for name, clear in clears.items():
         category = _clear_category(name, clear, by_name)
         if category == "daily":
-            crystals += [clear["mesos"]] * clear["count"]
+            crystals += _prices(clear)
         elif category == "monthly":
             crystals.append(clear["mesos"])
     return crystals
 
 
-def _possible(clears, bosses, unlisted, by_name):
-    """This week's income if every clear the listed bosses have left is also made.
-
-    A boss's difficulties share its clears, so those made on a difficulty no longer listed use them up."""
-    used = {}
-    for name, clear in unlisted.items():
-        if name in by_name:
-            key = (_clear_category(name, clear, by_name), by_name[name]["base"])
-            used[key] = used.get(key, 0) + clear["count"]
+def _possible(clears, bosses, by_name):
+    """This week's income if every clear the listed bosses have left is also made."""
     projected = dict(clears)
     for boss in bosses:
-        left = 0 if boss["cleared_this_month"] else boss["limit"] - boss["count"] - used.get((boss["category"], boss["base"]), 0)
+        left = 0 if boss["cleared_this_month"] else boss["limit"] - boss["count"]
         if left > 0:
             projected[f"{boss['name']} left"] = {"category": boss["category"], "count": left, "mesos": boss["value"]}
     return sum(_earned(projected, by_name))
@@ -311,12 +340,15 @@ def summary(profiles, now=None):
                 continue
             done = clears.get(boss["name"], {}).get("count", 0)
             earlier = boss["category"] == "monthly" and not done and _monthly_clear_week(state, boss["name"], now)
+            shared = _shared(boss, clears, by_name)
+            limit = DAILY_MAX if boss["category"] == "daily" else 1
             bosses.append({
                 **boss,
                 "party": choice["party"],
                 "value": value(boss, choice["party"], world),
                 "count": done,
-                "limit": DAILY_MAX if boss["category"] == "daily" else 1,
+                "limit": max(done, limit - sum(shared.values())),
+                "shared": [{"name": name, "count": n} for name, n in sorted(shared.items())],
                 "cleared_this_month": bool(earlier),
             })
         bosses.sort(key=lambda b: ({"weekly": 0, "monthly": 1, "daily": 2}[b["category"]], -b["value"], b["name"]))
@@ -325,7 +357,7 @@ def summary(profiles, now=None):
         shown = {b["name"] for b in bosses}
         unlisted = {name: clear for name, clear in clears.items() if name not in shown}
         crystals = _earned(clears, by_name)
-        possible = _possible(clears, bosses, unlisted, by_name)
+        possible = _possible(clears, bosses, by_name)
         worlds.setdefault(world or "Unknown", []).extend(crystals)
         rows.append({
             "id": profile["id"],
@@ -336,11 +368,11 @@ def summary(profiles, now=None):
             "world": world,
             "world_chosen": state.get("world") is not None,
             "bosses": bosses,
-            "unlisted": [{"name": name, "count": c["count"], "mesos": c["mesos"] * c["count"]} for name, c in sorted(unlisted.items())],
+            "unlisted": [{"name": name, "count": c["count"], "mesos": sum(_prices(c))} for name, c in sorted(unlisted.items())],
             "earned": sum(crystals),
             "possible": possible,
             "weekly_selected": sum(1 for b in bosses if b["category"] == "weekly"),
-            "weekly_cleared": sum(1 for b in bosses if b["category"] == "weekly" and b["count"]),
+            "weekly_cleared": sum(1 for b in bosses if b["category"] == "weekly" and b["count"] >= b["limit"]),
             "done": bool(bosses) and all(b["count"] >= b["limit"] or b["cleared_this_month"] for b in bosses),
         })
     history = []

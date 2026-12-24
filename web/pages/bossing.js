@@ -45,17 +45,42 @@ export async function mountBossing(root,character,onSelect){
  }
 
  function bossRow(c,b,selling){
+  // Clears kept from another difficulty use up this one's: the game allows one weekly clear per boss, 7 for dailies.
+  const usedUp=b.limit===0;
+  const shared=b.shared.map(s=>b.category==='daily'?`${s.count} ${s.count===1?'clear':'clears'} on ${s.name}`:s.name).join(' and ');
   const over=b.category==='weekly'&&!selling.has(b.name);
   const control=b.category==='daily'
    ?`<span class="boss-stepper"><button class="btn" data-count="${esc(b.name)}" data-step="-1" aria-label="One fewer ${esc(b.name)} clear" ${b.count?'':'disabled'}>&minus;</button><span aria-live="polite">${b.count}/${b.limit}</span><button class="btn" data-count="${esc(b.name)}" data-step="1" aria-label="One more ${esc(b.name)} clear" ${b.count<b.limit?'':'disabled'}>+</button></span>`
-   :`<input type="checkbox" data-clear="${esc(b.name)}" ${b.count||b.cleared_this_month?'checked':''} ${b.cleared_this_month?'disabled':''} aria-label="${esc(b.name)} cleared">`;
+   :`<input type="checkbox" data-clear="${esc(b.name)}" ${b.count||b.cleared_this_month||usedUp?'checked':''} ${b.cleared_this_month||usedUp?'disabled':''} aria-label="${esc(b.name)} cleared">`;
   const parties=Array.from({length:b.party_max},(_,i)=>`<option value="${i+1}" ${i+1===b.party?'selected':''}>${i+1}</option>`).join('');
   return `<li class="boss-row ${b.count>=b.limit||b.cleared_this_month?'is-done':''}">
    ${control}
-   <span class="boss-name">${bossIcon(b.icon)}<span><strong>${esc(b.name)}</strong>${b.cleared_this_month?'<small>Cleared earlier this month</small>':over?'<small>Beyond your 14 most valuable weekly crystals; it will not sell</small>':''}</span></span>
+   <span class="boss-name">${bossIcon(b.icon)}<span><strong>${esc(b.name)}</strong>${b.cleared_this_month?'<small>Cleared earlier this month</small>':shared?`<small>${b.category==='daily'?`This week also has ${esc(shared)}`:`Already cleared this week as ${esc(shared)}`}</small>`:over?'<small>Beyond your 14 most valuable weekly crystals; it will not sell</small>':''}</span></span>
    <label class="boss-party" title="Party size">Party <select class="input" data-party="${esc(b.category+':'+b.base)}">${parties}</select></label>
    <span class="boss-value" title="${full(b.value)} mesos each${b.category==='daily'?' per clear':''}">${mesos(b.value)}</span>
   </li>`;
+ }
+
+ // Changing the difficulty or party size of a boss cleared this week: the clear may be real, or marked by mistake.
+ // Resolves to the clears to remove, or null when the change is cancelled.
+ function askAboutClears(c,next){
+  const changed=c.bosses.filter(b=>{const pick=next[b.category+':'+b.base];return b.count&&pick&&(pick.difficulty!==b.difficulty||pick.party!==b.party);});
+  if(!changed.length)return Promise.resolve([]);
+  const one=changed.length===1&&changed[0].count===1;
+  return new Promise(resolve=>{
+   let answer=null;
+   const dialog=document.createElement('dialog');dialog.className='delete-character-dialog boss-keep';dialog.setAttribute('aria-label',one?'Keep this week\'s clear?':'Keep this week\'s clears?');
+   dialog.innerHTML=`<h2>Keep this week's ${one?'clear':'clears'}?</h2><p>You changed bosses that are already marked as cleared this week:</p>
+    <ul>${changed.map(b=>`<li><strong>${esc(b.name)}</strong>, party of ${b.party}${b.category==='daily'?`, ${b.count} ${b.count===1?'clear':'clears'}`:''}</li>`).join('')}</ul>
+    <p>Keep ${one?'it':'them'} if you really made ${one?'that clear':'those clears'}. The income stays as it was, and ${one?'it counts':'they count'} toward this week's limit for the boss. Remove ${one?'it':'them'} to start the week over with the new choice.</p>
+    <footer><button class="btn" data-cancel>Cancel</button><button class="btn" data-remove>Remove</button><button class="btn btn-primary" data-keep autofocus>Keep</button></footer>`;
+   document.body.append(dialog);
+   dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();
+   dialog.querySelector('[data-keep]').onclick=()=>{answer=[];dialog.close();};
+   dialog.querySelector('[data-remove]').onclick=()=>{answer=changed.map(b=>b.name);dialog.close();};
+   dialog.addEventListener('close',()=>{dialog.remove();resolve(answer);},{once:true});
+   dialog.showModal();
+  });
  }
 
  // Clears this week of bosses no longer on the list still count, so they can be seen and removed.
@@ -154,7 +179,11 @@ export async function mountBossing(root,character,onSelect){
    dialog.querySelectorAll('[data-base]').forEach(box=>box.onchange=()=>{if(box.checked)chosen[box.dataset.base]=read(box.dataset.base);else delete chosen[box.dataset.base];draw();});
    dialog.querySelectorAll('[data-difficulty],[data-size]').forEach(select=>select.onchange=()=>{const base=select.dataset.difficulty||select.dataset.size;chosen[base]=read(base);draw();});
    dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();
-   dialog.querySelector('[data-save]').onclick=async()=>{await save(api.put(`/api/bossing/characters/${encodeURIComponent(c.id)}`,{bosses:chosen}));dialog.close();};
+   dialog.querySelector('[data-save]').onclick=async()=>{
+    const removed=await askAboutClears(c,chosen);
+    if(!removed)return;
+    await save(api.put(`/api/bossing/characters/${encodeURIComponent(c.id)}`,{bosses:chosen,remove_clears:removed}));dialog.close();
+   };
   }
   draw();document.body.append(dialog);dialog.showModal();
   dialog.addEventListener('close',()=>dialog.remove(),{once:true});
@@ -183,9 +212,14 @@ export async function mountBossing(root,character,onSelect){
   });
   root.querySelectorAll('[data-remove-clear]').forEach(b=>b.onclick=()=>save(api.put(base+'/clears',{boss:b.dataset.removeClear,count:0})));
   root.querySelectorAll('[data-count]').forEach(b=>b.onclick=()=>{const boss=c.bosses.find(x=>x.name===b.dataset.count);save(api.put(base+'/clears',{boss:boss.name,count:boss.count+Number(b.dataset.step)}));});
-  root.querySelectorAll('[data-party]').forEach(select=>select.onchange=()=>save(api.put(base,{bosses:{...bosses(),[select.dataset.party]:{...bosses()[select.dataset.party],party:Number(select.value)}}})));
+  root.querySelectorAll('[data-party]').forEach(select=>select.onchange=async()=>{
+   const next={...bosses(),[select.dataset.party]:{...bosses()[select.dataset.party],party:Number(select.value)}};
+   const removed=await askAboutClears(c,next);
+   if(!alive())return;
+   if(removed)save(api.put(base,{bosses:next,remove_clears:removed}));else draw();
+  });
   root.querySelectorAll('[data-all]').forEach(b=>b.onclick=async()=>{
-   const targets=c.bosses.filter(x=>x.category==='weekly'&&Boolean(x.count)!==(b.dataset.all==='1'));
+   const targets=c.bosses.filter(x=>x.category==='weekly'&&(b.dataset.all==='1'?x.count<x.limit:x.count>0));
    for(const boss of targets){try{model=await api.put(base+'/clears',{boss:boss.name,count:Number(b.dataset.all)});}catch(error){toast(error.message);break;}}
    draw();
   });

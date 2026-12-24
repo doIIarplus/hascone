@@ -1,5 +1,5 @@
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -234,9 +234,75 @@ def test_possible_income_counts_a_boss_once_after_its_difficulty_changes():
     cleared = row()["earned"]
     pick("daily:Hilla", "Hard")
     assert row()["possible"] == cleared + 4 * row()["bosses"][0]["value"]
-    # Marking more clears than the game allows never shows more earned than possible.
-    tracker.set_clear(A, "Hard Hilla", 7, profile(), NOW)
-    assert row()["possible"] == row()["earned"]
+    tracker.set_clear(A, "Hard Hilla", 4, profile(), NOW)
+    assert row()["possible"] == row()["earned"] and row()["done"]
+
+
+def test_a_kept_clear_uses_up_the_new_difficulty():
+    tracker.configure(A, bosses={"weekly:Limbo": {"difficulty": "Normal", "party": 1}}, now=NOW)
+    tracker.set_clear(A, "Normal Limbo", 1, profile(), NOW)
+    tracker.configure(A, bosses={"weekly:Limbo": {"difficulty": "Hard", "party": 1}}, now=NOW)
+    row = tracker.summary([profile()], NOW)["characters"][0]
+    assert (row["bosses"][0]["limit"], row["bosses"][0]["shared"]) == (0, [{"name": "Normal Limbo", "count": 1}])
+    assert row["done"] and row["weekly_cleared"] == 1
+    with pytest.raises(ValueError, match="Normal Limbo count toward Hard Limbo"):
+        tracker.set_clear(A, "Hard Limbo", 1, profile(), NOW)
+    tracker.set_clear(A, "Hard Limbo", 1, profile(), NOW + timedelta(weeks=1))
+
+
+def test_clears_marked_twice_before_the_limit_was_shared_can_still_be_taken_back():
+    on, week = "2026-09-28T00:00:00+00:00", "2026-09-24T00:00:00+00:00"
+    clears = {n: {"category": "weekly", "count": 1, "mesos": 5, "on": on} for n in ("Normal Limbo", "Hard Limbo")}
+    tracker.PATH.write_text(json.dumps({"characters": {A: {"world": None, "bosses": {"weekly:Limbo": {"difficulty": "Hard", "party": 1}}, "clears": {week: clears}}}, "drops": []}))
+    assert tracker.summary([profile()], NOW)["characters"][0]["bosses"][0]["limit"] == 1
+    tracker.set_clear(A, "Hard Limbo", 1, profile(), NOW)
+    tracker.set_clear(A, "Hard Limbo", 0, profile(), NOW)
+    assert list(tracker.read()["characters"][A]["clears"][week]) == ["Normal Limbo"]
+
+
+def test_clears_can_be_removed_with_the_change_and_past_weeks_stay():
+    before = NOW - timedelta(weeks=1)
+    tracker.configure(A, bosses={"weekly:Limbo": {"difficulty": "Normal", "party": 1}}, now=NOW)
+    for when in (before, NOW):
+        tracker.set_clear(A, "Normal Limbo", 1, profile(), when)
+    tracker.configure(A, bosses={"weekly:Limbo": {"difficulty": "Hard", "party": 2}}, remove_clears=["Normal Limbo", "Not cleared"], now=NOW)
+    data = tracker.summary([profile()], NOW)
+    row = data["characters"][0]
+    assert row["earned"] == 0 and row["unlisted"] == [] and row["bosses"][0]["limit"] == 1
+    assert data["history"][1]["mesos"] > 0
+    for bad in ("Normal Limbo", [1], None):
+        with pytest.raises(ValueError, match="Invalid clears"):
+            tracker.configure(A, remove_clears=bad, now=NOW)
+
+
+def test_kept_daily_clears_keep_their_income_when_more_are_added():
+    def pick(difficulty, party):
+        tracker.configure(A, bosses={"daily:Hilla": {"difficulty": difficulty, "party": party}}, now=NOW)
+
+    def step(count):
+        tracker.set_clear(A, "Normal Hilla", count, profile(), NOW)
+        return tracker.summary([profile()], NOW)["characters"][0]
+
+    pick("Normal", 1)
+    solo = step(5)["earned"] // 5
+    pick("Normal", 2)
+    assert step(6)["earned"] == 5 * solo + solo // 2
+    row = step(7)
+    assert row["earned"] == row["possible"] == 5 * solo + 2 * (solo // 2)
+    assert step(5)["earned"] == 5 * solo  # The latest clears are taken back first.
+    assert step(4)["earned"] == 4 * solo
+    step(6)
+    pick("Hard", 1)
+    row = tracker.summary([profile()], NOW)["characters"][0]
+    assert row["unlisted"] == [{"name": "Normal Hilla", "count": 6, "mesos": 4 * solo + 2 * (solo // 2)}]
+
+
+def test_a_clear_saved_as_weekly_is_repriced_when_daily_ones_are_added():
+    clears = {"2026-09-24T00:00:00+00:00": {"Hard Hilla": {"count": 1, "mesos": 56_250_000, "on": "2026-09-28T00:00:00+00:00"}}}
+    tracker.PATH.write_text(json.dumps({"characters": {A: {"world": None, "bosses": {"weekly:Hilla": {"difficulty": "Hard", "party": 1}}, "clears": clears}}, "drops": []}))
+    tracker.set_clear(A, "Hard Hilla", 2, profile(), NOW)
+    row = tracker.summary([profile()], NOW)["characters"][0]
+    assert row["earned"] == 2 * row["bosses"][0]["value"]
 
 
 def test_a_daily_and_a_weekly_zakum_do_not_share_clears():
