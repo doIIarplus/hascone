@@ -4,7 +4,7 @@ Hascone combines screenshot readers, equipment catalogs, probability tables and 
 
 Data sources retained in the individual catalog files:
 
-- MapleScouter: https://maplescouter.com/en/input
+- MapleScouter: https://maplescouter.com/en/gms/manual/input
 - Flame tables: https://www.whackybeanz.com/calc/equips/flames
 - Potential probabilities: https://brendonmay.github.io/cubingCalculator/
 - Star Force reference: https://brendonmay.github.io/starforceCalculator/

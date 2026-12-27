@@ -94,7 +94,7 @@ def test_webview_session_and_window_lifecycle(harness, tmp_path, monkeypatch, mo
         with ThreadPoolExecutor() as pool:
             def calculate():
                 headers = client.public_headers(cancelled)
-                return client._post("/api/calc/dmg", {"userStat": {"example": 1}}, headers, cancelled)
+                return client._post("/api/calc/gms/dmg", {"userStat": {"example": 1}}, headers, cancelled)
             busy[0] = True
             future = pool.submit(calculate)
             wait_for(lambda: (tmp_path / "initialized.txt").exists())
@@ -132,7 +132,7 @@ def test_webview_session_and_window_lifecycle(harness, tmp_path, monkeypatch, mo
                 assert (tmp_path / "shown.txt").read_text() == "controllable"
                 assert not (tmp_path / "hidden-work.txt").exists()
                 # Repeated calculations reuse the HTTP session without reopening.
-                result = client._post("/api/calc/dmg", {}, {}, threading.Event())
+                result = client._post("/api/calc/gms/dmg", {}, {}, threading.Event())
                 assert result["calculatedData"]["score"] == 123
                 assert (tmp_path / "windows.txt").read_text() == "2"
     finally:

@@ -24,11 +24,10 @@ from curl_cffi.const import CurlOpt
 from curl_cffi.requests.websockets import WebSocketError, WebSocketTimeout
 
 from scouter import session
+from scouter.browser import PAGE, SITE
 
-SITE = "https://maplescouter.com"
-PAGE = SITE + "/en/input"
-# MapleScouter redirects the legacy input page to its manual-input route.
-INPUT_PAGES = frozenset({PAGE, SITE + "/en/manual/input"})
+# MapleScouter has moved its input page before; still recognize the earlier routes.
+INPUT_PAGES = frozenset({PAGE, SITE + "/en/manual/input", SITE + "/en/input"})
 TIMEOUT = 280
 _lock = threading.Lock()
 _configuration = None

@@ -128,7 +128,7 @@ export async function mountScouter(view,{resultId=null}={}) {
     const error=/failed|error|invalid|rejected|impossible|could not|unavailable|requires.*100|100% critical|timed out|timeout|disconnected|verification window closed|still requires|HTTP [4-9]/i.test(text);
     const network=/HTTP|network|connect|timed out|API|client configuration/i.test(text);
     const verification=/HTTP 403|verification|browser.*(closed|disconnected)|disconnected.*browser/i.test(text);
-    q('#sc-problem').innerHTML=error?`<strong>Check this before retrying</strong><p>${esc(text)}</p>${verification?'<p>Complete verification in the browser, then retry Calculate. You can also export your inputs to MapleScouter.</p><button class="btn" id="sc-verify">Verify in browser</button>':network?'<p>Check your connection and whether MapleScouter opens in your browser. Retry Calculate after the service is available.</p><a class="btn" href="https://maplescouter.com/en/input" target="_blank" rel="noopener noreferrer">Open MapleScouter</a>':''}${!network&&!verification?`<button class="btn" id="sc-fix-input">${target?'Go to '+esc(target==='stat.critical'?'Critical Rate':'HEXA inputs'):'Review inputs and highlighted fields'}</button>`:''}`:'';
+    q('#sc-problem').innerHTML=error?`<strong>Check this before retrying</strong><p>${esc(text)}</p>${verification?'<p>Complete verification in the browser, then retry Calculate. You can also export your inputs to MapleScouter.</p><button class="btn" id="sc-verify">Verify in browser</button>':network?'<p>Check your connection and whether MapleScouter opens in your browser. Retry Calculate after the service is available.</p><a class="btn" href="https://maplescouter.com/en/gms/manual/input" target="_blank" rel="noopener noreferrer">Open MapleScouter</a>':''}${!network&&!verification?`<button class="btn" id="sc-fix-input">${target?'Go to '+esc(target==='stat.critical'?'Critical Rate':'HEXA inputs'):'Review inputs and highlighted fields'}</button>`:''}`:'';
     q('#sc-verify')?.addEventListener('click',verifyConnection);
     q('#sc-fix-input')?.addEventListener('click',()=>{showTab('inputs');jumpTo(target?(q(`[data-path="${target}"]`)||(target.startsWith('hexa.')?q('[data-path^="hexa."]'):null)):q('[aria-invalid="true"]'));});
   };
@@ -552,7 +552,7 @@ export async function mountScouter(view,{resultId=null}={}) {
     else if(e.key==='Tab')setMenu(false);
   });
   q('.sc-more').addEventListener('focusout',e=>{if(!menu.hidden&&!e.currentTarget.contains(e.relatedTarget))setMenu(false);});
-  function openPrep(){window.open('https://maplescouter.com/en/input','_blank','noopener,noreferrer');}
+  function openPrep(){window.open('https://maplescouter.com/en/gms/manual/input','_blank','noopener,noreferrer');}
   q('#sc-prep').onclick=openPrep;
   function verifyConnection(){return action(async()=>{
     await save();const state=await api.post('/api/scouter/connect',{});

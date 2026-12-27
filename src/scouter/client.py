@@ -63,7 +63,7 @@ def public_headers(cancelled):
     browser.ensure_network_allowed()
 
     if browser.enabled():
-        response = browser.request("CONFIG", SITE + "/en/input", {}, cancelled)
+        response = browser.request("CONFIG", browser.PAGE, {}, cancelled)
         key = get_json(response).get("api_key")
         if not isinstance(key, str) or not key or len(key) > 1000 or "\r" in key or "\n" in key:
             raise ValueError("MapleScouter client configuration changed; the integration needs an update")
@@ -95,7 +95,7 @@ def public_headers(cancelled):
         return response.text
 
     scripts = Scripts()
-    scripts.feed(download(SITE + "/en/input"))
+    scripts.feed(download(browser.PAGE))
     for path in sorted(set(scripts.paths), key=lambda p: ("/8153-" not in p, p))[:40]:
         content = download(SITE + path)
         match = re.search(r'"api-key"\s*:\s*"([^"\n]+)"', content)
@@ -181,7 +181,7 @@ def _post(endpoint, body, headers, cancelled):
 def damage(user, cancelled):
     """One full-input calculation, without the unrelated HEXA order request."""
     with _lock:
-        return _post("/api/calc/dmg", {"userStat": user}, public_headers(cancelled), cancelled)
+        return _post(browser.CALC + "dmg", {"userStat": user}, public_headers(cancelled), cancelled)
 
 
 def validate_score(result):
@@ -202,7 +202,7 @@ def validate_score(result):
 
 def _hexa_order(user, result, headers, cancelled, resource):
     order = _post(
-        "/api/calc/hexa-order?class=" + quote(user["stat"]["myClass"]),
+        browser.CALC + "hexa-order?class=" + quote(user["stat"]["myClass"]),
         optimizer_body(user, result, resource), headers, cancelled,
     )
     if not isinstance(order.get("class_hexa"), list):
@@ -222,7 +222,7 @@ def calculate(user, cancelled, progress):
         headers = public_headers(cancelled)
 
         progress("Calculating HEXA score…")
-        damage = _post("/api/calc/dmg", {"userStat": user}, headers, cancelled)
+        damage = _post(browser.CALC + "dmg", {"userStat": user}, headers, cancelled)
         result = damage.get("calculatedData")
         validate_score(result)
         progress("Calculating HEXA upgrade order…")
@@ -240,4 +240,4 @@ def calculate(user, cancelled, progress):
 def simulate(body, cancelled):
     with _lock:
         headers = public_headers(cancelled)
-        return _post("/api/calc/dmg-simulator", body, headers, cancelled)
+        return _post(browser.CALC + "dmg-simulator", body, headers, cancelled)

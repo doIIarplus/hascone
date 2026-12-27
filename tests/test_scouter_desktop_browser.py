@@ -133,7 +133,9 @@ class FakeProtocol:
 
 
 @pytest.mark.parametrize("page_url,frame_url", [
-    (desktop.PAGE, desktop.PAGE),
+    ("https://maplescouter.com/en/gms/manual/input", "https://maplescouter.com/en/gms/manual/input"),
+    (desktop.PAGE + "#google_vignette", desktop.PAGE + "?mode=manual"),
+    (desktop.SITE + "/en/input", desktop.PAGE),
     (desktop.SITE + "/en/manual/input", desktop.SITE + "/en/manual/input"),
     (desktop.PAGE, desktop.SITE + "/en/manual/input"),
     (desktop.SITE + "/en/manual/input#google_vignette", desktop.SITE + "/en/manual/input"),

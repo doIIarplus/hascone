@@ -16,7 +16,10 @@ using Microsoft.Web.WebView2.WinForms;
 // HTTP transport in memory, then the actual window and WebView are disposed.
 internal sealed class ScouterBrowser : IDisposable {
     const string SiteOrigin = "https://maplescouter.com";
+    const string InputPage = SiteOrigin + "/en/gms/manual/input";
     const string Api = "https://api.maplescouter.com";
+    // Keep in step with CALC in src/scouter/browser.py.
+    const string Calc = "/api/calc/gms/";
     readonly Form owner;
     readonly string origin, token, profile;
     readonly string consumer = Guid.NewGuid().ToString("N");
@@ -131,7 +134,7 @@ internal sealed class ScouterBrowser : IDisposable {
         // assets to finish. Ready still checks the site's actual session marker.
         web.CoreWebView2.DOMContentLoaded += (s, e) => navigationReady = true;
         web.CoreWebView2.WebMessageReceived += (s, e) => {
-            if (response == null || e.Source != SiteOrigin + "/en/input") return;
+            if (response == null || e.Source != InputPage) return;
             try {
                 var message = json.Deserialize<Dictionary<string, object>>(e.WebMessageAsJson);
                 if (Get(message, "nonce") == fetchNonce) response.TrySetResult(message);
@@ -166,7 +169,7 @@ internal sealed class ScouterBrowser : IDisposable {
             } catch { /* A failed script response must not interrupt verification. */ }
         };
         if (setup != null) setup(web.CoreWebView2);
-        web.CoreWebView2.Navigate(SiteOrigin + "/en/input");
+        web.CoreWebView2.Navigate(InputPage);
     }
 
     static string Get(Dictionary<string, object> value, string key) {
@@ -177,10 +180,10 @@ internal sealed class ScouterBrowser : IDisposable {
         Uri uri;
         if (!Uri.TryCreate(address, UriKind.Absolute, out uri) || uri.UserInfo != "" || uri.Fragment != "" || address.Contains("..")) return false;
         string host = uri.GetLeftPart(UriPartial.Authority);
-        if (method == "SESSION" || method == "CONFIG") return address == SiteOrigin + "/en/input";
+        if (method == "SESSION" || method == "CONFIG") return address == InputPage;
         if (method == "GET" && host == SiteOrigin && uri.Query == "")
-            return uri.AbsolutePath == "/en/input" || Regex.IsMatch(uri.AbsolutePath, @"^/_next/static/chunks/[A-Za-z0-9_./%()\-]+\.js$");
-        return method == "POST" && host == Api && (uri.AbsolutePath == "/api/calc/dmg" || uri.AbsolutePath == "/api/calc/hexa-order" || uri.AbsolutePath == "/api/calc/dmg-simulator");
+            return address == InputPage || Regex.IsMatch(uri.AbsolutePath, @"^/_next/static/chunks/[A-Za-z0-9_./%()\-]+\.js$");
+        return method == "POST" && host == Api && (uri.AbsolutePath == Calc + "dmg" || uri.AbsolutePath == Calc + "hexa-order" || uri.AbsolutePath == Calc + "dmg-simulator");
     }
 
     async Task<Dictionary<string, object>> Local(string path, object body = null, bool finishing = false) {
@@ -219,7 +222,7 @@ internal sealed class ScouterBrowser : IDisposable {
             // Read only its expiry marker; the HttpOnly session stays in WebView2.
             reload = await web.CoreWebView2.ExecuteScriptAsync("(()=>{const e=Number(localStorage.getItem('sc_tok_exp'));return e>0&&e<=Date.now()+60000})()") == "true";
         }
-        if (reload) { navigationReady = false; web.CoreWebView2.Navigate(SiteOrigin + "/en/input"); }
+        if (reload) { navigationReady = false; web.CoreWebView2.Navigate(InputPage); }
         var deadline = DateTime.UtcNow.AddSeconds(280);
         while (DateTime.UtcNow < deadline) {
             await Active(verifying);

@@ -301,7 +301,7 @@ def test_post_sends_saved_cookie(tmp_path, monkeypatch):
         return Response()
 
     monkeypatch.setattr(client.requests, "post", post)
-    client._post("/api/calc/dmg", {"userStat": {}}, {"api-key": "k"}, threading.Event())
+    client._post("/api/calc/gms/dmg", {"userStat": {}}, {"api-key": "k"}, threading.Event())
     assert captured["cookie"] == "__cfwaitingroom=abc"
     assert captured["api-key"] == "k"
 
@@ -322,7 +322,7 @@ def test_post_without_saved_cookie_sends_no_cookie_header(tmp_path, monkeypatch)
             return {"ok": True}
 
     monkeypatch.setattr(client.requests, "post", lambda url, json=None, headers=None, timeout=None, allow_redirects=False: captured.update(headers) or Response())
-    client._post("/api/calc/dmg", {"userStat": {}}, {"api-key": "k"}, threading.Event())
+    client._post("/api/calc/gms/dmg", {"userStat": {}}, {"api-key": "k"}, threading.Event())
     assert "cookie" not in captured
 
 

@@ -169,7 +169,7 @@ def test_route_client_sends_one_order_request_using_the_saved_damage(saved, monk
     assert scouter_client.hexa_order(baseline["input"], baseline["damage"]["calculatedData"], threading.Event(), resource) == SOL
     fetch.assert_called_once()
     endpoint, body, _, _ = fetch.call_args.args
-    assert endpoint.startswith("/api/calc/hexa-order?class=")
+    assert endpoint.startswith("/api/calc/gms/hexa-order?class=")
     assert body["sole"] is (resource == "sol_erda") and body["start"] is True
     assert body["userStat"]["isGMS"] is True
     assert body["specEff"] == baseline["damage"]["calculatedData"]["specEfficiency"]
