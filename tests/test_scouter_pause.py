@@ -25,13 +25,13 @@ def test_paused_integration_never_starts_network_or_browser(tmp_path, monkeypatc
         if entry == "configuration":
             client.public_headers(cancelled)
         elif entry == "calculation":
-            client._post("/api/calc/dmg", {}, {}, cancelled)
+            client._post("/api/calc/gms/dmg", {}, {}, cancelled)
         elif entry == "browser":
-            browser.request("GET", browser.SITE + "/en/input", {}, cancelled)
+            browser.request("GET", browser.PAGE, {}, cancelled)
         elif entry == "desktop":
             desktop_browser.capture(cancelled)
         elif entry == "session":
-            session.post(browser.API + "/api/calc/dmg", {}, {}, cancelled)
+            session.post(browser.API + "/api/calc/gms/dmg", {}, {}, cancelled)
         else:
             browser._launch()
     direct_get.assert_not_called()

@@ -17,7 +17,10 @@ from urllib.parse import unquote, urlsplit
 import requests
 
 SITE = "https://maplescouter.com"
+PAGE = SITE + "/en/gms/manual/input"
 API = "https://api.maplescouter.com"
+# The manual page's calculations are served per region; keep in step with `Calc` in native/ScouterBrowser.cs.
+CALC = "/api/calc/gms/"
 TIMEOUT = 300
 TOKEN = secrets.token_urlsafe(32)
 _condition = threading.Condition()
@@ -98,13 +101,13 @@ def allowed(method, url):
     if parsed.fragment or parsed.username or parsed.password or ".." in unquote(parsed.path).split("/"):
         return False
     if method in {"SESSION", "CONFIG"}:
-        return url == SITE + "/en/input"
+        return url == PAGE
     if method == "GET" and origin == SITE and not parsed.query:
-        return parsed.path == "/en/input" or bool(
+        return url == PAGE or bool(
             re.fullmatch(r"/_next/static/chunks/[A-Za-z0-9_./%()\-]+\.js", parsed.path)
         )
     return method == "POST" and origin == API and parsed.path in {
-        "/api/calc/dmg", "/api/calc/hexa-order", "/api/calc/dmg-simulator",
+        CALC + "dmg", CALC + "hexa-order", CALC + "dmg-simulator",
     }
 
 
@@ -196,7 +199,7 @@ def request(method, url, headers, cancelled, body=None, force_connect=False):
 
 def finish_client(cancelled, renew=False):
     """Close the browser once public configuration and the session are ready."""
-    request("SESSION", SITE + "/en/input", {}, cancelled, {"renew": renew})
+    request("SESSION", PAGE, {}, cancelled, {"renew": renew})
 
 
 def _desktop_request(method, url, cancelled, body):

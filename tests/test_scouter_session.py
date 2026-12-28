@@ -7,7 +7,7 @@ import requests
 
 from scouter import browser, session
 
-URL = browser.API + "/api/calc/dmg"
+URL = browser.API + "/api/calc/gms/dmg"
 CREDENTIALS = {"user_agent": "test-agent", "cookies": [
     {"name": "session", "value": "synthetic", "domain": ".maplescouter.com", "path": "/"},
 ]}
@@ -108,7 +108,7 @@ def test_http_transport_scopes_cookies_headers_and_disallows_redirects(monkeypat
     assert options["headers"] == {"api-key": "public", "user-agent": "test-agent", "origin": browser.SITE, "referer": browser.SITE + "/"}
     transport.closed.assert_called_once()
     with pytest.raises(ValueError, match="Unsupported"):
-        session.post("https://unrelated.test/api/calc/dmg", {}, {}, threading.Event())
+        session.post("https://unrelated.test/api/calc/gms/dmg", {}, {}, threading.Event())
     assert transport.post.call_count == 1
 
 
